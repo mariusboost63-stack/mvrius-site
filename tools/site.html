@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Mvrius">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.min.css?v=c21c279b">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=0eae72d0">
 
   <script>
     (function (d) {
@@ -57,7 +57,7 @@
       setTimeout(function () { if (!window.MV) d.classList.remove('js'); }, 4000);
     })(document.documentElement);
   </script>
-  <script src="assets/js/main.min.js?v=c21c279b" defer></script>
+  <script src="assets/js/main.min.js?v=0eae72d0" defer></script>
 
   <script type="application/ld+json">
   {
@@ -98,7 +98,7 @@
         "name": "Sous quel délai répondez-vous ?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Je réponds à chaque demande en une semaine maximum."
+          "text": "Je réponds à chaque demande sous 48 h."
         }
       },
       {
@@ -271,7 +271,7 @@
             <span class="line"><span style="--i:1">vos <em>communautés</em></span></span>
             <span class="line"><span style="--i:2">Discord<span class="accent-dot">.</span></span></span>
           </h1>
-          <p class="hero__lead" data-hero>Expert en gestion de communautés Discord&nbsp;: modération professionnelle, administration technique et stratégies d'engagement pour créer des espaces sains, actifs et durables.</p>
+          <p class="hero__lead" data-hero>Plus de <b>500&nbsp;000 membres</b> gérés sur Discord&nbsp;: modération professionnelle, administration technique et stratégies d'engagement pour créer des espaces sains, actifs et durables.</p>
           <div class="hero__cta" data-hero>
             <a class="btn btn--primary magnetic" href="#projets"><span>Voir mes projets</span><svg class="ico"><use href="#i-arrow-right"/></svg></a>
             <a class="btn btn--ghost magnetic" href="#contact"><span>Me contacter</span></a>
@@ -927,6 +927,16 @@
                   <button class="btn btn--ghost js-diag-share" type="button"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg><span class="js-diag-share-label">Partager mon score</span></button>
                   <button class="diag__restart js-diag-restart" type="button"><span>Recommencer</span></button>
                 </div>
+                <form class="diag__mail js-diag-mail" novalidate>
+                  <p class="diag__mail-title"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Recevez votre plan d'action par e-mail</p>
+                  <p class="diag__mail-text">Les étapes concrètes pour chaque point à améliorer, dans l'ordre, avec les conseils à lire. Gratuit.</p>
+                  <div class="diag__mail-row">
+                    <label class="field"><input name="email" type="email" required placeholder=" " autocomplete="email"><span>Votre e-mail</span></label>
+                    <button class="btn btn--primary diag__mail-btn" type="submit"><span class="js-diag-mail-label">Recevoir mon plan</span></button>
+                  </div>
+                  <input class="quote__honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                  <p class="diag__mail-status js-diag-mail-status" role="status" aria-live="polite"></p>
+                </form>
               </div>
             </div>
           </div>
@@ -1022,7 +1032,7 @@
               </button>
             </h3>
             <div class="faq__a" id="faq-3" role="region" aria-labelledby="faq-3-q">
-              <div><p>Je réponds à chaque demande en une semaine maximum.</p></div>
+              <div><p>Je réponds à chaque demande sous 48&nbsp;h.</p></div>
             </div>
           </div>
           <div class="faq__item" data-reveal>
@@ -1164,7 +1174,7 @@
       <div class="container contact__inner">
         <p class="eyebrow" data-reveal>Contact</p>
         <h2 class="contact__title" data-split>Prêt à développer <em>votre communauté</em>&nbsp;?</h2>
-        <p class="contact__lead" data-reveal>Parlez-moi de votre projet&nbsp;: je reviens vers vous rapidement avec une proposition adaptée.</p>
+        <p class="contact__lead" data-reveal>Parlez-moi de votre projet&nbsp;: je vous réponds sous 48&nbsp;h avec une proposition adaptée.</p>
         <p class="contact__alt" data-reveal>Vous préférez en parler de vive voix&nbsp;? <a href="rendez-vous/">Réservez un appel</a></p>
 
         <form class="quote js-quote" action="https://formsubmit.co/contact@mvriuus.fr" method="POST" novalidate data-reveal data-mail-subject="Demande de devis">
@@ -1218,7 +1228,7 @@
           <div class="quote__done" hidden>
             <svg class="quote__check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="m15 27 7 7 15-15"/></svg>
             <p class="quote__done-title">Merci, votre demande est bien partie&nbsp;!</p>
-            <p>Je vous réponds au plus vite à l'adresse indiquée.</p>
+            <p>Je vous réponds sous 48&nbsp;h à l'adresse indiquée.</p>
           </div>
         </form>
 

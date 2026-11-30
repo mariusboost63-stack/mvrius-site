@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Mvrius">
   <link rel="preload" href="../assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/style.min.css?v=c21c279b">
+  <link rel="stylesheet" href="../assets/css/style.min.css?v=0eae72d0">
 
   <script>
     (function (d) {
@@ -57,7 +57,7 @@
       setTimeout(function () { if (!window.MV) d.classList.remove('js'); }, 4000);
     })(document.documentElement);
   </script>
-  <script src="../assets/js/main.min.js?v=c21c279b" defer></script>
+  <script src="../assets/js/main.min.js?v=0eae72d0" defer></script>
 
 </head>
 <body>
@@ -204,6 +204,16 @@
                   <button class="btn btn--ghost js-diag-share" type="button"><svg class="ico" aria-hidden="true"><use href="#i-share"/></svg><span class="js-diag-share-label">Partager mon score</span></button>
                   <button class="diag__restart js-diag-restart" type="button"><span>Recommencer</span></button>
                 </div>
+                <form class="diag__mail js-diag-mail" novalidate>
+                  <p class="diag__mail-title"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Recevez votre plan d'action par e-mail</p>
+                  <p class="diag__mail-text">Les étapes concrètes pour chaque point à améliorer, dans l'ordre, avec les conseils à lire. Gratuit.</p>
+                  <div class="diag__mail-row">
+                    <label class="field"><input name="email" type="email" required placeholder=" " autocomplete="email"><span>Votre e-mail</span></label>
+                    <button class="btn btn--primary diag__mail-btn" type="submit"><span class="js-diag-mail-label">Recevoir mon plan</span></button>
+                  </div>
+                  <input class="quote__honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+                  <p class="diag__mail-status js-diag-mail-status" role="status" aria-live="polite"></p>
+                </form>
               </div>
             </div>
           </div>

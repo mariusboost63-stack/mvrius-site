@@ -209,6 +209,43 @@
       shareCopied: 'Copié ! Collez-le sur Discord',
       diagMessage: (score, weak) => `Bonjour, j'ai fait le diagnostic express : ${score}/100.`
         + (weak.length ? ` Points à améliorer : ${weak.join(', ')}.` : '') + ' J\'aimerais en discuter avec vous.',
+      // Plan d'action envoyé par e-mail : étapes par question (même ordre que le diagnostic)
+      plan: {
+        steps: [
+          ["Réduisez votre règlement à 8 à 10 règles courtes, une idée par règle.",
+            "Affichez-le dans le premier salon visible et faites-le accepter dès l'arrivée (écran d'accueil ou rôle à valider).",
+            "Indiquez les sanctions prévues, pour que tout le staff applique les mêmes règles."],
+          ["Listez vos rôles et supprimez les doublons : un rôle = un usage.",
+            "Retirez « Administrateur » à tous les rôles sauf le vôtre, et donnez à chaque rôle du staff uniquement ce dont il a besoin.",
+            "Vérifiez @everyone : pas de mention de tout le serveur, pas d'invitations à volonté, pas de webhooks."],
+          ["Regroupez vos salons en 4 à 6 catégories claires (Accueil, Infos, Discussion, Vocaux, Staff).",
+            "Supprimez ou archivez les salons sans message depuis un mois.",
+            "Testez avec un compte neuf : un nouveau doit trouver où parler en quelques secondes."],
+          ["Gardez un bot par besoin : accueil, modération et sécurité, tickets.",
+            "Activez l'AutoMod de Discord : spam, mentions en masse et mots interdits.",
+            "Mettez en place des tickets pour que les demandes n'arrivent plus en messages privés."],
+          ["Recrutez 2 ou 3 modérateurs de confiance plutôt qu'une grande équipe.",
+            "Écrivez une courte charte : quand intervenir, et quelle sanction pour quoi.",
+            "Créez un salon staff et un journal des sanctions pour que toute l'équipe suive."],
+          ["Fixez un rendez-vous régulier, même jour et même heure : soirée jeux, débat, concours.",
+            "Annoncez-le quelques jours avant et rappelez-le le jour même.",
+            "Demandez à vos membres ce qu'ils veulent avec un sondage."],
+        ],
+        links: ['reglement-serveur-discord', 'securiser-serveur-discord', 'structurer-salons-discord',
+          'tickets-support-discord', 'recruter-equipe-moderation', 'organiser-evenement-discord'],
+        growth: ['Croissance', ["Nouez des partenariats avec des serveurs proches du vôtre, de taille comparable.",
+          "Créez un lien d'invitation par source (réseaux, partenaires, annuaires) pour mesurer ce qui marche.",
+          "Sondez vos membres chaque trimestre pour faire évoluer le serveur avec eux."], 'attirer-membres-serveur-discord'],
+        base: 'https://mvriuus.fr/conseils/',
+        subject: score => `Diagnostic express : plan d'action demandé (${score}/100)`,
+        head: (score, title) => `Votre plan d'action Discord : ${score}/100 (${title})`,
+        intro: n => n ? 'Voici vos priorités, de la plus urgente à la moins urgente.' : 'Votre serveur a de bonnes bases. Voici comment aller plus loin.',
+        read: 'À lire',
+        outro: "Besoin d'aide pour tout mettre en place ? Demandez un devis, je réponds sous 48 h : https://mvriuus.fr/contact/",
+        sign: 'Marius (Mvrius)',
+        done: 'Plan envoyé ! Regardez dans votre boîte mail (et dans les spams, au cas où).',
+        invalid: 'Indiquez une adresse e-mail valide.',
+      },
     },
     en: {
       locale: 'en-US', typing: 'is typing…', today: 'Today at',
@@ -225,6 +262,42 @@
       shareCopied: 'Copied! Paste it on Discord',
       diagMessage: (score, weak) => `Hi, I took the quick check-up: ${score}/100.`
         + (weak.length ? ` Areas to improve: ${weak.join(', ')}.` : '') + ' I would like to discuss it with you.',
+      plan: {
+        steps: [
+          ['Cut your rules down to 8 to 10 short rules, one idea per rule.',
+            'Show them in the first visible channel and have them accepted on arrival (welcome screen or a role to confirm).',
+            'State the planned sanctions, so the whole staff applies the same rules.'],
+          ['List your roles and remove duplicates: one role = one purpose.',
+            'Remove “Administrator” from every role except yours, and give each staff role only what it needs.',
+            'Check @everyone: no pinging the whole server, no unlimited invites, no webhooks.'],
+          ['Group your channels into 4 to 6 clear categories (Welcome, Info, Chat, Voice, Staff).',
+            'Delete or archive channels with no message for a month.',
+            'Test with a fresh account: a newcomer should find where to talk within seconds.'],
+          ['Keep one bot per need: welcome, moderation and security, tickets.',
+            "Turn on Discord's AutoMod: spam, mass mentions and banned words.",
+            'Set up tickets so requests stop arriving as private messages.'],
+          ['Recruit 2 or 3 trusted moderators rather than a big team.',
+            'Write a short charter: when to step in, and which sanction for what.',
+            'Create a staff channel and a sanctions log so the whole team stays in sync.'],
+          ['Set a regular date, same day and same time: game night, debate, contest.',
+            'Announce it a few days before and remind people on the day.',
+            'Ask your members what they want with a poll.'],
+        ],
+        links: ['reglement-serveur-discord', 'securiser-serveur-discord', 'structurer-salons-discord',
+          'tickets-support-discord', 'recruter-equipe-moderation', 'organiser-evenement-discord'],
+        growth: ['Growth', ['Build partnerships with servers close to yours, of a similar size.',
+          'Create one invite link per source (socials, partners, directories) to measure what works.',
+          'Survey your members every quarter to grow the server with them.'], 'attirer-membres-serveur-discord'],
+        base: 'https://mvriuus.fr/en/conseils/',
+        subject: score => `Diagnostic express : plan d'action demandé (${score}/100, EN)`,
+        head: (score, title) => `Your Discord action plan: ${score}/100 (${title})`,
+        intro: n => n ? 'Here are your priorities, from most to least urgent.' : 'Your server has solid foundations. Here is how to go further.',
+        read: 'Read',
+        outro: 'Need help putting it all in place? Request a quote, I reply within 48 hours: https://mvriuus.fr/en/contact/',
+        sign: 'Marius (Mvrius)',
+        done: 'Plan sent! Check your inbox (and your spam folder, just in case).',
+        invalid: 'Please enter a valid email address.',
+      },
     },
   }[LANG];
   const numberFormat = new Intl.NumberFormat(T.locale);
@@ -405,6 +478,69 @@
         label.textContent = labelText;
       }
     });
+  });
+
+  /* ---------- Modèles à copier (Conseils) ---------- */
+  // Le texte brut (<pre>) est la seule source : l'aperçu façon Discord en est tiré, le nom du serveur
+  // tapé remplace le repère (data-placeholder) dans l'aperçu, la copie et le fichier téléchargé.
+  $$('.js-tpl').forEach(tpl => {
+    const raw = $('.js-tpl-raw', tpl);
+    const preview = $('.js-tpl-preview', tpl);
+    const name = $('.js-tpl-name', tpl);
+    const count = $('.js-tpl-count', tpl);
+    const copyLabel = $('.js-tpl-copy-label', tpl);
+    const copyText = copyLabel.textContent;
+    const source = raw.textContent.trim();
+    const ph = tpl.dataset.placeholder;
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const text = () => (name.value.trim() ? source.split(ph).join(name.value.trim()) : source);
+    const inline = s => esc(s)
+      .split(esc(ph)).join(`<mark>${esc(ph)}</mark>`)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|\s)#([\p{L}\d-]+)/gu, '$1<span class="tpl__chan">#$2</span>');
+    const render = () => {
+      const t = text();
+      preview.innerHTML = t.split('\n').map(line => {
+        if (!line.trim()) return '<div class="tpl__gap"></div>';
+        const m = line.match(/^(#{1,2}) (.*)$/);
+        return m ? `<p class="tpl__h${m[1].length}">${inline(m[2])}</p>` : `<p>${inline(line)}</p>`;
+      }).join('');
+      raw.textContent = t;
+      const n = [...t].length;
+      count.textContent = (n > 2000 ? tpl.dataset.over : tpl.dataset.count).replace('{n}', fmt(n));
+      count.classList.toggle('is-over', n > 2000);
+    };
+    const show = view => {
+      $$('.tpl__tab', tpl).forEach(b => {
+        const on = b.dataset.view === view;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on);
+      });
+      preview.hidden = view !== 'preview';
+      raw.hidden = view !== 'raw';
+    };
+    $$('.tpl__tab', tpl).forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+    name.addEventListener('input', render);
+    let t;
+    $('.js-tpl-copy', tpl).addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(text()); } catch (e) { show('raw'); getSelection().selectAllChildren(raw); return; }
+      copyLabel.textContent = tpl.dataset.copied;
+      clearTimeout(t);
+      t = setTimeout(() => { copyLabel.textContent = copyText; }, 2600);
+    });
+    $('.js-tpl-download', tpl).addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text() + '\n'], { type: 'text/plain;charset=utf-8' }));
+      a.download = tpl.dataset.file;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    $$('[hidden]', tpl).forEach(el => { if (!el.matches('.js-tpl-preview')) el.hidden = false; });
+    render();
+    show('preview');
   });
 
   /* ---------- Copier l'adresse e-mail ---------- */
@@ -645,8 +781,81 @@
       ring.style.stroke = score >= 80 ? 'var(--text)' : score >= 50 ? '#a6a6a6' : '#6e6e6e';
       requestAnimationFrame(() => { ring.style.strokeDashoffset = 327 * (1 - score / 100); });
       animateNumber($('.js-diag-score', diag), score);
-      summary = { score, weak: weak.map(x => x.q.dataset.label) };
+      // Le plan par e-mail reprend tous les points faibles, du plus urgent au moins urgent
+      const todo = answers.map((s, i) => ({ s, i })).filter(x => x.s < 2).sort((a, b) => a.s - b.s).map(x => x.i);
+      summary = { score, weak: weak.map(x => x.q.dataset.label), todo, title: verdict.dataset.title };
+      resetMail();
     };
+
+    // « Recevez votre plan d'action par e-mail » : FormSubmit m'envoie la demande (score, points faibles)
+    // et répond au visiteur avec le plan (_autoresponse, envoyé à l'adresse du champ « email »)
+    const mail = $('.js-diag-mail', diag);
+    const mailStatus = mail && $('.js-diag-mail-status', mail);
+    const mailLabel = mail && $('.js-diag-mail-label', mail);
+    const mailText = mailLabel && mailLabel.textContent;
+    function resetMail() {
+      if (!mail) return;
+      mail.classList.remove('is-done', 'was-validated');
+      mailStatus.textContent = '';
+    }
+    const planText = s => {
+      const P = T.plan;
+      const items = s.todo.length
+        ? s.todo.map(i => [qs[i].dataset.label, P.steps[i], P.links[i]])
+        : [P.growth];
+      return [
+        P.head(s.score, s.title), '', P.intro(s.todo.length), '',
+        ...items.flatMap(([label, steps, slug], n) => [
+          `${n + 1}. ${label}`, ...steps.map(x => `- ${x}`), `${P.read} : ${P.base}${slug}/`, '',
+        ]),
+        P.outro, '', P.sign,
+      ].join('\n').replace(/ : /g, LANG === 'fr' ? ' : ' : ': ');
+    };
+    if (mail) {
+      mail.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!summary || mail.classList.contains('is-sending')) return;
+        mailStatus.textContent = '';
+        const input = mail.elements.email;
+        input.value = input.value.trim();
+        if (!mail.checkValidity()) {
+          mail.classList.add('was-validated');
+          mailStatus.textContent = T.plan.invalid;
+          input.focus();
+          return;
+        }
+        if (mail.elements._honey.value) return;
+        const data = {
+          email: input.value,
+          _subject: T.plan.subject(summary.score),
+          _template: 'table',
+          _captcha: 'false',
+          _autoresponse: planText(summary),
+          Source: 'Diagnostic express',
+          Score: `${summary.score}/100`,
+          'À améliorer': summary.weak.length ? summary.todo.map(i => qs[i].dataset.label).join(', ') : 'Rien, serveur au top',
+        };
+        mail.classList.add('is-sending');
+        mailLabel.textContent = T.sending;
+        try {
+          const res = await fetch('https://formsubmit.co/ajax/contact@mvriuus.fr', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(data),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || String(json.success) !== 'true') throw new Error(json.message || res.status);
+          mail.classList.add('is-done');
+          mailStatus.textContent = T.plan.done;
+        } catch (err) {
+          const body = encodeURIComponent(planText(summary));
+          mailStatus.innerHTML = `${T.failed} <a href="mailto:contact@mvriuus.fr?subject=${encodeURIComponent(data._subject)}&body=${body}">contact@mvriuus.fr</a>.`;
+        } finally {
+          mail.classList.remove('is-sending');
+          mailLabel.textContent = mailText;
+        }
+      });
+    }
 
     qs.forEach((q, i) => {
       $$('.diag__a', q).forEach(btn => btn.addEventListener('click', () => {
@@ -667,6 +876,7 @@
       $$('.diag__a', diag).forEach(b => b.classList.remove('is-picked'));
       ring.style.strokeDashoffset = 327;
       summary = null;
+      resetMail();
       go(0, -1);
     });
 

@@ -36,6 +36,7 @@ STAMPED = ["tools/site.html", "staff/index.html", "liens/index.html", "404.html"
 # Articles « Conseils », du plus récent au plus ancien (textes dans tools/articles/<nom>.html,
 # et leur traduction anglaise dans tools/articles/en/<nom>.html, obligatoire)
 ARTICLES = [
+    "modele-reglement-discord", "attirer-membres-serveur-discord", "tickets-support-discord",
     "securiser-serveur-discord", "reglement-serveur-discord", "relancer-serveur-discord-inactif",
     "bots-arvenis-discord", "organiser-evenement-discord", "discord-createurs-de-contenu",
     "erreurs-serveur-discord", "structurer-salons-discord", "recruter-equipe-moderation",
@@ -110,8 +111,8 @@ T = [
     ('<span style="--i:1">vos <em>communautés</em></span>', '<span style="--i:1"><em>communities</em></span>', 1),
     ('<span style="--i:2">Discord<span class="accent-dot">.</span></span>',
      '<span style="--i:2">on Discord<span class="accent-dot">.</span></span>', 1),
-    ('Expert en gestion de communautés Discord&nbsp;: modération professionnelle, administration technique et stratégies d\'engagement pour créer des espaces sains, actifs et durables.',
-     'Discord community management expert: professional moderation, technical administration and engagement strategies to build healthy, active and lasting spaces.', 1),
+    ('Plus de <b>500&nbsp;000 membres</b> gérés sur Discord&nbsp;: modération professionnelle, administration technique et stratégies d\'engagement pour créer des espaces sains, actifs et durables.',
+     'More than <b>500,000 members</b> managed on Discord: professional moderation, technical administration and engagement strategies to build healthy, active and lasting spaces.', 1),
     ('<span>Voir mes projets</span>', '<span>See my projects</span>', 1),
     ('<span>Me contacter</span>', '<span>Contact me</span>', 1),
     ('<p>CEO d\'<b>Arvenis</b>, gérant du <b>Café Français</b> et administrateur des communautés de <b>Nico Là</b> et <b>Byilhan</b>.</p>',
@@ -224,7 +225,7 @@ T = [
     ('Tout commence par une prise de contact. Nous fixons ensuite un appel pour échanger sur vos objectifs, puis je mets en place le projet.',
      'It all starts with getting in touch. We then schedule a call to discuss your goals, and I set up the project.', 1),
     ('Sous quel délai répondez-vous&nbsp;?', 'How quickly do you respond?', 1),
-    ('Je réponds à chaque demande en une semaine maximum.', 'I respond to every request within one week at most.', 1),
+    ('Je réponds à chaque demande sous 48&nbsp;h.', 'I respond to every request within 48 hours.', 1),
     ('Quels moyens de paiement acceptez-vous&nbsp;?', 'Which payment methods do you accept?', 1),
     ('Le paiement se fait par virement bancaire ou par PayPal.', 'Payment is made by bank transfer or PayPal.', 1),
     ('Proposez-vous une gestion sur la durée&nbsp;?', 'Do you offer long-term management?', 1),
@@ -250,8 +251,8 @@ T = [
 
     # --- Contact & devis (les valeurs envoyées restent en français pour les e-mails reçus) ---
     ('Prêt à développer <em>votre communauté</em>&nbsp;?', 'Ready to grow <em>your community</em>?', 1),
-    ('Parlez-moi de votre projet&nbsp;: je reviens vers vous rapidement avec une proposition adaptée.',
-     'Tell me about your project: I will get back to you quickly with a tailored proposal.', 1),
+    ('Parlez-moi de votre projet&nbsp;: je vous réponds sous 48&nbsp;h avec une proposition adaptée.',
+     'Tell me about your project: I will get back to you within 48 hours with a tailored proposal.', 1),
     ('data-mail-subject="Demande de devis"', 'data-mail-subject="Quote request"', 1),
     ('<span>Demander un devis</span>', '<span>Request a quote</span>', 1),
     ('value="Nouvelle demande de devis — mvriuus.fr"', 'value="Nouvelle demande de devis (version anglaise) — mvriuus.fr"', 1),
@@ -276,7 +277,7 @@ T = [
     ('<span>Parlez-moi de votre projet</span>', '<span>Tell me about your project</span>', 1),
     ('<span class="quote__label">Envoyer ma demande</span>', '<span class="quote__label">Send my request</span>', 1),
     ('Merci, votre demande est bien partie&nbsp;!', 'Thanks, your request is on its way!', 1),
-    ('<p>Je vous réponds au plus vite à l\'adresse indiquée.</p>', '<p>I will get back to you as soon as possible at the address you provided.</p>', 1),
+    ('<p>Je vous réponds sous 48&nbsp;h à l\'adresse indiquée.</p>', '<p>I will get back to you within 48 hours at the address you provided.</p>', 1),
     ('<span>Ou directement&nbsp;:</span>', '<span>Or directly:</span>', 1),
 
     # --- Écran d'intro : astuces ---
@@ -333,6 +334,11 @@ T = [
     ('<span>Jamais</span>', '<span>Never</span>', 1),
     ('<span>Améliorer mon serveur</span>', '<span>Improve my server</span>', 1),
     ('<span>Recommencer</span>', '<span>Start over</span>', 1),
+    ("Recevez votre plan d'action par e-mail</p>", "Get your action plan by email</p>", 1),
+    ("Les étapes concrètes pour chaque point à améliorer, dans l'ordre, avec les conseils à lire. Gratuit.",
+     "Concrete steps for each area to improve, in order, with the tips to read. Free.", 1),
+    ('<span>Votre e-mail</span>', '<span>Your email</span>', 1),
+    ('<span class="js-diag-mail-label">Recevoir mon plan</span>', '<span class="js-diag-mail-label">Send me my plan</span>', 1),
     ('<span class="js-diag-share-label">Partager mon score</span>', '<span class="js-diag-share-label">Share my score</span>', 1),
     ('data-title="Serveur solide 💪" data-text="Votre base est saine. Pour aller plus loin, misez sur la croissance, les événements et la fidélisation."',
      'data-title="Solid server 💪" data-text="Your foundations are healthy. To go further, focus on growth, events and retention."', 1),
@@ -465,7 +471,7 @@ T = [
 FAQ_EN = [
     ("How much do your services cost?", "There is no fixed price: every project is different. I will send you a custom quote tailored to your needs and your community."),
     ("How does a project work?", "It all starts with getting in touch. We then schedule a call to discuss your goals, and I set up the project."),
-    ("How quickly do you respond?", "I respond to every request within one week at most."),
+    ("How quickly do you respond?", "I respond to every request within 48 hours."),
     ("Which payment methods do you accept?", "Payment is made by bank transfer or PayPal."),
     ("Do you offer long-term management?", "Yes. Beyond the initial setup, I can manage your community over the long term."),
     ("Who do you work with?", "I mainly work with content creators and businesses."),
