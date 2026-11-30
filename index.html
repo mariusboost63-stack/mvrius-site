@@ -30,12 +30,12 @@
   <meta name="apple-mobile-web-app-title" content="Mvrius">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.min.css?v=07490b0d">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=65f76e08">
 
   <script>
     (function (d) {
       // Anciens liens vers une partie de l'accueil (mvriuus.fr/#contact…) : on ouvre sa page
-      var old = /^#(services|projets|avis|diagnostic|conseils|faq|reseaux|contact)$/.exec(location.hash);
+      var old = /^#(services|projets|avis|diagnostic|outils|conseils|faq|reseaux|contact)$/.exec(location.hash);
       if (old) { location.replace(old[1] + '/'); return; }
       d.classList.add('js');
       // Écran d'intro : à l'arrivée sur le site et à chaque rechargement (retour en haut de page).
@@ -60,7 +60,7 @@
       setTimeout(function () { if (!window.MV) d.classList.remove('js'); }, 4000);
     })(document.documentElement);
   </script>
-  <script src="assets/js/main.min.js?v=07490b0d" defer></script>
+  <script src="assets/js/main.min.js?v=65f76e08" defer></script>
 
   <script type="application/ld+json">
   {
@@ -139,7 +139,7 @@
         <a href="services/" data-text="Services"><span>Services</span></a>
         <a href="projets/" data-text="Projets"><span>Projets</span></a>
         <a href="avis/" data-text="Avis"><span>Avis</span></a>
-        <a href="diagnostic/" data-text="Diagnostic"><span>Diagnostic</span></a>
+        <a href="outils/" data-text="Outils"><span>Outils</span></a>
         <a href="conseils/" data-text="Conseils"><span>Conseils</span></a>
         <a href="faq/" data-text="FAQ"><span>FAQ</span></a>
         <a href="reseaux/" data-text="Réseaux"><span>Réseaux</span></a>
@@ -159,7 +159,7 @@
       <a href="services/"><small>01</small>Services</a>
       <a href="projets/"><small>02</small>Projets</a>
       <a href="avis/"><small>03</small>Avis</a>
-      <a href="diagnostic/"><small>04</small>Diagnostic</a>
+      <a href="outils/"><small>04</small>Outils</a>
       <a href="conseils/"><small>05</small>Conseils</a>
       <a href="faq/"><small>06</small>FAQ</a>
       <a href="reseaux/"><small>07</small>Réseaux</a>
@@ -335,13 +335,13 @@
             <p class="eyebrow" data-reveal>Menu</p>
             <h2 class="title" data-split>Que voulez-vous <em>découvrir</em>&nbsp;?</h2>
           </div>
-          <p class="section__lead" data-reveal>Choisissez une page&nbsp;: mes services, mes projets, l'avis de mes clients ou un diagnostic de votre serveur.</p>
+          <p class="section__lead" data-reveal>Choisissez une page&nbsp;: mes services, mes projets, l'avis de mes clients ou mes outils gratuits pour votre serveur.</p>
         </header>
         <nav class="hmenu" aria-label="Pages du site" data-stagger>
           <a class="hmenu__item" href="services/" data-reveal><span class="hmenu__num">01</span><span class="hmenu__main"><span class="hmenu__name">Services</span><span class="hmenu__desc">Modération, administration, engagement et réseaux sociaux</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="projets/" data-reveal><span class="hmenu__num">02</span><span class="hmenu__main"><span class="hmenu__name">Projets</span><span class="hmenu__desc">Les communautés que je gère, chiffres en direct</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="avis/" data-reveal><span class="hmenu__num">03</span><span class="hmenu__main"><span class="hmenu__name">Avis</span><span class="hmenu__desc">Les retours des créateurs et serveurs accompagnés</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
-          <a class="hmenu__item" href="diagnostic/" data-reveal><span class="hmenu__num">04</span><span class="hmenu__main"><span class="hmenu__name">Diagnostic</span><span class="hmenu__desc">Votre serveur noté sur 100 en une minute</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
+          <a class="hmenu__item" href="outils/" data-reveal><span class="hmenu__num">04</span><span class="hmenu__main"><span class="hmenu__name">Outils</span><span class="hmenu__desc">Diagnostic, calculateur d'activité, test des bots et modèles à copier</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="conseils/" data-reveal><span class="hmenu__num">05</span><span class="hmenu__main"><span class="hmenu__name">Conseils</span><span class="hmenu__desc">Des articles pour structurer et animer votre serveur</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="faq/" data-reveal><span class="hmenu__num">06</span><span class="hmenu__main"><span class="hmenu__name">FAQ</span><span class="hmenu__desc">Tarifs, déroulé d'une mission, délais et accès</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="reseaux/" data-reveal><span class="hmenu__num">07</span><span class="hmenu__main"><span class="hmenu__name">Réseaux</span><span class="hmenu__desc">X, Instagram, Discord et tous mes liens</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
@@ -367,7 +367,7 @@
         <a href="services/">Services</a>
         <a href="projets/">Projets</a>
         <a href="avis/">Avis</a>
-        <a href="diagnostic/">Diagnostic</a>
+        <a href="outils/">Outils</a>
         <a href="conseils/">Conseils</a>
         <a href="faq/">FAQ</a>
         <a href="reseaux/">Réseaux</a>

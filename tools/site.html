@@ -30,7 +30,7 @@
   <meta name="apple-mobile-web-app-title" content="Mvrius">
   <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.min.css?v=07490b0d">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=65f76e08">
 
   <script>
     (function (d) {
@@ -57,7 +57,7 @@
       setTimeout(function () { if (!window.MV) d.classList.remove('js'); }, 4000);
     })(document.documentElement);
   </script>
-  <script src="assets/js/main.min.js?v=07490b0d" defer></script>
+  <script src="assets/js/main.min.js?v=65f76e08" defer></script>
 
   <script type="application/ld+json">
   {
@@ -223,7 +223,7 @@
         <a href="#services" data-text="Services"><span>Services</span></a>
         <a href="#projets" data-text="Projets"><span>Projets</span></a>
         <a href="#avis" data-text="Avis"><span>Avis</span></a>
-        <a href="#diagnostic" data-text="Diagnostic"><span>Diagnostic</span></a>
+        <a href="#outils" data-text="Outils"><span>Outils</span></a>
         <a href="#conseils" data-text="Conseils"><span>Conseils</span></a>
         <a href="#faq" data-text="FAQ"><span>FAQ</span></a>
         <a href="#reseaux" data-text="Réseaux"><span>Réseaux</span></a>
@@ -243,7 +243,7 @@
       <a href="#services"><small>01</small>Services</a>
       <a href="#projets"><small>02</small>Projets</a>
       <a href="#avis"><small>03</small>Avis</a>
-      <a href="#diagnostic"><small>04</small>Diagnostic</a>
+      <a href="#outils"><small>04</small>Outils</a>
       <a href="#conseils"><small>05</small>Conseils</a>
       <a href="#faq"><small>06</small>FAQ</a>
       <a href="#reseaux"><small>07</small>Réseaux</a>
@@ -419,13 +419,13 @@
             <p class="eyebrow" data-reveal>Menu</p>
             <h2 class="title" data-split>Que voulez-vous <em>découvrir</em>&nbsp;?</h2>
           </div>
-          <p class="section__lead" data-reveal>Choisissez une page&nbsp;: mes services, mes projets, l'avis de mes clients ou un diagnostic de votre serveur.</p>
+          <p class="section__lead" data-reveal>Choisissez une page&nbsp;: mes services, mes projets, l'avis de mes clients ou mes outils gratuits pour votre serveur.</p>
         </header>
         <nav class="hmenu" aria-label="Pages du site" data-stagger>
           <a class="hmenu__item" href="#services" data-reveal><span class="hmenu__num">01</span><span class="hmenu__main"><span class="hmenu__name">Services</span><span class="hmenu__desc">Modération, administration, engagement et réseaux sociaux</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="#projets" data-reveal><span class="hmenu__num">02</span><span class="hmenu__main"><span class="hmenu__name">Projets</span><span class="hmenu__desc">Les communautés que je gère, chiffres en direct</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="#avis" data-reveal><span class="hmenu__num">03</span><span class="hmenu__main"><span class="hmenu__name">Avis</span><span class="hmenu__desc">Les retours des créateurs et serveurs accompagnés</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
-          <a class="hmenu__item" href="#diagnostic" data-reveal><span class="hmenu__num">04</span><span class="hmenu__main"><span class="hmenu__name">Diagnostic</span><span class="hmenu__desc">Votre serveur noté sur 100 en une minute</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
+          <a class="hmenu__item" href="#outils" data-reveal><span class="hmenu__num">04</span><span class="hmenu__main"><span class="hmenu__name">Outils</span><span class="hmenu__desc">Diagnostic, calculateur d'activité, test des bots et modèles à copier</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="#conseils" data-reveal><span class="hmenu__num">05</span><span class="hmenu__main"><span class="hmenu__name">Conseils</span><span class="hmenu__desc">Des articles pour structurer et animer votre serveur</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="#faq" data-reveal><span class="hmenu__num">06</span><span class="hmenu__main"><span class="hmenu__name">FAQ</span><span class="hmenu__desc">Tarifs, déroulé d'une mission, délais et accès</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
           <a class="hmenu__item" href="#reseaux" data-reveal><span class="hmenu__num">07</span><span class="hmenu__main"><span class="hmenu__name">Réseaux</span><span class="hmenu__desc">X, Instagram, Discord et tous mes liens</span></span><span class="hmenu__arrow"><svg class="ico"><use href="#i-arrow-up-right"/></svg></span></a>
@@ -558,7 +558,7 @@
         </div>
 
         <!-- Avant / après : un serveur type, avant et après restructuration (curseur à glisser, main.js) -->
-        <div class="ba js-ba">
+        <div class="ba js-ba" id="avant-apres">
           <header class="anatomy__head">
             <p class="eyebrow" data-reveal>Avant / après</p>
             <h3 class="anatomy__title" data-split>Le même serveur, <em>restructuré</em>.</h3>
@@ -947,6 +947,7 @@
           <p class="eyebrow" data-reveal>Diagnostic express</p>
           <h2 class="title" data-split>Votre serveur est-il prêt à <em>grandir</em>&nbsp;?</h2>
           <p class="section__lead" data-reveal>6 questions, une minute&nbsp;: obtenez un score sur 100 et des conseils personnalisés pour votre serveur.</p>
+          <a class="diag__more" href="#outils" data-reveal>Voir tous les outils gratuits <svg class="ico"><use href="#i-arrow-right"/></svg></a>
         </header>
 
         <div class="diag__card js-diag" data-reveal>
@@ -1026,6 +1027,95 @@
           </ul>
           <p class="diag__perfect" hidden>Continuez à faire évoluer votre serveur avec vos membres : sondages, nouveautés et partenariats.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- OUTILS : tous les outils gratuits (diagnostic, calculateur, test des bots, modèles à copier) -->
+    <section class="section tools" id="outils">
+      <div class="container">
+        <header class="section__head">
+          <p class="eyebrow" data-reveal>Outils gratuits</p>
+          <h2 class="title" data-split>Des outils pour votre <em>serveur</em>.</h2>
+          <p class="section__lead" data-reveal>Analysez votre serveur, trouvez le bon bot et copiez des modèles prêts à l'emploi. Gratuit, sans inscription.</p>
+        </header>
+
+        <h3 class="tools__group" data-reveal><small>01</small>Analyser votre serveur</h3>
+        <div class="tips__grid tools__grid" data-stagger>
+          <a class="tip-card tool-card spotlight" href="#diagnostic" data-reveal>
+            <span class="tip-card__top"><span class="tip-card__icon"><svg class="ico"><use href="#i-check"/></svg></span></span>
+            <span class="tip-card__tag">1 minute</span>
+            <span class="tip-card__title">Diagnostic express</span>
+            <span class="tip-card__excerpt">Six questions pour noter votre serveur sur 100, puis recevoir votre plan d'action par e-mail.</span>
+            <span class="tip-card__more">Faire le diagnostic <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          </a>
+          <a class="tip-card tool-card spotlight" href="conseils/calculateur-activite-serveur-discord/" data-reveal>
+            <span class="tip-card__top"><span class="tip-card__icon"><svg class="ico"><use href="#i-trending"/></svg></span></span>
+            <span class="tip-card__tag">10 secondes</span>
+            <span class="tip-card__title">Calculateur d'activité</span>
+            <span class="tip-card__excerpt">Membres et messages par jour&nbsp;: voyez si votre serveur est vraiment actif, avec des conseils adaptés.</span>
+            <span class="tip-card__more">Calculer mon activité <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          </a>
+          <a class="tip-card tool-card spotlight" href="conseils/bots-arvenis-discord/#le-test-quel-bot-pour-votre-serveur" data-reveal>
+            <span class="tip-card__top"><span class="tip-card__icon"><svg class="ico"><use href="#i-bot"/></svg></span></span>
+            <span class="tip-card__tag">30 secondes</span>
+            <span class="tip-card__title">Quel bot pour votre serveur&nbsp;?</span>
+            <span class="tip-card__excerpt">Cinq questions pour savoir quel bot Arvenis installer en premier&nbsp;: modération, vocal ou animation.</span>
+            <span class="tip-card__more">Faire le test <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          </a>
+        </div>
+
+        <h3 class="tools__group" data-reveal><small>02</small>Modèles à copier sur Discord</h3>
+        <p class="tools__sub" data-reveal>Prêts à coller en un seul message&nbsp;: choisissez votre type de serveur, tapez son nom, copiez.</p>
+        <div class="tips__grid tools__grid tools__grid--4" data-stagger>
+          <a class="tip-card tool-card spotlight" href="conseils/modele-reglement-discord/" data-reveal>
+            <span class="tip-card__top"><span class="tip-card__icon"><svg class="ico"><use href="#i-rules"/></svg></span></span>
+            <span class="tip-card__tag">4 modèles</span>
+            <span class="tip-card__title">Règlement</span>
+            <span class="tip-card__excerpt">Un cadre clair, lu par vos membres.</span>
+            <span class="tool-card__chips"><span>Communauté</span><span>Gaming</span><span>Créateur</span><span>Entreprise</span></span>
+            <span class="tip-card__more">Voir les modèles <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          </a>
+          <a class="tip-card tool-card spotlight" href="conseils/modele-message-bienvenue-discord/" data-reveal>
+            <span class="tip-card__top"><span class="tip-card__icon"><svg class="ico"><use href="#i-users"/></svg></span></span>
+            <span class="tip-card__tag">4 modèles</span>
+            <span class="tip-card__title">Message d'accueil</span>
+            <span class="tip-card__excerpt">Le premier message que lit un nouveau membre.</span>
+            <span class="tool-card__chips"><span>Communauté</span><span>Gaming</span><span>Créateur</span><span>Entreprise</span></span>
+            <span class="tip-card__more">Voir les modèles <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          </a>
+          <a class="tip-card tool-card spotlight" href="conseils/modele-annonce-evenement-discord/" data-reveal>
+            <span class="tip-card__top"><span class="tip-card__icon"><svg class="ico"><use href="#i-megaphone"/></svg></span></span>
+            <span class="tip-card__tag">4 modèles</span>
+            <span class="tip-card__title">Annonce d'événement</span>
+            <span class="tip-card__excerpt">Des annonces qui donnent envie de venir.</span>
+            <span class="tool-card__chips"><span>Soirée jeux</span><span>Concours</span><span>Live</span><span>Débat</span></span>
+            <span class="tip-card__more">Voir les modèles <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          </a>
+          <a class="tip-card tool-card spotlight" href="conseils/modele-recrutement-staff-discord/" data-reveal>
+            <span class="tip-card__top"><span class="tip-card__icon"><svg class="ico"><use href="#i-shield"/></svg></span></span>
+            <span class="tip-card__tag">4 modèles</span>
+            <span class="tip-card__title">Recrutement du staff</span>
+            <span class="tip-card__excerpt">Une annonce avec les bonnes questions.</span>
+            <span class="tool-card__chips"><span>Modérateur</span><span>Animateur</span><span>Support</span><span>Partenariats</span></span>
+            <span class="tip-card__more">Voir les modèles <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+          </a>
+        </div>
+
+        <h3 class="tools__group" data-reveal><small>03</small>Voir le résultat</h3>
+        <a class="tool-wide spotlight" href="#services#avant-apres" data-reveal>
+          <span class="tool-wide__visual" aria-hidden="true"><span></span><span></span></span>
+          <span class="tool-wide__text"><span class="tip-card__title">Avant / après&nbsp;: un serveur restructuré</span><span class="tip-card__excerpt">Faites glisser le curseur pour comparer un serveur en désordre et le même après mon passage.</span></span>
+          <span class="tip-card__more">Voir l'avant / après <svg class="ico"><use href="#i-arrow-right"/></svg></span>
+        </a>
+
+        <aside class="article__cta" data-reveal>
+          <p class="article__cta-title">Vous préférez que je m'en occupe&nbsp;?</p>
+          <p>Audit, structure, bots, staff&nbsp;: je mets tout en place sur votre serveur.</p>
+          <div class="article__cta-actions">
+            <a class="btn btn--primary magnetic" href="#contact"><span>Demander un devis</span><svg class="ico"><use href="#i-arrow-right"/></svg></a>
+            <a class="btn btn--ghost magnetic" href="#services"><span>Voir mes services</span></a>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -1341,7 +1431,7 @@
         <a href="#services">Services</a>
         <a href="#projets">Projets</a>
         <a href="#avis">Avis</a>
-        <a href="#diagnostic">Diagnostic</a>
+        <a href="#outils">Outils</a>
         <a href="#conseils">Conseils</a>
         <a href="#faq">FAQ</a>
         <a href="#reseaux">Réseaux</a>

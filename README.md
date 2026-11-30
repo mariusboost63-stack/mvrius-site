@@ -170,7 +170,11 @@ titre, description, extrait, catégorie, durée, date, icône) et sa traduction
 `tools/articles/en/<nom>.html` (même nom de fichier, obligatoire : sans elle le script s'arrête),
 ajouter `<nom>` en tête de la liste `ARTICLES` dans `tools/build.py`, puis lancer le script.
 
-Outils interactifs (le code est dans `assets/js/main.js`, les textes dans les pages) :
+Outils interactifs (le code est dans `assets/js/main.js`, les textes dans les pages). Ils sont tous
+réunis sur la page **Outils** (`outils/`, section `id="outils"` de `tools/site.html`, « Outils » dans le
+menu). Les modèles et le calculateur sont des articles marqués `"tool": true` dans leur en-tête : ils
+n'apparaissent pas dans la liste des conseils, leur lien retour mène à la page Outils et « Outils » y
+est la page courante du menu. Un nouvel outil s'ajoute aussi en carte dans la section `outils`.
 
 - **Modèles à copier** (`modele-*` dans `tools/articles/`) : chaque `<pre class="js-tpl-raw" data-name="…">`
   est un modèle (texte Discord brut, 2 000 caractères maximum) ; les boutons de choix et l'aperçu en
