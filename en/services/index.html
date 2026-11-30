@@ -31,7 +31,7 @@
   <meta name="apple-mobile-web-app-title" content="Mvrius">
   <link rel="preload" href="../../assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/css/style.min.css?v=0eae72d0">
+  <link rel="stylesheet" href="../../assets/css/style.min.css?v=07490b0d">
 
   <script>
     (function (d) {
@@ -58,7 +58,7 @@
       setTimeout(function () { if (!window.MV) d.classList.remove('js'); }, 4000);
     })(document.documentElement);
   </script>
-  <script src="../../assets/js/main.min.js?v=0eae72d0" defer></script>
+  <script src="../../assets/js/main.min.js?v=07490b0d" defer></script>
 
   <script type="application/ld+json">
   {
@@ -317,6 +317,85 @@
               <p class="anatomy__chips"><span>☕ | discussion</span><span>✨ | discussion-vip</span><span>🌍 | international</span></p>
             </li>
             </ol>
+          </div>
+        </div>
+
+        <!-- Avant / après : un serveur type, avant et après restructuration (curseur à glisser, main.js) -->
+        <div class="ba js-ba">
+          <header class="anatomy__head">
+            <p class="eyebrow" data-reveal>Before / after</p>
+            <h3 class="anatomy__title" data-split>The same server, <em>restructured</em>.</h3>
+            <p class="section__lead" data-reveal>Drag the slider: on the left, a typical server as it is handed to me, on the right, the same one after my work.</p>
+          </header>
+          <div class="ba__grid">
+            <div class="ba__frame js-ba-frame" data-reveal>
+              <div class="ba__side anatomy__panel" aria-hidden="true">
+                <p class="anatomy__srv"><span class="ba__icon">?</span>Your server<span class="ba__tag">Before</span></p>
+                <div class="ba__chans">
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>general</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>general-2</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>chat</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>random</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>off-topic</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>rules</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>RULES-v2</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>announcements</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>news</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>event</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>events-2023</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>old-giveaway</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>memes</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>pics</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>bots</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>test</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>test-2</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>ideas</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>help</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>questions</p>
+                  <p class="anatomy__ch"><svg><use href="#i-volume"/></svg>voice</p>
+                  <p class="anatomy__ch"><svg><use href="#i-volume"/></svg>voice-2</p>
+                </div>
+              </div>
+              <div class="ba__side ba__side--after anatomy__panel" aria-hidden="true">
+                <p class="anatomy__srv"><span class="ba__icon">?</span>Your server<span class="ba__tag">After</span></p>
+                <div class="ba__chans">
+                  <p class="anatomy__cat">📌 Welcome</p>
+                  <p class="anatomy__ch"><svg><use href="#i-rules"/></svg>👋 | welcome</p>
+                  <p class="anatomy__ch"><svg><use href="#i-rules"/></svg>📜 | rules</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>🎭 | roles</p>
+                  <p class="anatomy__cat">📢 Info</p>
+                  <p class="anatomy__ch"><svg><use href="#i-megaphone"/></svg>📢 | announcements</p>
+                  <p class="anatomy__ch"><svg><use href="#i-megaphone"/></svg>🎉 | events</p>
+                  <p class="anatomy__ch"><svg><use href="#i-megaphone"/></svg>🎁 | giveaways</p>
+                  <p class="anatomy__cat">💬 Community</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>☕ | general</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>🖼️ | media</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>💡 | suggestions</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>🤖 | commands</p>
+                  <p class="anatomy__cat">🆘 Help</p>
+                  <p class="anatomy__ch"><svg><use href="#i-hash"/></svg>📬 | support</p>
+                  <p class="anatomy__cat">🔊 Voice</p>
+                  <p class="anatomy__ch"><svg><use href="#i-volume"/></svg>Lounge</p>
+                  <p class="anatomy__ch"><svg><use href="#i-volume"/></svg>Gaming</p>
+                </div>
+              </div>
+              <span class="ba__handle" aria-hidden="true"><span></span></span>
+              <input class="ba__range js-ba-range" type="range" min="0" max="100" value="50" aria-label="Compare the server before and after restructuring">
+            </div>
+            <div class="ba__text">
+              <ul class="figures ba__facts" data-stagger>
+                <li data-reveal><b>22 → 14</b><span>channels</span></li>
+                <li data-reveal><b>0 → 5</b><span>categories</span></li>
+                <li data-reveal><b>1</b><span>general chat instead of five</span></li>
+              </ul>
+              <ul class="ba__points" data-stagger>
+                <li data-reveal><b>A guided arrival</b> welcome, rules, then role selection.</li>
+                <li data-reveal><b>A single general chat</b> so the conversation always stays lively.</li>
+                <li data-reveal><b>Clear categories</b> every channel has a purpose, and can be found at a glance.</li>
+                <li data-reveal><b>No more duplicates</b> dead, test and duplicate channels are gone.</li>
+              </ul>
+              <a class="btn btn--primary magnetic ba__cta" href="../contact/" data-reveal><span>Restructure my server</span><svg class="ico"><use href="#i-arrow-right"/></svg></a>
+            </div>
           </div>
         </div>
       </div>

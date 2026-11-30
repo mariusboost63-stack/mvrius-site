@@ -481,50 +481,81 @@
   });
 
   /* ---------- Modèles à copier (Conseils) ---------- */
-  // Le texte brut (<pre>) est la seule source : l'aperçu façon Discord en est tiré, le nom du serveur
-  // tapé remplace le repère (data-placeholder) dans l'aperçu, la copie et le fichier téléchargé.
+  // Chaque <pre class="js-tpl-raw" data-name="…"> est un modèle (texte brut, seule source) : les puces
+  // de choix en sont tirées, l'aperçu façon Discord aussi. Le nom tapé remplace les repères listés dans
+  // data-placeholder (séparés par |) dans l'aperçu, la copie et le fichier ; les autres [repères] restent surlignés.
   $$('.js-tpl').forEach(tpl => {
-    const raw = $('.js-tpl-raw', tpl);
+    const raws = $$('.js-tpl-raw', tpl);
+    const sources = raws.map(r => r.textContent.trim());
     const preview = $('.js-tpl-preview', tpl);
     const name = $('.js-tpl-name', tpl);
     const count = $('.js-tpl-count', tpl);
+    const variants = $('.js-tpl-variants', tpl);
     const copyLabel = $('.js-tpl-copy-label', tpl);
     const copyText = copyLabel.textContent;
-    const source = raw.textContent.trim();
-    const ph = tpl.dataset.placeholder;
+    const phs = (tpl.dataset.placeholder || '').split('|').filter(Boolean);
+    let cur = 0;
+    let view = 'preview';
     const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const text = () => (name.value.trim() ? source.split(ph).join(name.value.trim()) : source);
+    const text = () => {
+      const v = name.value.trim();
+      return v ? phs.reduce((s, ph) => s.split(ph).join(v), sources[cur]) : sources[cur];
+    };
     const inline = s => esc(s)
-      .split(esc(ph)).join(`<mark>${esc(ph)}</mark>`)
+      .replace(/\[([^\]\n]+)\](?!\()/g, '<mark>[$1]</mark>')
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/\|\|(.+?)\|\|/g, '<span class="tpl__spoiler">$1</span>')
       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
-      .replace(/(^|\s)#([\p{L}\d-]+)/gu, '$1<span class="tpl__chan">#$2</span>');
+      .replace(/(^|[\s(])([#@])([\p{L}\d-]+)/gu, '$1<span class="tpl__chan">$2$3</span>');
+    const line = l => {
+      if (!l.trim()) return '<div class="tpl__gap"></div>';
+      let m;
+      if ((m = l.match(/^(#{1,3}) (.*)$/))) return `<p class="tpl__h${m[1].length}">${inline(m[2])}</p>`;
+      if ((m = l.match(/^-# (.*)$/))) return `<p class="tpl__sub">${inline(m[1])}</p>`;
+      if ((m = l.match(/^> (.*)$/))) return `<p class="tpl__quote">${inline(m[1])}</p>`;
+      if ((m = l.match(/^[-*] (.*)$/))) return `<p class="tpl__li">${inline(m[1])}</p>`;
+      if ((m = l.match(/^(\d+)\. (.*)$/))) return `<p class="tpl__li tpl__li--num" data-n="${m[1]}.">${inline(m[2])}</p>`;
+      return `<p>${inline(l)}</p>`;
+    };
     const render = () => {
       const t = text();
-      preview.innerHTML = t.split('\n').map(line => {
-        if (!line.trim()) return '<div class="tpl__gap"></div>';
-        const m = line.match(/^(#{1,2}) (.*)$/);
-        return m ? `<p class="tpl__h${m[1].length}">${inline(m[2])}</p>` : `<p>${inline(line)}</p>`;
-      }).join('');
-      raw.textContent = t;
+      preview.innerHTML = t.split('\n').map(line).join('');
+      raws[cur].textContent = t;
       const n = [...t].length;
       count.textContent = (n > 2000 ? tpl.dataset.over : tpl.dataset.count).replace('{n}', fmt(n));
       count.classList.toggle('is-over', n > 2000);
     };
-    const show = view => {
+    const show = () => {
       $$('.tpl__tab', tpl).forEach(b => {
         const on = b.dataset.view === view;
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-selected', on);
       });
       preview.hidden = view !== 'preview';
-      raw.hidden = view !== 'raw';
+      raws.forEach((r, i) => { r.hidden = view !== 'raw' || i !== cur; });
     };
-    $$('.tpl__tab', tpl).forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+    const pick = i => {
+      raws[cur].textContent = sources[cur];
+      cur = i;
+      $$('.tpl__variant', tpl).forEach((b, j) => { b.classList.toggle('is-active', j === i); b.setAttribute('aria-pressed', j === i); });
+      render();
+      show();
+    };
+    if (variants && raws.length > 1) {
+      raws.forEach((r, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tpl__variant';
+        b.textContent = r.dataset.name;
+        b.addEventListener('click', () => pick(i));
+        variants.append(b);
+      });
+    } else if (variants) variants.hidden = true;
+    $$('.tpl__tab', tpl).forEach(b => b.addEventListener('click', () => { view = b.dataset.view; show(); }));
     name.addEventListener('input', render);
     let t;
     $('.js-tpl-copy', tpl).addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(text()); } catch (e) { show('raw'); getSelection().selectAllChildren(raw); return; }
+      try { await navigator.clipboard.writeText(text()); } catch (e) { view = 'raw'; show(); getSelection().selectAllChildren(raws[cur]); return; }
       copyLabel.textContent = tpl.dataset.copied;
       clearTimeout(t);
       t = setTimeout(() => { copyLabel.textContent = copyText; }, 2600);
@@ -532,15 +563,164 @@
     $('.js-tpl-download', tpl).addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([text() + '\n'], { type: 'text/plain;charset=utf-8' }));
-      a.download = tpl.dataset.file;
+      a.download = `${raws[cur].dataset.file || tpl.dataset.file}.txt`;
       document.body.append(a);
       a.click();
-      a.remove();
+      a.parentNode.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
-    $$('[hidden]', tpl).forEach(el => { if (!el.matches('.js-tpl-preview')) el.hidden = false; });
-    render();
-    show('preview');
+    $$('.tpl__bar, .tpl__foot', tpl).forEach(el => { el.hidden = false; });
+    // Pas de nom à remplacer dans ces modèles (annonces d'événement…) : le champ ne sert à rien
+    if (!sources.some(s => phs.some(ph => s.includes(ph)))) name.closest('.field').hidden = true;
+    tpl.classList.add('is-ready');
+    pick(0);
+  });
+
+  /* ---------- Test « Quel bot Arvenis ? » (article des bots) ---------- */
+  // Chaque réponse donne des points aux bots (data-pts="manage:3,warden:1") ; le premier est recommandé,
+  // le deuxième aussi s'il a au moins 2 points. Photo et étiquettes reprises des fiches de l'article.
+  const bq = $('.js-bquiz');
+  if (bq) {
+    const qs = $$('.bquiz__q', bq);
+    const result = $('.js-bquiz-result', bq);
+    const stepEl = $('.js-bquiz-step', bq);
+    const bar = $('.js-bquiz-bar', bq);
+    const back = $('.js-bquiz-back', bq);
+    const picks = new Array(qs.length).fill('');
+    const ORDER = ['manage', 'warden', 'echo', 'hiboursier']; // départage des égalités
+    const go = n => {
+      qs.forEach((q, i) => q.classList.toggle('is-active', i === n));
+      result.hidden = n < qs.length;
+      stepEl.textContent = n < qs.length ? bq.dataset.step.replace('{n}', n + 1).replace('{t}', qs.length) : bq.dataset.done;
+      bar.style.width = `${(n / qs.length) * 100}%`;
+      back.hidden = n === 0;
+      back.onclick = () => go(n - 1);
+      if (n < qs.length && bq.contains(document.activeElement)) $('.diag__a', qs[n]).focus({ preventScroll: true });
+    };
+    const showResult = () => {
+      const score = {};
+      picks.join(',').split(',').filter(Boolean).forEach(x => {
+        const [k, v] = x.split(':');
+        score[k] = (score[k] || 0) + +v;
+      });
+      const ranked = ORDER.filter(k => score[k] > 0).sort((a, b) => score[b] - score[a]);
+      const chosen = ranked.slice(0, 1).concat(ranked.slice(1, 2).filter(k => score[k] >= 2));
+      if (!chosen.length) chosen.push('manage');
+      const list = $('.js-bquiz-picks', bq);
+      list.innerHTML = '';
+      chosen.forEach((k, i) => {
+        const card = $(`.bot-card[data-bot="${k}"]`);
+        const av = card && $('.js-bot-avatar', card);
+        const a = document.createElement('a');
+        a.className = 'bquiz__pick' + (i ? '' : ' is-main');
+        a.href = card && card.id ? `#${card.id}` : '#';
+        const img = document.createElement('img');
+        img.src = av ? av.currentSrc || av.src : '';
+        img.alt = '';
+        img.width = img.height = 56;
+        img.onerror = () => { if (av && av.dataset.fallback) img.src = av.dataset.fallback; };
+        const body = document.createElement('span');
+        body.className = 'bquiz__body';
+        const label = document.createElement('small');
+        label.textContent = i ? bq.dataset.extra : bq.dataset.main;
+        const name = document.createElement('b');
+        name.textContent = card ? $('h2', card).firstChild.textContent.trim() : k;
+        const why = document.createElement('span');
+        why.className = 'bquiz__why';
+        why.textContent = $(`.js-bquiz-bots [data-bot="${k}"]`, bq).textContent;
+        const see = document.createElement('span');
+        see.className = 'bquiz__see';
+        see.textContent = bq.dataset.see;
+        body.append(label, name, why, see);
+        a.append(img, body);
+        list.append(a);
+      });
+      go(qs.length);
+    };
+    qs.forEach((q, i) => {
+      $$('.diag__a', q).forEach(btn => btn.addEventListener('click', () => {
+        picks[i] = btn.dataset.pts;
+        $$('.diag__a', q).forEach(b => b.classList.toggle('is-picked', b === btn));
+        setTimeout(() => (i < qs.length - 1 ? go(i + 1) : showResult()), reduced ? 0 : 220);
+      }));
+    });
+    $('.js-bquiz-restart', bq).addEventListener('click', () => {
+      picks.fill('');
+      $$('.diag__a', bq).forEach(b => b.classList.remove('is-picked'));
+      go(0);
+    });
+  }
+
+  /* ---------- Calculateur d'activité (Conseils) ---------- */
+  // Messages par jour pour 100 membres, ajusté à la taille (les grands serveurs ont naturellement
+  // une moyenne plus basse), puis 4 niveaux. Textes et conseils de chaque niveau : .js-calc-data.
+  const calc = $('.js-calc');
+  if (calc) {
+    const field = n => $(`input[name="${n}"]`, calc);
+    const nf = new Intl.NumberFormat(T.locale, { maximumFractionDigits: 1 });
+    const pf = new Intl.NumberFormat(T.locale, { style: 'percent', maximumFractionDigits: 1 });
+    const levels = $$('.js-calc-data > div', calc);
+    const act = $('.js-calc-data [data-active]', calc);
+    const typoFr = s => (LANG === 'fr' ? s.replace(/ ([:;?!])/g, ' $1') : s);
+    const update = () => {
+      const members = Math.floor(+field('members').value);
+      const messages = +field('messages').value;
+      const ok = members >= 1 && field('messages').value.trim() !== '' && messages >= 0;
+      $('.js-calc-out', calc).hidden = !ok;
+      $('.js-calc-empty', calc).hidden = ok;
+      if (!ok) return;
+      const ratio = (messages / members) * 100;
+      const adjusted = ratio / (members < 1000 ? 1 : members < 10000 ? 0.6 : 0.35);
+      const level = adjusted < 2 ? 0 : adjusted < 8 ? 1 : adjusted < 25 ? 2 : 3;
+      $('.js-calc-ratio', calc).textContent = nf.format(ratio);
+      $$('.calc__meter span', calc).forEach((s, i) => s.classList.toggle('is-on', i === level));
+      $('.js-calc-verdict', calc).textContent = typoFr(levels[level].dataset.verdict);
+      const tips = $('.js-calc-tips', calc);
+      tips.innerHTML = levels[level].innerHTML;
+      const activeEl = $('.js-calc-active', calc);
+      const writers = Math.min(members, Math.floor(+field('writers').value || 0));
+      activeEl.hidden = writers < 1;
+      if (writers >= 1) {
+        const share = writers / members;
+        activeEl.textContent = typoFr(act.dataset.active.replace('{p}', pf.format(share)).replace('{m}', nf.format(messages / writers)));
+        if (share < 0.05) {
+          const p = document.createElement('p');
+          p.textContent = act.dataset.lurkers;
+          tips.prepend(p);
+        }
+      }
+    };
+    $$('input', calc).forEach(i => i.addEventListener('input', update));
+    update();
+  }
+
+  /* ---------- Avant / après (page Services) ---------- */
+  // Le curseur (input range, accessible au clavier) règle --pos : la partie « après » est découpée à partir de là.
+  $$('.js-ba').forEach(ba => {
+    const frame = $('.js-ba-frame', ba);
+    const range = $('.js-ba-range', ba);
+    const set = v => frame.style.setProperty('--pos', `${v}%`);
+    let touched = false;
+    range.addEventListener('input', () => { touched = true; set(range.value); });
+    set(range.value);
+    // Un petit aller-retour à la première apparition montre que le curseur se déplace
+    if (reduced || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      let t0 = 0;
+      const step = now => {
+        if (touched) return;
+        t0 = t0 || now;
+        const k = Math.min(1, (now - t0) / 2200);
+        const v = 50 + Math.sin(k * Math.PI * 2) * 26 * (1 - k * 0.6) * (k < 1 ? 1 : 0);
+        range.value = v;
+        set(v);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      setTimeout(() => requestAnimationFrame(step), 600);
+    }, { threshold: 0.5 });
+    io.observe(frame);
   });
 
   /* ---------- Copier l'adresse e-mail ---------- */

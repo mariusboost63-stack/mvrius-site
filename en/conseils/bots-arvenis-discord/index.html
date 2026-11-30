@@ -29,7 +29,7 @@
   <meta name="apple-mobile-web-app-title" content="Mvrius">
   <link rel="preload" href="../../../assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../../assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../../assets/css/style.min.css?v=0eae72d0">
+  <link rel="stylesheet" href="../../../assets/css/style.min.css?v=07490b0d">
 
   <script>
     (function (d) {
@@ -41,7 +41,7 @@
       setTimeout(function () { if (!window.MV) d.classList.remove('js'); }, 4000);
     })(document.documentElement);
   </script>
-  <script src="../../../assets/js/main.min.js?v=0eae72d0" defer></script>
+  <script src="../../../assets/js/main.min.js?v=07490b0d" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -168,12 +168,13 @@
               <li><a href="#echo">Écho</a></li>
               <li><a href="#warden">Warden</a></li>
               <li><a href="#hiboursier">Hiboursier</a></li>
+              <li><a href="#the-test-which-bot-for-your-server">The test: which bot for your server?</a></li>
               <li><a href="#which-bot-for-which-need">Which bot for which need?</a></li>
               <li><a href="#in-short">In short</a></li>
             </ol>
           </nav>
           <div class="prose js-prose" data-reveal>
-<p class="prose__lead">Bots are a well-run server's best allies: they welcome, moderate, automate and entertain while the team focuses on what matters. On my projects, I use the bots developed by Arvenis, the collective I run. Here is what each of them does.</p>
+<p class="prose__lead">Bots are a well-run server's best allies: they welcome, moderate, automate and entertain while the team focuses on what matters. On my projects, I use the bots developed by Arvenis, the collective I run. Here is what each of them does. Not sure which one you need? <a href="#the-test-which-bot-for-your-server">Take the thirty-second test</a>.</p>
 
 <div class="bot-card" data-bot="manage" id="manage">
   <div class="bot-card__banner"><img class="js-bot-banner" src="https://cdn.discordapp.com/banners/1431421654038351942/c04a545a6e6f42b814a108ba78fa64ad.png?size=1024" alt="" loading="lazy" onerror="this.remove()"></div>
@@ -229,6 +230,63 @@
   <li><strong>Seasons</strong>: season leaderboard and hall of fame, with quests and achievements.</li>
   <li><strong>Progression</strong>: levels, jobs, shop, items and marriage.</li>
 </ul>
+
+<h2 id="the-test-which-bot-for-your-server">The test: which bot for your server?</h2>
+<p>Five questions, thirty seconds: I'll tell you which bot to install first.</p>
+<div class="bquiz js-bquiz" data-step="Question {n} / {t}" data-done="Result" data-main="The bot you need" data-extra="Add next" data-see="See the bot">
+  <div class="diag__top">
+    <span class="diag__step js-bquiz-step">Question 1 / 5</span>
+    <button class="diag__back js-bquiz-back" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>Back</button>
+  </div>
+  <div class="diag__bar" aria-hidden="true"><span class="js-bquiz-bar"></span></div>
+  <div aria-live="polite">
+  <fieldset class="bquiz__q is-active">
+    <legend>What is your main need?</legend>
+    <button class="diag__a" type="button" data-pts="manage:3,warden:1"><span class="diag__key">A</span><span>Moderating and protecting the server</span></button>
+    <button class="diag__a" type="button" data-pts="warden:3,manage:1"><span class="diag__key">B</span><span>Administering and automating the server</span></button>
+    <button class="diag__a" type="button" data-pts="echo:3"><span class="diag__key">C</span><span>Organising voice channels</span></button>
+    <button class="diag__a" type="button" data-pts="hiboursier:3"><span class="diag__key">D</span><span>Giving members a reason to come back every day</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>Does your server suffer raids or spam?</legend>
+    <button class="diag__a" type="button" data-pts="warden:2,manage:1"><span class="diag__key">A</span><span>Yes, regularly</span></button>
+    <button class="diag__a" type="button" data-pts="manage:1,warden:1"><span class="diag__key">B</span><span>From time to time</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">C</span><span>Never</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>How do members contact the team?</legend>
+    <button class="diag__a" type="button" data-pts="manage:2"><span class="diag__key">A</span><span>By private message, it's a mess</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">B</span><span>Through tickets or a dedicated channel</span></button>
+    <button class="diag__a" type="button" data-pts="manage:1"><span class="diag__key">C</span><span>They hardly ever contact it</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>Do your members spend time in voice?</legend>
+    <button class="diag__a" type="button" data-pts="echo:2"><span class="diag__key">A</span><span>Yes, a lot</span></button>
+    <button class="diag__a" type="button" data-pts="echo:1"><span class="diag__key">B</span><span>A little</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">C</span><span>Hardly ever</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>Do your members enjoy games and competition?</legend>
+    <button class="diag__a" type="button" data-pts="hiboursier:2"><span class="diag__key">A</span><span>Yes, they love it</span></button>
+    <button class="diag__a" type="button" data-pts="hiboursier:1"><span class="diag__key">B</span><span>A little</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">C</span><span>Not really</span></button>
+  </fieldset>
+  <div class="bquiz__result js-bquiz-result" hidden>
+    <div class="bquiz__picks js-bquiz-picks"></div>
+    <div class="bquiz__actions">
+      <a class="btn btn--primary btn--sm" href="https://discord.gg/arvenis" target="_blank" rel="noopener"><span>Join Arvenis</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a class="btn btn--ghost btn--sm" href="../../contact/"><span>I'll set it up for you</span></a>
+      <button class="diag__restart js-bquiz-restart" type="button"><span>Take the test again</span></button>
+    </div>
+  </div>
+  </div>
+  <div class="js-bquiz-bots" hidden>
+    <p data-bot="manage">The foundation of a well-run server: moderation, security, modmail so members can reach the team, and automation.</p>
+    <p data-bot="warden">To administer and protect the server day to day: protection against attacks, moderation and automation.</p>
+    <p data-bot="echo">Your members live in voice: Écho gives them private channels they manage themselves, with no work for the team.</p>
+    <p data-bot="hiboursier">To give members a reason to come back every day: economy, casino, clans, heists and seasons.</p>
+  </div>
+</div>
 
 <h2 id="which-bot-for-which-need">Which bot for which need?</h2>
 <ul>

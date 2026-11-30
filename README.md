@@ -170,6 +170,18 @@ titre, description, extrait, catégorie, durée, date, icône) et sa traduction
 `tools/articles/en/<nom>.html` (même nom de fichier, obligatoire : sans elle le script s'arrête),
 ajouter `<nom>` en tête de la liste `ARTICLES` dans `tools/build.py`, puis lancer le script.
 
+Outils interactifs (le code est dans `assets/js/main.js`, les textes dans les pages) :
+
+- **Modèles à copier** (`modele-*` dans `tools/articles/`) : chaque `<pre class="js-tpl-raw" data-name="…">`
+  est un modèle (texte Discord brut, 2 000 caractères maximum) ; les boutons de choix et l'aperçu en
+  sont tirés. Le nom tapé remplace les repères de `data-placeholder` ; les autres `[repères]` sont surlignés.
+- **Test « Quel bot Arvenis ? »** (article des bots) : points donnés par chaque réponse dans `data-pts`.
+- **Calculateur d'activité** (`calculateur-activite-serveur-discord`) : seuils dans `main.js`, textes et
+  conseils de chaque niveau dans `.js-calc-data` de l'article.
+- **Avant / après** (page Services) : bloc dans `tools/site.html`, traduit d'un seul tenant dans la table `T`.
+- **Plan d'action du diagnostic** : envoyé par FormSubmit (`_autoresponse`) ; étapes de chaque question
+  dans `T.plan` de `main.js` (français et anglais).
+
 Image d'aperçu de l'article (affichée quand il est partagé sur Discord, X…) :
 
 ```

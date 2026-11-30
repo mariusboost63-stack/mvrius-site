@@ -1,11 +1,13 @@
 <!--
-{"title": "Modèle de règlement Discord à copier-coller", "description": "Un modèle de règlement Discord gratuit, prêt à coller dans votre salon : respect, salons, sécurité, sanctions. Personnalisez le nom de votre serveur et copiez-le en un clic.", "tag": "Modèle", "read": "3 min", "date": "2026-11-30", "excerpt": "Gratuit et prêt à coller : un règlement clair qui tient en un seul message Discord.", "icon": "i-rules"}
+{"title": "Modèles de règlement Discord à copier-coller", "description": "4 modèles de règlement Discord gratuits : communauté, gaming, créateur de contenu, entreprise. Indiquez le nom de votre serveur et copiez-le en un clic.", "tag": "Modèle", "read": "3 min", "date": "2026-11-30", "excerpt": "Communauté, gaming, créateur ou entreprise : un règlement clair qui tient en un seul message.", "icon": "i-rules"}
 -->
-<p class="prose__lead">Un bon règlement est court, clair et lu. Voici la base dont je pars sur les serveurs que je mets en place&nbsp;: quatre parties, neuf règles, et il tient en un seul message Discord. Indiquez le nom de votre serveur, copiez, collez&nbsp;: c'est prêt.</p>
+<p class="prose__lead">Un bon règlement est court, clair et lu. Voici les bases dont je pars sur les serveurs que je mets en place&nbsp;: quatre modèles selon votre communauté, et chacun tient en un seul message Discord. Indiquez le nom de votre serveur, copiez, collez&nbsp;: c'est prêt.</p>
 
-<h2>Le modèle</h2>
-<div class="tpl js-tpl" data-placeholder="[Nom du serveur]" data-copied="Copié ! Collez-le dans votre salon règlement" data-count="{n} / 2 000 caractères" data-over="{n} / 2 000 caractères : trop long pour un seul message" data-file="reglement-discord.txt">
+<h2>Les modèles</h2>
+<p>Choisissez le modèle qui ressemble à votre serveur&nbsp;: communauté, gaming, créateur de contenu ou entreprise. Les passages <mark>[entre crochets]</mark> sont à remplacer.</p>
+<div class="tpl js-tpl" data-placeholder="[Nom du serveur]|[Nom du créateur]|[Nom de la marque]" data-copied="Copié ! Collez-le dans votre salon règlement" data-count="{n} / 2 000 caractères" data-over="{n} / 2 000 caractères : trop long pour un seul message" data-file="reglement-communaute">
   <div class="tpl__bar" hidden>
+    <div class="tpl__variants js-tpl-variants" role="group" aria-label="Choisir un modèle"></div>
     <label class="field tpl__name"><input class="js-tpl-name" type="text" placeholder=" " maxlength="60" autocomplete="off"><span>Nom de votre serveur</span></label>
     <div class="tpl__tabs" role="tablist" aria-label="Affichage du modèle">
       <button class="tpl__tab is-active" type="button" role="tab" aria-selected="true" data-view="preview">Aperçu Discord</button>
@@ -13,7 +15,7 @@
     </div>
   </div>
   <div class="tpl__preview js-tpl-preview" hidden></div>
-<pre class="tpl__raw js-tpl-raw"># 📜 Règlement · [Nom du serveur]
+<pre class="tpl__raw js-tpl-raw" data-name="Communauté" data-file="reglement-communaute"># 📜 Règlement · [Nom du serveur]
 En rejoignant le serveur, tu acceptes ces règles. Le staff peut intervenir à tout moment pour les faire respecter.
 
 ## 🤝 Respect
@@ -37,6 +39,76 @@ Ce règlement complète les [Conditions d'utilisation de Discord](https://discor
 
 ❓ Une question ou un problème ? Ouvre un ticket dans #support.
 ✅ En restant sur le serveur, tu confirmes avoir lu et accepté ce règlement.</pre>
+<pre class="tpl__raw js-tpl-raw" data-name="Gaming" data-file="reglement-gaming"># 🎮 Règlement · [Nom du serveur]
+Ici, on joue, on rigole et on se respecte. En restant sur le serveur, tu acceptes ces règles.
+
+## 🤝 Fair-play
+**1.** Respecte tous les joueurs : pas d'insultes, de toxicité ni de rage contre les autres.
+**2.** Pas de triche, de hack ni de vente de comptes.
+**3.** Pas de spoil sans balise ||spoiler||.
+
+## 💬 Salons et vocaux
+**4.** Chaque jeu a son salon : poste au bon endroit.
+**5.** En vocal : pas de cris, de soundboard abusif ni de musique imposée.
+**6.** Pas de spam, de flood ni de mentions inutiles.
+**7.** Pas de pub pour d'autres serveurs, en salon ou en message privé.
+
+## 🔒 Sécurité
+**8.** Ne partage jamais tes identifiants ni tes informations personnelles.
+**9.** Pas de liens douteux, de faux cadeaux ni de « Nitro gratuit ».
+
+## ⚖️ Sanctions
+Avertissement, puis mute, puis exclusion temporaire, puis bannissement. La triche et les arnaques mènent directement au bannissement.
+Ce règlement complète les [Conditions d'utilisation de Discord](https://discord.com/terms).
+
+❓ Un souci avec un joueur ? Ouvre un ticket dans #support.
+✅ En restant sur le serveur, tu confirmes avoir lu et accepté ce règlement.</pre>
+<pre class="tpl__raw js-tpl-raw" data-name="Créateur de contenu" data-file="reglement-createur"># ⭐ Règlement · [Nom du serveur]
+Bienvenue dans la communauté ! Ce serveur est un espace pour échanger avec [Nom du créateur] et entre fans. En restant ici, tu acceptes ces règles.
+
+## 🤝 Respect
+**1.** Respecte le créateur, l'équipe et tous les membres, même en cas de désaccord.
+**2.** Pas de haine, de harcèlement ni de contenu choquant.
+**3.** Pas de drama : les conflits se règlent avec le staff, pas en public.
+
+## 💬 Salons
+**4.** Utilise le bon salon : clips, fan-arts, discussions, idées de contenu.
+**5.** Pas d'autopromotion en dehors de #autopromo.
+**6.** Pas de mention du créateur ou du staff sans raison.
+**7.** Pas de spam ni de flood, surtout pendant les lives.
+
+## 🔒 Sécurité
+**8.** Le staff ne te demandera jamais ton mot de passe ni d'argent.
+**9.** Méfie-toi des faux comptes qui imitent le créateur : seul le rôle @Créateur est officiel.
+
+## ⚖️ Sanctions
+Avertissement, puis exclusion temporaire, puis bannissement, selon la gravité.
+Ce règlement complète les [Conditions d'utilisation de Discord](https://discord.com/terms).
+
+❓ Une question ? Ouvre un ticket dans #support.
+✅ En restant sur le serveur, tu confirmes avoir lu et accepté ce règlement.</pre>
+<pre class="tpl__raw js-tpl-raw" data-name="Entreprise ou marque" data-file="reglement-entreprise"># 🏢 Règlement · [Nom du serveur]
+Bienvenue sur la communauté officielle de [Nom de la marque]. Pour que chacun profite d'un espace agréable et utile, merci de respecter les règles suivantes.
+
+## 🤝 Courtoisie
+**1.** Restez courtois envers les membres et l'équipe, en toutes circonstances.
+**2.** Les critiques sont les bienvenues lorsqu'elles sont constructives.
+**3.** Aucun propos injurieux, discriminatoire ou illégal ne sera toléré.
+
+## 💬 Échanges
+**4.** Publiez dans le salon adapté à votre sujet.
+**5.** Pour une demande d'aide, ouvrez un ticket dans #support : ne partagez pas vos informations de commande en public.
+**6.** La publicité et la prospection sont interdites, en salon comme en message privé.
+
+## 🔒 Confidentialité
+**7.** Ne partagez jamais de données personnelles, les vôtres ou celles d'autrui.
+**8.** Notre équipe ne vous demandera jamais de mot de passe ni de paiement sur Discord. Ses membres portent le rôle @Équipe.
+
+## ⚖️ Modération
+L'équipe peut supprimer un message, exclure temporairement ou bannir un membre qui ne respecte pas ces règles.
+Ce règlement complète les [Conditions d'utilisation de Discord](https://discord.com/terms).
+
+✅ En restant sur ce serveur, vous acceptez ce règlement.</pre>
   <div class="tpl__foot" hidden>
     <p class="tpl__count js-tpl-count"></p>
     <div class="tpl__actions">
@@ -50,14 +122,19 @@ Ce règlement complète les [Conditions d'utilisation de Discord](https://discor
 <ol>
   <li>Créez un salon <strong>#règlement</strong> en lecture seule, tout en haut de votre serveur.</li>
   <li>Copiez le modèle et collez-le en un seul message. Les titres et le gras s'affichent automatiquement.</li>
-  <li>Remplacez <strong>#support</strong> par votre vrai salon d'aide (tapez # puis choisissez le salon).</li>
+  <li>Remplacez <strong>#support</strong> et les rôles mentionnés par les vôtres (tapez # ou @ puis choisissez).</li>
   <li>Faites accepter le règlement dès l'arrivée, avec l'écran d'accueil de Discord ou un rôle à valider.</li>
 </ol>
 
 <h2>L'adapter à votre serveur</h2>
-<p>Ce modèle couvre l'essentiel, mais chaque communauté a ses particularités. Ajoutez une ou deux règles propres à votre sujet&nbsp;: pas de spoilers pour un serveur de séries, pas de triche pour un serveur gaming, pas d'autopromotion hors du salon prévu pour un serveur de créateurs. Gardez la même forme&nbsp;: une idée par règle, une phrase par idée.</p>
-<p>Le tutoiement colle à la plupart des serveurs Discord. Pour une communauté d'entreprise ou de marque, passez au vouvoiement&nbsp;: le ton du règlement donne le ton du serveur.</p>
+<p>Ajoutez une ou deux règles propres à votre sujet&nbsp;: pas de spoilers pour un serveur de séries, pas de triche pour un serveur compétitif, pas d'autopromotion hors du salon prévu pour un serveur de créateurs. Gardez la même forme&nbsp;: une idée par règle, une phrase par idée.</p>
+<p>Le tutoiement colle à la plupart des serveurs Discord. Pour une communauté d'entreprise ou de marque, le vouvoiement s'impose&nbsp;: le ton du règlement donne le ton du serveur.</p>
 <p>Pour aller plus loin, lisez <a href="../reglement-serveur-discord/">comment écrire un règlement que vos membres lisent vraiment</a>.</p>
 
-<h2>En résumé</h2>
-<p>Neuf règles, quatre parties, un seul message&nbsp;: votre serveur a un cadre clair en deux minutes. Vous voulez un règlement sur mesure, avec les rôles, l'écran d'accueil et l'équipe de modération qui vont avec&nbsp;? Je m'en occupe.</p>
+<h2>Les autres modèles</h2>
+<ul>
+  <li><a href="../modele-message-bienvenue-discord/">Message d'accueil</a></li>
+  <li><a href="../modele-annonce-evenement-discord/">Annonce d'événement</a></li>
+  <li><a href="../modele-recrutement-staff-discord/">Recrutement du staff</a></li>
+</ul>
+<p>Vous voulez un règlement sur mesure, avec les rôles, l'écran d'accueil et l'équipe de modération qui vont avec&nbsp;? Je m'en occupe.</p>

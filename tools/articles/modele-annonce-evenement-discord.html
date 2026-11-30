@@ -1,0 +1,100 @@
+<!--
+{"title": "Modèles d'annonce d'événement Discord à copier-coller", "description": "4 modèles d'annonce pour vos événements Discord : soirée jeux, concours, live, débat. Remplissez les infos et copiez en un clic.", "tag": "Modèle", "read": "3 min", "date": "2026-11-30", "excerpt": "Soirée jeux, concours, live ou débat : des annonces claires qui donnent envie de venir.", "icon": "i-megaphone"}
+-->
+<p class="prose__lead">Un événement réussi commence par une annonce claire&nbsp;: quoi, quand, comment participer. Si un membre doit poser une question pour comprendre, il ne viendra pas. Voici quatre modèles d'annonce que j'utilise pour animer les serveurs que je gère.</p>
+
+<h2>Les modèles</h2>
+<p>Choisissez le type d'événement, puis remplacez les passages <mark>[entre crochets]</mark>&nbsp;: date, heure, jeu, lot…</p>
+<div class="tpl js-tpl" data-placeholder="[Nom du serveur]|[Nom du créateur]|[Nom de la marque]" data-copied="Copié ! Collez-le dans votre salon d'annonces" data-count="{n} / 2 000 caractères" data-over="{n} / 2 000 caractères : trop long pour un seul message" data-file="evenement-soiree-jeux">
+  <div class="tpl__bar" hidden>
+    <div class="tpl__variants js-tpl-variants" role="group" aria-label="Choisir un modèle"></div>
+    <label class="field tpl__name"><input class="js-tpl-name" type="text" placeholder=" " maxlength="60" autocomplete="off"><span>Nom de votre serveur</span></label>
+    <div class="tpl__tabs" role="tablist" aria-label="Affichage du modèle">
+      <button class="tpl__tab is-active" type="button" role="tab" aria-selected="true" data-view="preview">Aperçu Discord</button>
+      <button class="tpl__tab" type="button" role="tab" aria-selected="false" data-view="raw">Texte à coller</button>
+    </div>
+  </div>
+  <div class="tpl__preview js-tpl-preview" hidden></div>
+<pre class="tpl__raw js-tpl-raw" data-name="Soirée jeux" data-file="evenement-soiree-jeux"># 🎮 Soirée jeux · [Nom du jeu]
+@everyone Ce [jour] à [heure], on se retrouve pour une soirée sur **[Nom du jeu]** !
+
+## 📋 Au programme
+- Parties en équipes, ouvertes à tous les niveaux
+- Une récompense pour l'équipe gagnante : [récompense]
+- Ambiance détendue en vocal
+
+## ✅ Pour participer
+1. Réagis avec 🎮 sous ce message
+2. Rejoins le vocal #soirée-jeux dix minutes avant le début
+3. Mets ton jeu à jour avant de venir
+
+-# Places limitées à [nombre] joueurs : premier arrivé, premier servi !</pre>
+<pre class="tpl__raw js-tpl-raw" data-name="Concours" data-file="evenement-concours"># 🎁 Concours · [Lot à gagner]
+@everyone Un concours est ouvert ! Tente de remporter **[Lot à gagner]**.
+
+## 📝 Comment participer
+1. Réagis avec 🎉 sous ce message
+2. Sois membre du serveur au moment du tirage
+3. [Condition facultative : partager une création, inviter un ami…]
+
+## 📅 Infos pratiques
+- Fin du concours : [date] à [heure]
+- Tirage au sort en direct dans #annonces
+- Le gagnant a 48 h pour ouvrir un ticket et réclamer son lot
+
+-# Un seul compte par personne. Les comptes multiples sont exclus du tirage.</pre>
+<pre class="tpl__raw js-tpl-raw" data-name="Live" data-file="evenement-live"># 🔴 Live spécial · [Titre du live]
+@everyone Rendez-vous [jour] à [heure] sur [Twitch ou YouTube] pour un live spécial !
+
+## 🎬 Au programme
+- [Activité 1]
+- [Activité 2]
+- Questions-réponses avec la communauté
+
+## 💬 Participer depuis Discord
+Pose tes questions à l'avance dans #questions-live : les meilleures seront lues en direct.
+
+👉 [Lien du live]
+
+-# Prends le rôle @Notif-Live dans #rôles pour être prévenu à chaque live.</pre>
+<pre class="tpl__raw js-tpl-raw" data-name="Débat" data-file="evenement-debat"># 🎙️ Débat du mois · [Sujet]
+@everyone Ce [jour] à [heure], on se retrouve en salon conférence pour débattre de : **[Sujet]**.
+
+## 📋 Comment ça se passe
+- Un animateur donne la parole à tour de rôle
+- Lève la main pour intervenir
+- On respecte les avis de chacun, même opposés
+
+## 🗳️ Donne ton avis avant
+Vote dans le sondage ci-dessous et prépare tes arguments dans #débats.
+
+-# Tu ne peux pas venir ? Un résumé sera publié dans #annonces.</pre>
+  <div class="tpl__foot" hidden>
+    <p class="tpl__count js-tpl-count"></p>
+    <div class="tpl__actions">
+      <button class="btn btn--primary btn--sm js-tpl-copy" type="button"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span class="js-tpl-copy-label">Copier l'annonce</span></button>
+      <button class="btn btn--ghost btn--sm js-tpl-download" type="button"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span>Télécharger (.txt)</span></button>
+    </div>
+  </div>
+</div>
+
+<h2>Comment l'utiliser</h2>
+<ol>
+  <li>Remplissez les informations entre crochets et adaptez les salons cités aux vôtres.</li>
+  <li>Publiez l'annonce dans <strong>#annonces</strong> ou <strong>#événements</strong>, trois à sept jours avant la date.</li>
+  <li>Créez aussi l'événement dans Discord (menu du serveur, «&nbsp;Créer un événement&nbsp;»)&nbsp;: les membres peuvent cliquer sur «&nbsp;Intéressé&nbsp;» et reçoivent un rappel.</li>
+  <li>Rappelez l'événement le jour même, une heure avant le début.</li>
+</ol>
+
+<h2>Les conseils pour faire venir du monde</h2>
+<p>Gardez la mention @everyone pour les grands rendez-vous&nbsp;: utilisée trop souvent, elle pousse les membres à couper les notifications. Pour le reste, créez un rôle de notification que chacun choisit.</p>
+<p>Un rendez-vous régulier, même jour et même heure, marche mieux qu'un grand événement isolé&nbsp;: les membres s'organisent pour venir.</p>
+<p>Pour préparer l'événement lui-même, lisez <a href="../organiser-evenement-discord/">comment organiser un événement sur Discord</a>.</p>
+
+<h2>Les autres modèles</h2>
+<ul>
+  <li><a href="../modele-reglement-discord/">Règlement</a></li>
+  <li><a href="../modele-message-bienvenue-discord/">Message d'accueil</a></li>
+  <li><a href="../modele-recrutement-staff-discord/">Recrutement du staff</a></li>
+</ul>
+<p>Vous voulez un calendrier d'animations et une équipe pour le faire vivre&nbsp;? Je m'en occupe.</p>

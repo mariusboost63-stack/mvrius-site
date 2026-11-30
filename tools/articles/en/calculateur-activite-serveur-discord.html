@@ -1,0 +1,60 @@
+<!--
+{"title": "Discord server activity calculator", "description": "Calculate your Discord server's activity in 10 seconds: messages per 100 members, share of active members, activity level and tips to raise it.", "tag": "Tool", "read": "3 min", "date": "2026-11-30", "excerpt": "Three numbers, ten seconds: is your server really active? The calculation and the tips that go with it.", "icon": "i-sparkle"}
+-->
+<p class="prose__lead">A 10,000-member server where nobody writes is less alive than a 300-member server that chats every day. Member count doesn't tell the whole story: what matters is activity. Enter three numbers and see where yours stands.</p>
+
+<h2>Calculate your server's activity</h2>
+<div class="calc js-calc" data-unit="messages per day per 100 members">
+  <div class="calc__inputs">
+    <label class="field"><input type="number" inputmode="numeric" min="1" step="1" name="members" placeholder=" " autocomplete="off"><span>Members on the server</span></label>
+    <label class="field"><input type="number" inputmode="numeric" min="0" step="1" name="messages" placeholder=" " autocomplete="off"><span>Messages per day</span></label>
+    <label class="field"><input type="number" inputmode="numeric" min="0" step="1" name="writers" placeholder=" " autocomplete="off"><span>Active members this week</span></label>
+  </div>
+  <p class="calc__hint">The third number is optional: it is the number of members who wrote at least one message in the last seven days.</p>
+  <p class="calc__empty js-calc-empty">Enter the number of members and messages per day to see the result.</p>
+  <div class="calc__out js-calc-out" hidden aria-live="polite">
+    <p class="calc__main"><b class="js-calc-ratio">0</b><span>messages per day per 100 members</span></p>
+    <div class="calc__meter" aria-hidden="true"><span>Asleep</span><span>Quiet</span><span>Active</span><span>Very active</span></div>
+    <p class="calc__verdict js-calc-verdict"></p>
+    <p class="calc__active js-calc-active" hidden></p>
+    <div class="calc__tips js-calc-tips"></div>
+    <p class="calc__note">Indicative benchmarks, adjusted to the server's size: every community has its own pace.</p>
+  </div>
+  <div class="js-calc-data" hidden>
+    <div data-verdict="Asleep server. Few messages for so many members: most people pass through without stopping.">
+      <p>Gather the conversation into a single general channel: when activity is low, every message needs to be seen.</p>
+      <p>Start a regular date, even a small one: a question of the day, a poll, one evening a week.</p>
+      <p>Give departed members a reason to come back: read <a href="../relancer-serveur-discord-inactif/">how to revive an inactive server</a>.</p>
+    </div>
+    <div data-verdict="Quiet server. The conversation exists, but it relies on a few members.">
+      <p>Ask a simple question every day in the main channel to get people talking.</p>
+      <p>Highlight those who take part: a role, a mention in an announcement.</p>
+      <p>Schedule an <a href="../organiser-evenement-discord/">event every week</a>, same day and same time.</p>
+    </div>
+    <div data-verdict="Active server. Your members really talk to each other: that's the foundation for everything else.">
+      <p>Keep activity readable: channels by topic, and threads for long discussions.</p>
+      <p>Step up moderation at peak times, when things tend to get out of hand.</p>
+      <p>Your server is ready to welcome people: read <a href="../attirer-membres-serveur-discord/">how to attract members who stay</a>.</p>
+    </div>
+    <div data-verdict="Very active server. The flow of messages is heavy: the challenge is to keep it in check.">
+      <p>Make sure the staff keeps up: moderation shifts, <a href="../tickets-support-discord/">tickets</a> and AutoMod.</p>
+      <p>Create quieter spaces for members the flow discourages from writing.</p>
+      <p>Reward the pillars of the community with roles and responsibilities.</p>
+    </div>
+    <p data-active="{p} of members wrote this week. Average per active member: {m} a day." data-lurkers="Many members read without writing: welcome each newcomer personally, and ask questions everyone can answer."></p>
+  </div>
+</div>
+
+<h2>Where to find these numbers</h2>
+<ul>
+  <li><strong>Members</strong>: the number shown in the member list, or in the server settings.</li>
+  <li><strong>Messages per day</strong>: if your server is in Community mode, the Server Insights tab gives the messages sent. Otherwise, a stats bot will do, or an estimate over a typical day.</li>
+  <li><strong>Active members</strong>: the same insights show the members who wrote during the week. If you don't have it, leave the field empty.</li>
+</ul>
+
+<h2>How to read the result</h2>
+<p>The calculation brings your messages down to 100 members, to compare servers of different sizes. The bigger a server, the lower this average naturally gets: many members join for an event or a creator, then read without writing. The benchmarks take this into account.</p>
+<p>The share of active members completes the picture: a server can have lots of messages written by a handful of people. The higher this share, the stronger your community.</p>
+
+<h2>In short</h2>
+<p>Track these numbers once a month: what matters is the trend. For a fuller review of your server, take the <a href="../../diagnostic/">quick check-up</a>, or ask me for an audit.</p>

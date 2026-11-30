@@ -1,0 +1,60 @@
+<!--
+{"title": "Calculateur d'activité de serveur Discord", "description": "Calculez l'activité de votre serveur Discord en 10 secondes : messages pour 100 membres, part de membres actifs, niveau d'activité et conseils pour la faire remonter.", "tag": "Outil", "read": "3 min", "date": "2026-11-30", "excerpt": "Trois chiffres, dix secondes : votre serveur est-il vraiment actif ? Le calcul et les conseils qui vont avec.", "icon": "i-sparkle"}
+-->
+<p class="prose__lead">Un serveur de 10&nbsp;000 membres où personne n'écrit est moins vivant qu'un serveur de 300 membres qui discutent tous les jours. Le nombre de membres ne dit pas tout&nbsp;: ce qui compte, c'est l'activité. Entrez trois chiffres, et voyez où en est la vôtre.</p>
+
+<h2>Calculez l'activité de votre serveur</h2>
+<div class="calc js-calc" data-unit="messages par jour pour 100 membres">
+  <div class="calc__inputs">
+    <label class="field"><input type="number" inputmode="numeric" min="1" step="1" name="members" placeholder=" " autocomplete="off"><span>Membres sur le serveur</span></label>
+    <label class="field"><input type="number" inputmode="numeric" min="0" step="1" name="messages" placeholder=" " autocomplete="off"><span>Messages par jour</span></label>
+    <label class="field"><input type="number" inputmode="numeric" min="0" step="1" name="writers" placeholder=" " autocomplete="off"><span>Membres actifs cette semaine</span></label>
+  </div>
+  <p class="calc__hint">Le troisième chiffre est facultatif&nbsp;: c'est le nombre de membres qui ont écrit au moins un message ces sept derniers jours.</p>
+  <p class="calc__empty js-calc-empty">Entrez le nombre de membres et de messages par jour pour voir le résultat.</p>
+  <div class="calc__out js-calc-out" hidden aria-live="polite">
+    <p class="calc__main"><b class="js-calc-ratio">0</b><span>messages par jour pour 100 membres</span></p>
+    <div class="calc__meter" aria-hidden="true"><span>Endormi</span><span>Calme</span><span>Actif</span><span>Très actif</span></div>
+    <p class="calc__verdict js-calc-verdict"></p>
+    <p class="calc__active js-calc-active" hidden></p>
+    <div class="calc__tips js-calc-tips"></div>
+    <p class="calc__note">Repères indicatifs, ajustés à la taille du serveur&nbsp;: chaque communauté a son rythme.</p>
+  </div>
+  <div class="js-calc-data" hidden>
+    <div data-verdict="Serveur endormi. Peu de messages pour autant de membres : la plupart passent sans s'arrêter.">
+      <p>Regroupez la discussion dans un seul salon général&nbsp;: quand l'activité est faible, chaque message doit être vu.</p>
+      <p>Lancez un rendez-vous régulier, même petit&nbsp;: une question du jour, un sondage, une soirée par semaine.</p>
+      <p>Donnez aux membres partis une raison de revenir&nbsp;: lisez <a href="../relancer-serveur-discord-inactif/">comment relancer un serveur inactif</a>.</p>
+    </div>
+    <div data-verdict="Serveur calme. La conversation existe, mais elle repose sur quelques membres.">
+      <p>Posez chaque jour une question simple dans le salon principal pour lancer les échanges.</p>
+      <p>Mettez en avant ceux qui participent&nbsp;: un rôle, une mention dans une annonce.</p>
+      <p>Programmez un <a href="../organiser-evenement-discord/">événement chaque semaine</a>, même jour et même heure.</p>
+    </div>
+    <div data-verdict="Serveur actif. Vos membres se parlent vraiment : c'est la base de tout le reste.">
+      <p>Gardez l'activité lisible&nbsp;: des salons par thème, et des fils pour les longues discussions.</p>
+      <p>Renforcez la modération aux heures de pointe, quand les débordements arrivent.</p>
+      <p>Votre serveur est prêt à accueillir du monde&nbsp;: lisez <a href="../attirer-membres-serveur-discord/">comment attirer des membres qui restent</a>.</p>
+    </div>
+    <div data-verdict="Serveur très actif. Le flux de messages est important : l'enjeu, c'est de l'encadrer.">
+      <p>Vérifiez que le staff suit&nbsp;: modération par roulement, <a href="../tickets-support-discord/">tickets</a> et AutoMod.</p>
+      <p>Créez des espaces plus calmes pour les membres que le flux décourage d'écrire.</p>
+      <p>Valorisez les piliers de la communauté avec des rôles et des responsabilités.</p>
+    </div>
+    <p data-active="{p} des membres ont écrit cette semaine. Moyenne par membre actif : {m} par jour." data-lurkers="Beaucoup de membres lisent sans écrire&nbsp;: accueillez chaque nouveau personnellement, et posez des questions auxquelles tout le monde peut répondre."></p>
+  </div>
+</div>
+
+<h2>Où trouver ces chiffres</h2>
+<ul>
+  <li><strong>Les membres</strong>&nbsp;: le nombre affiché dans la liste des membres, ou dans les paramètres du serveur.</li>
+  <li><strong>Les messages par jour</strong>&nbsp;: si votre serveur est en mode Communauté, l'onglet des statistiques du serveur (Server Insights) donne les messages envoyés. Sinon, un bot de statistiques fait l'affaire, ou une estimation sur une journée type.</li>
+  <li><strong>Les membres actifs</strong>&nbsp;: les mêmes statistiques indiquent les membres qui ont écrit dans la semaine. Si vous ne l'avez pas, laissez la case vide.</li>
+</ul>
+
+<h2>Comment lire le résultat</h2>
+<p>Le calcul ramène vos messages à 100 membres, pour comparer des serveurs de tailles différentes. Plus un serveur est grand, plus cette moyenne baisse naturellement&nbsp;: beaucoup de membres rejoignent pour un événement ou un créateur, puis lisent sans écrire. Les repères en tiennent compte.</p>
+<p>La part de membres actifs complète le tableau&nbsp;: un serveur peut avoir beaucoup de messages écrits par une poignée de personnes. Plus cette part est haute, plus votre communauté est solide.</p>
+
+<h2>En résumé</h2>
+<p>Suivez ces chiffres une fois par mois&nbsp;: ce qui compte, c'est la tendance. Pour un bilan plus complet de votre serveur, faites le <a href="../../diagnostic/">diagnostic express</a>, ou demandez-moi un audit.</p>

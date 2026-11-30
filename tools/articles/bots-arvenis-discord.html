@@ -1,7 +1,7 @@
 <!--
 {"title": "Les bots Arvenis : gérer, protéger et animer son serveur Discord", "description": "Manage, Écho, Warden et Hiboursier : les bots Arvenis que j'utilise pour gérer, sécuriser, organiser les vocaux et animer les serveurs Discord.", "excerpt": "Manage, Écho, Warden et Hiboursier : à quoi sert chacun des bots que j'utilise sur mes serveurs.", "tag": "Outils", "read": "4 min", "date": "2026-10-17", "icon": "i-bot", "og_avatars": ["assets/img/bots/manage.webp", "assets/img/bots/echo.webp", "assets/img/bots/warden.webp", "assets/img/bots/hiboursier.webp"]}
 -->
-<p class="prose__lead">Les bots sont les meilleurs alliés d'un serveur bien tenu&nbsp;: ils accueillent, modèrent, automatisent et animent pendant que l'équipe se concentre sur l'essentiel. Sur mes projets, j'utilise les bots développés par Arvenis, le collectif que je dirige. Voici à quoi sert chacun d'eux.</p>
+<p class="prose__lead">Les bots sont les meilleurs alliés d'un serveur bien tenu&nbsp;: ils accueillent, modèrent, automatisent et animent pendant que l'équipe se concentre sur l'essentiel. Sur mes projets, j'utilise les bots développés par Arvenis, le collectif que je dirige. Voici à quoi sert chacun d'eux. Pas sûr de celui qu'il vous faut&nbsp;? <a href="#le-test-quel-bot-pour-votre-serveur">Faites le test en trente secondes</a>.</p>
 
 <div class="bot-card" data-bot="manage">
   <div class="bot-card__banner"><img class="js-bot-banner" src="https://cdn.discordapp.com/banners/1431421654038351942/c04a545a6e6f42b814a108ba78fa64ad.png?size=1024" alt="" loading="lazy" onerror="this.remove()"></div>
@@ -57,6 +57,63 @@
   <li><strong>Saisons</strong>&nbsp;: classement de saison et palmarès, avec quêtes et succès.</li>
   <li><strong>Progression</strong>&nbsp;: niveaux, métiers, boutique, objets et mariage.</li>
 </ul>
+
+<h2>Le test&nbsp;: quel bot pour votre serveur&nbsp;?</h2>
+<p>Cinq questions, trente secondes&nbsp;: je vous dis quel bot installer en premier.</p>
+<div class="bquiz js-bquiz" data-step="Question {n} / {t}" data-done="Résultat" data-main="Le bot qu'il vous faut" data-extra="À ajouter ensuite" data-see="Voir le bot">
+  <div class="diag__top">
+    <span class="diag__step js-bquiz-step">Question 1 / 5</span>
+    <button class="diag__back js-bquiz-back" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg>Retour</button>
+  </div>
+  <div class="diag__bar" aria-hidden="true"><span class="js-bquiz-bar"></span></div>
+  <div aria-live="polite">
+  <fieldset class="bquiz__q is-active">
+    <legend>Quel est votre besoin principal&nbsp;?</legend>
+    <button class="diag__a" type="button" data-pts="manage:3,warden:1"><span class="diag__key">A</span><span>Modérer et protéger le serveur</span></button>
+    <button class="diag__a" type="button" data-pts="warden:3,manage:1"><span class="diag__key">B</span><span>Administrer et automatiser le serveur</span></button>
+    <button class="diag__a" type="button" data-pts="echo:3"><span class="diag__key">C</span><span>Organiser les salons vocaux</span></button>
+    <button class="diag__a" type="button" data-pts="hiboursier:3"><span class="diag__key">D</span><span>Donner aux membres une raison de revenir chaque jour</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>Votre serveur subit-il des raids ou du spam&nbsp;?</legend>
+    <button class="diag__a" type="button" data-pts="warden:2,manage:1"><span class="diag__key">A</span><span>Oui, régulièrement</span></button>
+    <button class="diag__a" type="button" data-pts="manage:1,warden:1"><span class="diag__key">B</span><span>De temps en temps</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">C</span><span>Jamais</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>Comment les membres contactent-ils l'équipe&nbsp;?</legend>
+    <button class="diag__a" type="button" data-pts="manage:2"><span class="diag__key">A</span><span>En message privé, c'est le désordre</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">B</span><span>Par tickets ou dans un salon dédié</span></button>
+    <button class="diag__a" type="button" data-pts="manage:1"><span class="diag__key">C</span><span>Ils ne la contactent presque jamais</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>Vos membres passent-ils du temps en vocal&nbsp;?</legend>
+    <button class="diag__a" type="button" data-pts="echo:2"><span class="diag__key">A</span><span>Oui, beaucoup</span></button>
+    <button class="diag__a" type="button" data-pts="echo:1"><span class="diag__key">B</span><span>Un peu</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">C</span><span>Presque jamais</span></button>
+  </fieldset>
+  <fieldset class="bquiz__q">
+    <legend>Vos membres aiment-ils les jeux et la compétition&nbsp;?</legend>
+    <button class="diag__a" type="button" data-pts="hiboursier:2"><span class="diag__key">A</span><span>Oui, ils adorent</span></button>
+    <button class="diag__a" type="button" data-pts="hiboursier:1"><span class="diag__key">B</span><span>Un peu</span></button>
+    <button class="diag__a" type="button" data-pts=""><span class="diag__key">C</span><span>Pas vraiment</span></button>
+  </fieldset>
+  <div class="bquiz__result js-bquiz-result" hidden>
+    <div class="bquiz__picks js-bquiz-picks"></div>
+    <div class="bquiz__actions">
+      <a class="btn btn--primary btn--sm" href="https://discord.gg/arvenis" target="_blank" rel="noopener"><span>Rejoindre Arvenis</span><svg class="ico" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a class="btn btn--ghost btn--sm" href="../../contact/"><span>Je l'installe pour vous</span></a>
+      <button class="diag__restart js-bquiz-restart" type="button"><span>Refaire le test</span></button>
+    </div>
+  </div>
+  </div>
+  <div class="js-bquiz-bots" hidden>
+    <p data-bot="manage">La base d'un serveur bien tenu&nbsp;: modération, sécurité, modmail pour que les membres contactent l'équipe, et automatisations.</p>
+    <p data-bot="warden">Pour administrer et protéger le serveur au quotidien&nbsp;: protection contre les attaques, modération et automatisation.</p>
+    <p data-bot="echo">Vos membres vivent en vocal&nbsp;: Écho leur donne des salons privés qu'ils gèrent eux-mêmes, sans travail pour l'équipe.</p>
+    <p data-bot="hiboursier">Pour donner une raison de revenir chaque jour&nbsp;: économie, casino, clans, braquages et saisons.</p>
+  </div>
+</div>
 
 <h2>Quel bot pour quel besoin&nbsp;?</h2>
 <ul>
