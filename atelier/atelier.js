@@ -1027,7 +1027,7 @@ ${accepte}`;
   }
   // Le plan : une liste d'étapes, chacune = un appel au serveur (exécutées dans l'ordre)
   function preparer(m, s, opt) {
-    const ctx = { guilde: s.id, roles: new Map(), cats: new Map(), salons: new Map() };
+    const ctx = { guilde: s.id, roles: new Map(), cats: new Map(), salons: new Map(), parents: new Map() }; // parents : catégorie actuelle de chaque salon
     const etapes = [];
     const avertissements = [];
     const notes = []; // remarques ajoutées pendant la construction, affichées à la fin
@@ -1069,11 +1069,23 @@ ${accepte}`;
       } });
     });
     const apres = [];
+    const typeDe = x => (TYPES[x.type].communaute && !communauteOk ? TYPES[x.type].repli : x.type);
+    const memeFamille = type => e => (estVocal(type) ? [2, 13] : [0, 5, 15]).includes(e.type);
+    // Salons déjà là : d'abord celui qui est dans la même catégorie (plusieurs salons peuvent porter le
+    // même nom, un par langue par exemple), ensuite n'importe lequel du même nom
+    const dejaLa = new Map();
+    tousSalons(m).forEach(({ s: x, c }) => {
+      const parent = c ? ctx.cats.get(c.id) : null;
+      if (parent === undefined) return; // catégorie à créer
+      const deja = trouver(existants.salons, nomDiscord(x.nom, x.type), e => memeFamille(typeDe(x))(e) && (e.parent || null) === parent);
+      if (deja) { pris.add(deja.id); dejaLa.set(x.id, deja); }
+    });
     tousSalons(m).forEach(({ s: x, c }) => {
       const t = TYPES[x.type];
-      const type = t.communaute && !communauteOk ? t.repli : x.type;
-      const deja = trouver(existants.salons, nomDiscord(x.nom, x.type), e => (estVocal(type) ? [2, 13] : [0, 5, 15]).includes(e.type));
-      if (deja) { pris.add(deja.id); ctx.salons.set(x.id, deja.id); compte.salonsGardes++; return; }
+      const type = typeDe(x);
+      let deja = dejaLa.get(x.id);
+      if (!deja) { deja = trouver(existants.salons, nomDiscord(x.nom, x.type), memeFamille(type)); if (deja) pris.add(deja.id); }
+      if (deja) { ctx.salons.set(x.id, deja.id); ctx.parents.set(x.id, deja.parent || null); compte.salonsGardes++; return; }
       compte.salons++;
       const etape = { titre: `Salon ${estVocal(type) ? '🔊 ' : '#'}${nomDiscord(x.nom, x.type)}`, faire: async () => {
         const def = x.perms || x.acces ? x : c || { acces: null };
@@ -1082,6 +1094,7 @@ ${accepte}`;
           rate_limit_per_user: Number(x.lent) || 0, user_limit: Number(x.limite) || 0, nsfw: !!x.nsfw, permission_overwrites: surcharges(m, def, type, ctx),
         } });
         ctx.salons.set(x.id, res.id);
+        ctx.parents.set(x.id, (c && ctx.cats.get(c.id)) || null);
       } };
       if (t.communaute && communauteOk && !s.features.includes('COMMUNITY')) apres.push(etape); else etapes.push(etape);
     });
@@ -1105,12 +1118,19 @@ ${accepte}`;
     }
     etapes.push(...apres);
     // 6. Ordre des catégories et des salons
-    if (m.categories.length || m.libres.length) etapes.push({ titre: 'Ordre des catégories et des salons', faire: () => {
-      const positions = [];
-      m.categories.forEach((c, k) => { if (ctx.cats.get(c.id)) positions.push({ id: ctx.cats.get(c.id), position: k }); });
-      m.libres.forEach((x, k) => { if (ctx.salons.get(x.id)) positions.push({ id: ctx.salons.get(x.id), position: k, parent_id: null }); });
-      m.categories.forEach(c => c.salons.forEach((x, k) => { if (ctx.salons.get(x.id) && ctx.cats.get(c.id)) positions.push({ id: ctx.salons.get(x.id), position: k, parent_id: ctx.cats.get(c.id) }); }));
-      return positions.length ? action('positions', { positions }) : Promise.resolve();
+    if (m.categories.length || m.libres.length) etapes.push({ titre: 'Ordre des catégories et des salons', faire: async () => {
+      const voulus = [...m.libres.map((x, k) => ({ x, k, parent: null })), ...m.categories.flatMap(c => c.salons.map((x, k) => ({ x, k, parent: ctx.cats.get(c.id) })))]
+        .filter(v => ctx.salons.get(v.x.id) && v.parent !== undefined);
+      // Discord ne change la catégorie que d'un salon par appel : d'abord ceux qui changent, un par un
+      for (const v of voulus) {
+        if ((ctx.parents.get(v.x.id) ?? null) === v.parent) continue;
+        await action('positions', { positions: [{ id: ctx.salons.get(v.x.id), position: v.k, parent_id: v.parent }] });
+        ctx.parents.set(v.x.id, v.parent);
+      }
+      // … puis l'ordre de tout le reste, sans toucher aux catégories
+      const positions = m.categories.filter(c => ctx.cats.get(c.id)).map(c => ({ id: ctx.cats.get(c.id), position: m.categories.indexOf(c) }))
+        .concat(voulus.map(v => ({ id: ctx.salons.get(v.x.id), position: v.k })));
+      if (positions.length) await action('positions', { positions });
     } });
     // 7. Questions à l'arrivée (Onboarding) : après la Communauté et les salons
     const ar = m.arrivee;
