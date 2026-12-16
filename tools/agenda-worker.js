@@ -1148,6 +1148,22 @@ function corpsSalon(o) {
   if (o.nsfw) c.nsfw = true;
   return c;
 }
+// Écran d'accueil : questions (au plus 15) et réponses (au plus 50), avec leurs rôles et salons
+function corpsArrivee(o) {
+  const ids = (v, max) => [...new Set((Array.isArray(v) ? v : []).map(String).filter(x => ID.test(x)))].slice(0, max);
+  const prompts = (Array.isArray(o.prompts) ? o.prompts : []).slice(0, 15).map(p => ({
+    id: ID.test(String(p.id)) ? String(p.id) : '0', type: p.type === 1 ? 1 : 0, title: texteMax(p.title, 100) || 'Question',
+    single_select: !!p.single_select, required: !!p.required, in_onboarding: p.in_onboarding !== false,
+    options: (Array.isArray(p.options) ? p.options : []).slice(0, 50).map(x => {
+      const r = { id: ID.test(String(x.id)) ? String(x.id) : '0', title: texteMax(x.title, 50) || 'Réponse', role_ids: ids(x.role_ids, 50), channel_ids: ids(x.channel_ids, 50) };
+      if (x.description) r.description = texteMax(x.description, 100);
+      if (ID.test(String(x.emoji_id || ''))) Object.assign(r, { emoji_id: String(x.emoji_id), emoji_name: texteMax(x.emoji_name, 32) || null, emoji_animated: !!x.emoji_animated });
+      else if (x.emoji_name) r.emoji_name = texteMax(x.emoji_name, 32);
+      return r;
+    }),
+  }));
+  return { prompts, default_channel_ids: ids(o.default_channel_ids, 500), enabled: !!o.enabled, mode: o.mode === 0 ? 0 : 1 };
+}
 function corpsMessage(o) {
   const m = { content: texteMax(o.content, 2000), embeds: (Array.isArray(o.embeds) ? o.embeds : []).slice(0, 10), components: (Array.isArray(o.components) ? o.components : []).slice(0, 5) };
   m.allowed_mentions = o.mentions ? { parse: ['roles', 'users', 'everyone'] } : { parse: [] };
@@ -1198,6 +1214,17 @@ async function atelierAction(req, env) {
       const corps = {};
       for (const [k, f] of Object.entries(CHAMPS_SERVEUR)) if (a.donnees && a.donnees[k] !== undefined) corps[k] = f(a.donnees[k]);
       return reponseDiscord(await apiDiscord(env, 'PATCH', `/guilds/${g}`, corps), r => ({ features: r.features || [] }));
+    }
+    case 'arrivee': {
+      // Questions de l'écran d'accueil (Onboarding). Si Discord refuse de l'activer (pas assez de
+      // salons par défaut…), les questions sont enregistrées quand même, écran désactivé.
+      const corps = corpsArrivee(a.donnees || {});
+      const r = await apiDiscord(env, 'PUT', `/guilds/${g}/onboarding`, corps);
+      if (!r.ok && r.status !== 429 && corps.enabled) {
+        const r2 = await apiDiscord(env, 'PUT', `/guilds/${g}/onboarding`, { ...corps, enabled: false });
+        if (r2.ok) return json({ actif: false, raison: erreurDiscord(r).replace(/\.$/, '') }, 200);
+      }
+      return reponseDiscord(r, x => ({ actif: !!(x && x.enabled) }));
     }
     case 'message': {
       const c = await salonDuServeur(env, g, a.salon);

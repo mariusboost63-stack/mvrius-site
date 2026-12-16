@@ -120,6 +120,14 @@ répond 429. Les boutons de rôle (`custom_id` `role|<id>|a` ou `role|<id>|b`) p
 `/interactions` et marchent pour tous les membres ; le Worker refuse de donner un rôle qui a des
 permissions de modération.
 
+**Questions à l'arrivée** (onglet Arrivée d'un modèle, `arrivee` dans le modèle) : l'écran
+d'accueil de Discord (Onboarding). Chaque question est obligatoire ou non, à une ou plusieurs
+réponses ; chaque réponse donne des rôles, et les salons réservés à ces rôles lui sont ajoutés.
+Salons par défaut : ceux que @everyone voit. Appliqué en dernier, avant les messages (action
+`arrivee` du Worker, `PUT /guilds/{id}/onboarding`, mode avancé) ; il faut la Communauté. Si Discord
+refuse d'activer l'écran (moins de 7 salons par défaut, dont 5 où l'on écrit), les questions sont
+enregistrées et l'écran reste désactivé. Discord ne permet pas de pré-cocher une réponse.
+
 **Modèles « Créateurs de contenu »** (`atelier/modeles-createurs.js`, chargé avant `atelier.js`) :
 Streamer Twitch, YouTubeur, Créateur TikTok et réseaux, Podcast et émission, Artiste et illustrateur.
 Chacun a une hiérarchie du staff sur 8 rangs, l'équipe de contenu et sa catégorie Production, des
@@ -138,8 +146,8 @@ pour comparer avec l'audit précédent. Le rapport se copie (texte pour Discord 
 s'imprime en PDF.
 
 Après un changement de `tools/agenda-worker.js`, recopier le fichier dans le Worker sur Cloudflare
-(Edit code › Deploy) : sans ça, l'audit n'a pas le nombre de membres, l'A2F ni l'AutoMod, et les
-clients ne voient pas leurs devis.
+(Edit code › Deploy) : sans ça, l'audit n'a pas le nombre de membres, l'A2F ni l'AutoMod, les
+clients ne voient pas leurs devis et les questions à l'arrivée ne sont pas créées.
 
 ## Avant chaque publication
 

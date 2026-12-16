@@ -20,6 +20,9 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const icone = (nom, cls = 'i') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${nom}"/></svg>`;
   const nouvelId = (p = '') => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  // Identifiant au format Discord, pour les nouvelles questions de l'écran d'accueil (Discord en demande un)
+  let floconN = 0;
+  const flocon = () => String(((BigInt(Date.now()) - 1420070400000n) << 22n) | BigInt(floconN++ % 4096));
   const sansAccents = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const couleurSure = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '');
   const attendre = ms => new Promise(r => setTimeout(r, ms));
@@ -536,7 +539,7 @@ ${accepte}`;
     const m = modele();
     if (!m) { rendreAccueil(main); return; }
     stock.ecrire(STOCK.dernier, m.id);
-    const onglets = [['roles', 'Rôles', m.roles.length], ['salons', 'Salons', nbSalons(m)], ['messages', 'Messages', m.messages.length], ['reglages', 'Réglages', '']];
+    const onglets = [['roles', 'Rôles', m.roles.length], ['salons', 'Salons', nbSalons(m)], ['messages', 'Messages', m.messages.length], ['arrivee', 'Arrivée', nbQuestions(m)], ['reglages', 'Réglages', '']];
     main.innerHTML = `<div class="at-tete"><div class="at-titre"><input class="at-nom" id="m-nom" value="${esc(m.nom)}" maxlength="60" aria-label="Nom du modèle" autocomplete="off">`
       + `<input class="at-desc" id="m-desc" value="${esc(m.description || '')}" maxlength="200" placeholder="Description (pour toi)" aria-label="Description" autocomplete="off"></div>`
       + `<div class="at-actions"><button type="button" class="icone-btn" data-m="dupliquer" title="Dupliquer" aria-label="Dupliquer le modèle">${icone('copie')}</button>`
@@ -553,13 +556,14 @@ ${accepte}`;
     if (etat.onglet === 'roles') p.innerHTML = `<div class="at-deux"><div>${panneauRoles(m)}</div>${apercuServeur(m)}</div>`;
     else if (etat.onglet === 'salons') p.innerHTML = `<div class="at-deux"><div>${panneauSalons(m)}</div>${apercuServeur(m)}</div>`;
     else if (etat.onglet === 'messages') p.innerHTML = panneauMessages(m);
+    else if (etat.onglet === 'arrivee') p.innerHTML = panneauArrivee(m);
     else p.innerHTML = panneauReglages(m);
     $$('.at-onglets [data-onglet]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.onglet === etat.onglet)));
   }
   function majCompteurs() {
     const m = modele();
     if (!m) return;
-    const n = { roles: m.roles.length, salons: nbSalons(m), messages: m.messages.length };
+    const n = { roles: m.roles.length, salons: nbSalons(m), messages: m.messages.length, arrivee: nbQuestions(m) };
     $$('.at-onglets [data-onglet]').forEach(b => { const s = $('small', b); if (s && n[b.dataset.onglet] !== undefined) s.textContent = n[b.dataset.onglet]; });
     const ap = $('.at-apercu');
     if (ap) ap.outerHTML = apercuServeur(m);
@@ -692,6 +696,47 @@ ${accepte}`;
       + `<section class="at-communaute"><label class="interrupteur"><input type="checkbox" data-g-champ="communaute"${r.communaute ? ' checked' : ''}><span aria-hidden="true"></span>Activer la Communauté Discord</label>`
       + `<p class="r-aide">Débloque les salons d'annonces, les forums, les conférences et l'écran d'accueil. Discord demande alors un salon de règlement, un salon de mises à jour pour le staff, la vérification par e-mail et le filtre sur tous les membres (réglés automatiquement).</p>`
       + `<div class="at-reglages"><label class="champ"><span>Salon du règlement</span>${choixSalon('reglement', textes, '—')}</label><label class="champ"><span>Mises à jour de Discord (staff)</span>${choixSalon('majs', textes, '—')}</label></div></section>`;
+  }
+
+  /* ---------- Onglet Arrivée : questions de l'écran d'accueil Discord (Onboarding) ---------- */
+  // m.arrivee = { actif, questions: [{ id, titre, obligatoire, multiple, options: [{ id, titre, description, emoji, roles }] }] }
+  const nouvelleReponse = () => ({ id: nouvelId('o'), titre: '', description: '', emoji: '', roles: [] });
+  const nouvelleQuestion = () => ({ id: nouvelId('q'), titre: '', obligatoire: true, multiple: false, options: [nouvelleReponse()] });
+  const arriveeDe = m => m.arrivee || (m.arrivee = { actif: true, questions: [] });
+  const nbQuestions = m => (m.arrivee ? m.arrivee.questions.length : 0);
+  // Accès réel d'un salon : le sien, sinon celui de sa catégorie (null : permissions copiées, on ne sait pas)
+  const accesSalon = (s, c) => (s.perms || (!s.acces && c && c.perms) ? null : s.acces || (c && c.acces) || accesDefaut());
+  function panneauArrivee(m) {
+    const ar = m.arrivee || { actif: true, questions: [] };
+    const reponse = (q, o) => {
+      const ouvert = etat.ouverts.has(o.id);
+      const noms = o.roles.map(id => (roleDe(m, id) || {}).nom).filter(Boolean);
+      return `<li class="at-salon at-reponse${ouvert ? ' is-ouvert' : ''}" data-reponse="${esc(o.id)}"><div class="at-ligne">`
+        + `<input class="at-emoji" value="${esc(o.emoji || '')}" maxlength="64" data-o-champ="emoji" aria-label="Émoji de la réponse" placeholder="🙂" autocomplete="off">`
+        + `<input class="at-champ-nom" value="${esc(o.titre)}" maxlength="50" data-o-champ="titre" aria-label="Réponse" placeholder="Réponse">`
+        + `<button type="button" class="at-puce${noms.length ? ' is-restreint' : ''}" data-o="ouvrir">${esc(noms.length ? noms.join(', ') : 'Aucun rôle')}</button>`
+        + `<button type="button" class="icone-btn" data-o="ouvrir" aria-expanded="${ouvert}" aria-label="Rôles donnés par la réponse">${icone(ouvert ? 'haut' : 'reglages')}</button>`
+        + `<button type="button" class="icone-btn icone-btn--danger" data-o="supprimer" aria-label="Supprimer la réponse"${q.options.length > 1 ? '' : ' disabled'}>${icone('corbeille')}</button></div>`
+        + (ouvert ? `<div class="at-details"><div class="at-options"><label class="champ at-large"><span>Description (facultatif)</span><input value="${esc(o.description || '')}" maxlength="100" data-o-champ="description" placeholder="Affichée sous la réponse" autocomplete="off"></label></div>`
+          + `<p class="r-aide">Rôles donnés quand le membre choisit cette réponse (il voit aussi les salons qu'ils débloquent) :</p>`
+          + `<div class="at-roles-choix">${m.roles.map(r => `<label class="choix" style="--c:${couleurSure(r.couleur) || '#b5bac1'}"><input type="checkbox" data-o-role value="${esc(r.id)}"${o.roles.includes(r.id) ? ' checked' : ''}><span>${esc(r.nom)}</span></label>`).join('')}</div></div>` : '')
+        + '</li>';
+    };
+    const question = (q, k) => `<li class="at-cat at-question" data-question="${esc(q.id)}"><div class="at-ligne at-cat-tete">`
+      + `<span class="at-ordre"><button type="button" class="icone-btn" data-q="monter" aria-label="Monter la question"${k ? '' : ' disabled'}>${icone('haut')}</button><button type="button" class="icone-btn" data-q="descendre" aria-label="Descendre la question"${k < ar.questions.length - 1 ? '' : ' disabled'}>${icone('bas')}</button></span>`
+      + `<input class="at-champ-nom" value="${esc(q.titre)}" maxlength="100" data-q-champ="titre" aria-label="Question" placeholder="Question posée au nouveau membre">`
+      + `<button type="button" class="icone-btn icone-btn--danger" data-q="supprimer" aria-label="Supprimer la question">${icone('corbeille')}</button></div>`
+      + `<div class="at-q-reglages"><label class="interrupteur"><input type="checkbox" data-q-champ="obligatoire"${q.obligatoire ? ' checked' : ''}><span aria-hidden="true"></span>Obligatoire</label>`
+      + `<label class="interrupteur"><input type="checkbox" data-q-champ="multiple"${q.multiple ? ' checked' : ''}><span aria-hidden="true"></span>Plusieurs réponses possibles</label></div>`
+      + `<ul class="at-liste">${q.options.map(o => reponse(q, o)).join('')}</ul>`
+      + (q.options.length < 50 ? `<div class="at-ajout-salon"><button type="button" class="btn btn--lien btn--petit" data-o="ajouter">${icone('plus')}Ajouter une réponse</button></div>` : '')
+      + '</li>';
+    return `<div class="at-section-tete"><div><h2>Questions à l'arrivée</h2><p class="r-aide">L'écran d'accueil de Discord (Onboarding) : chaque nouveau membre répond en arrivant, et ses réponses lui donnent des rôles. Il peut les changer plus tard dans « Salons et rôles ».</p></div>`
+      + (ar.questions.length < 15 ? `<button type="button" class="btn btn--ghost btn--petit" data-q="ajouter">${icone('plus')}Ajouter une question</button>` : '') + '</div>'
+      + `<div class="at-arrivee"><label class="interrupteur"><input type="checkbox" data-q-champ="actif"${ar.actif ? ' checked' : ''}><span aria-hidden="true"></span>Activer l'écran d'accueil sur le serveur</label>`
+      + (m.reglages.communaute ? '' : `<p class="at-alerte">${icone('alerte')}<span>Les questions demandent la Communauté Discord : active-la dans l'onglet Réglages, sinon elles ne seront pas créées.</span></p>`)
+      + (ar.questions.length ? `<ol class="at-questions">${ar.questions.map(question).join('')}</ol>` : '<p class="r-aide">Pas encore de question.</p>')
+      + `<p class="at-info">${icone('info')}<span>Salons par défaut : tous ceux que @everyone voit. Chaque réponse ajoute les salons que ses rôles débloquent. Discord demande au moins 7 salons, dont 5 où l'on peut écrire : sinon les questions sont enregistrées mais l'écran reste désactivé. Discord ne permet pas de cocher une réponse à l'avance.</span></p></div>`;
   }
 
   /* ---------- Messages : éditeur et aperçu ---------- */
@@ -896,6 +941,12 @@ ${accepte}`;
   const appDlg = $('#appliquer');
   const cleNom = n => sansAccents(n).replace(/[\s_]+/g, '-').replace(/-+/g, '-').trim();
   const DEFAUTS = ['general', 'salons-textuels', 'salons-vocaux', 'text-channels', 'voice-channels'];
+  // Salons créés par Discord avec le serveur : ces noms, hors catégorie ou dans une catégorie de Discord
+  // (un « général » rangé dans une catégorie du modèle n'en fait pas partie)
+  function defautsDiscord(s) {
+    const cats = new Set(s.salons.filter(c => c.type === 4 && DEFAUTS.includes(cleNom(c.nom))).map(c => c.id));
+    return s.salons.filter(c => DEFAUTS.includes(cleNom(c.nom)) && (c.type === 4 || !c.parent || cats.has(c.parent)));
+  }
   async function ouvrirAppliquer() {
     const m = modele();
     if (!m) return;
@@ -926,7 +977,7 @@ ${accepte}`;
     const plan = preparer(m, s, a.options);
     a.plan = plan.etapes;
     a.bilan = plan;
-    const defauts = s.salons.filter(c => DEFAUTS.includes(cleNom(c.nom)));
+    const defauts = defautsDiscord(s);
     const neuf = s.salons.length <= 6 && defauts.length > 0;
     const opt = (cle, texte, aide) => `<label class="interrupteur"><input type="checkbox" data-opt="${cle}"${a.options[cle] ? ' checked' : ''}><span aria-hidden="true"></span>${texte}</label>${aide ? `<p class="r-aide r-aide--apres">${aide}</p>` : ''}`;
     const nbRoles = s.roles.filter(r => r.id !== s.id && !r.gere).length;
@@ -938,6 +989,7 @@ ${accepte}`;
       + (defauts.length ? opt('defauts', `Retirer les salons créés par Discord (${defauts.map(c => c.nom).join(', ')})`, neuf ? '' : 'Attention : ce serveur n\'a pas l\'air neuf.') : '')
       + opt('messages', `Publier les messages du modèle (${m.messages.length})`)
       + opt('reglages', 'Appliquer les réglages du serveur (vérification, notifications, salon AFK…)')
+      + (nbQuestions(m) ? opt('arrivee', `Créer les questions à l'arrivée (${nbQuestions(m)})`, 'Remplace les questions de l\'écran d\'accueil déjà présentes sur le serveur.') : '')
       + `</div><div class="cartes at-bilan"><div class="carte"><small>Rôles</small><b>${plan.compte.roles}</b><span>${plan.compte.rolesGardes ? `${plan.compte.rolesGardes} déjà là` : 'à créer'}</span></div>`
       + `<div class="carte"><small>Salons</small><b>${plan.compte.salons}</b><span>${plan.compte.salonsGardes ? `${plan.compte.salonsGardes} déjà là` : `dans ${m.categories.length} catégories`}</span></div>`
       + `<div class="carte"><small>Messages</small><b>${a.options.messages ? plan.compte.messages : 0}</b><span>publiés par le bot</span></div></div>`
@@ -978,8 +1030,12 @@ ${accepte}`;
     const ctx = { guilde: s.id, roles: new Map(), cats: new Map(), salons: new Map() };
     const etapes = [];
     const avertissements = [];
+    const notes = []; // remarques ajoutées pendant la construction, affichées à la fin
     const compte = { roles: 0, rolesGardes: 0, salons: 0, salonsGardes: 0, messages: 0 };
-    const existants = { roles: s.roles.filter(r => !r.gere && r.id !== s.id), cats: s.salons.filter(c => c.type === 4), salons: s.salons.filter(c => c.type !== 4) };
+    // Les salons créés par Discord qu'on retire ne sont pas réutilisés (ils garderaient leurs permissions)
+    const defautsIds = new Set(opt.defauts ? defautsDiscord(s).map(c => c.id) : []);
+    const aRetirer = c => defautsIds.has(c.id);
+    const existants = { roles: s.roles.filter(r => !r.gere && r.id !== s.id), cats: s.salons.filter(c => c.type === 4 && !aRetirer(c)), salons: s.salons.filter(c => c.type !== 4 && !aRetirer(c)) };
     const pris = new Set();
     const trouver = (liste, nom, ok = () => true) => (opt.reutiliser ? liste.find(x => !pris.has(x.id) && cleNom(x.nom) === cleNom(nom) && ok(x)) : null);
     const action = (type, donnees) => api('/atelier/action', { method: 'POST', body: JSON.stringify({ guilde: s.id, type, ...donnees }) });
@@ -1030,7 +1086,7 @@ ${accepte}`;
       if (t.communaute && communauteOk && !s.features.includes('COMMUNITY')) apres.push(etape); else etapes.push(etape);
     });
     // 4. Salons par défaut de Discord
-    if (opt.defauts) s.salons.filter(c => DEFAUTS.includes(cleNom(c.nom)) && !pris.has(c.id)).sort((a, b) => b.type - a.type)
+    if (opt.defauts) s.salons.filter(aRetirer).sort((a, b) => b.type - a.type)
       .forEach(c => etapes.push({ titre: `Retirer « ${c.nom} » (créé par Discord)`, faire: () => action('supprimerSalon', { id: c.id }) }));
     // 5. Réglages du serveur (et la Communauté)
     if (opt.reglages) {
@@ -1056,7 +1112,33 @@ ${accepte}`;
       m.categories.forEach(c => c.salons.forEach((x, k) => { if (ctx.salons.get(x.id) && ctx.cats.get(c.id)) positions.push({ id: ctx.salons.get(x.id), position: k, parent_id: ctx.cats.get(c.id) }); }));
       return positions.length ? action('positions', { positions }) : Promise.resolve();
     } });
-    // 7. Messages
+    // 7. Questions à l'arrivée (Onboarding) : après la Communauté et les salons
+    const ar = m.arrivee;
+    const questions = ar ? ar.questions.filter(q => String(q.titre || '').trim() && q.options.some(o => String(o.titre || '').trim())) : [];
+    if (opt.arrivee && questions.length) {
+      if (!communauteOk) avertissements.push(`Sans la Communauté, ${questions.length > 1 ? `les ${questions.length} questions` : 'la question'} à l'arrivée ne ${questions.length > 1 ? 'seront pas créées' : 'sera pas créée'}.`);
+      else etapes.push({ titre: "Questions à l'arrivée (écran d'accueil)", faire: async () => {
+        const textes = tousSalons(m).filter(x => !estVocal(x.s.type)).map(x => ({ id: ctx.salons.get(x.s.id), a: accesSalon(x.s, x.c) })).filter(x => x.id && x.a);
+        // Salons qu'une réponse débloque : ceux réservés à ses rôles
+        const debloques = roles => textes.filter(({ a }) => (a.voir === 'roles' && (a.voirRoles || []).some(r => roles.includes(r)))
+          || (a.voir === 'membres' && roles.some(r => (roleDe(m, r) || {}).groupe === 'membre'))).map(x => x.id);
+        const prompts = questions.map(q => ({
+          id: flocon(), type: 0, title: q.titre.trim().slice(0, 100), single_select: !q.multiple, required: !!q.obligatoire, in_onboarding: true,
+          options: q.options.filter(o => String(o.titre || '').trim()).map(o => {
+            const roles = o.roles.filter(r => roleDe(m, r));
+            const e = emojiDe(o.emoji);
+            return {
+              id: flocon(), title: o.titre.trim().slice(0, 50), description: String(o.description || '').trim().slice(0, 100) || undefined,
+              emoji_id: e && e.id ? e.id : undefined, emoji_name: e ? e.name : undefined, emoji_animated: e && e.id ? e.animated : undefined,
+              role_ids: roles.map(r => ctx.roles.get(r)).filter(Boolean), channel_ids: [...new Set(debloques(roles))],
+            };
+          }),
+        }));
+        const res = await action('arrivee', { donnees: { prompts, default_channel_ids: textes.filter(x => x.a.voir === 'tous').map(x => x.id), enabled: !!ar.actif, mode: 1 } });
+        if (ar.actif && res && res.actif === false) notes.push(`Les questions à l'arrivée sont enregistrées, mais Discord n'a pas accepté d'activer l'écran d'accueil${res.raison ? ` : ${res.raison}` : ''}. Active-le dans Paramètres du serveur › Onboarding : Discord y indique ce qui manque.`);
+      } });
+    }
+    // 8. Messages
     if (opt.messages) m.messages.forEach(msg => {
       const x = salonDe(m, msg.salon);
       if (!x) { avertissements.push(`Un message n'a pas de salon : il ne sera pas publié.`); return; }
@@ -1068,7 +1150,7 @@ ${accepte}`;
         return action('message', { salon: salonId, donnees: chargeMessage(msg, { serveur: s.nom, salon: id => ctx.salons.get(id), role: id => ctx.roles.get(id) }) });
       } });
     });
-    return { etapes, avertissements, compte, ctx };
+    return { etapes, avertissements, notes, compte, ctx };
   }
   function rendreConstruction(corps, m) {
     const a = etat.app;
@@ -1080,6 +1162,7 @@ ${accepte}`;
       corps.innerHTML = `<div class="at-fini"><span class="vide-icone">${icone('coche')}</span><h3>${esc(a.serveur.nom)} est prêt !</h3>`
         + `<p>${a.bilan.compte.roles} rôle${a.bilan.compte.roles > 1 ? 's' : ''}, ${a.bilan.compte.salons} salon${a.bilan.compte.salons > 1 ? 's' : ''} et ${a.options.messages ? a.bilan.compte.messages : 0} message${a.bilan.compte.messages > 1 ? 's' : ''} ${a.bilan.compte.roles + a.bilan.compte.salons > 1 ? 'ont été créés' : 'a été créé'}.${passes.length ? ` ${passes.length} étape${passes.length > 1 ? 's' : ''} passée${passes.length > 1 ? 's' : ''}.` : ''}</p>`
         + `<div class="r-boutons"><a class="btn btn--primaire" href="https://discord.com/channels/${esc(a.serveur.id)}" target="_blank" rel="noopener"><svg class="i i--plein" aria-hidden="true"><use href="#b-discord"/></svg>Ouvrir le serveur dans Discord</a><button type="button" class="btn btn--ghost" data-fermer>Fermer</button></div>`
+        + (a.bilan.notes || []).map(t => `<p class="at-info">${icone('info')}<span>${esc(t)}</span></p>`).join('')
         + `<p class="r-aide">Pense à vérifier dans Discord que le rôle de ton bot reste au-dessus des rôles donnés par les boutons.</p></div>`;
       return;
     }
@@ -1124,8 +1207,8 @@ ${accepte}`;
       try {
         a.serveur = await chargerServeur(g.dataset.guilde, true);
         a.guilde = a.serveur.id;
-        const defauts = a.serveur.salons.some(c => DEFAUTS.includes(cleNom(c.nom)));
-        a.options = { reutiliser: true, defauts: defauts && a.serveur.salons.length <= 6, messages: true, reglages: true };
+        const defauts = defautsDiscord(a.serveur).length > 0;
+        a.options = { reutiliser: true, defauts: defauts && a.serveur.salons.length <= 6, messages: true, reglages: true, arrivee: true };
         a.etape = 'verif';
       } catch (err) { toast(err.message); a.etape = 'choix'; }
       rendreAppliquer();
@@ -1599,6 +1682,7 @@ ${accepte}`;
     m.categories.forEach(c => { nettoyer(c.acces); if (c.perms) c.perms = c.perms.filter(p => p.cible !== id); });
     tousSalons(m).forEach(({ s }) => { nettoyer(s.acces); if (s.perms) s.perms = s.perms.filter(p => p.cible !== id); });
     m.messages.forEach(msg => msg.boutons.forEach(b => { if (b.role === id) b.role = ''; }));
+    if (m.arrivee) m.arrivee.questions.forEach(q => q.options.forEach(o => { o.roles = o.roles.filter(x => x !== id); }));
   }
   function retirerSalons(m, ids) {
     m.messages.forEach(msg => { if (ids.includes(msg.salon)) msg.salon = ''; });
@@ -1626,6 +1710,15 @@ ${accepte}`;
     if (!m) return;
     if (t.id === 'm-nom') { m.nom = t.value; changer(); rendreCote(); majApercu(); return; }
     if (t.id === 'm-desc') { m.description = t.value; changer(); return; }
+    // Questions à l'arrivée : textes
+    const lq = t.closest('[data-question]');
+    if (lq && (t.dataset.qChamp === 'titre' || t.dataset.oChamp)) {
+      const q = arriveeDe(m).questions.find(x2 => x2.id === lq.dataset.question);
+      if (t.dataset.qChamp) q.titre = t.value;
+      else q.options.find(o => o.id === t.closest('[data-reponse]').dataset.reponse)[t.dataset.oChamp] = t.value;
+      changer();
+      return;
+    }
     const li = t.closest('[data-role]');
     if (li && (t.dataset.rChamp === 'nom' || t.dataset.rChamp === 'couleur')) {
       const r = roleDe(m, li.dataset.role);
@@ -1679,6 +1772,16 @@ ${accepte}`;
     }
     if (t.closest('#envoi-cible')) { changementEnvoi(t); return; }
     if (!m) return;
+    // Questions à l'arrivée : interrupteurs et rôles des réponses
+    if (t.dataset.qChamp === 'actif') { arriveeDe(m).actif = t.checked; changer(); return; }
+    const lq = t.closest('[data-question]');
+    if (lq && (t.dataset.qChamp === 'obligatoire' || t.dataset.qChamp === 'multiple' || t.dataset.oRole !== undefined)) {
+      const q = arriveeDe(m).questions.find(x2 => x2.id === lq.dataset.question);
+      if (t.dataset.qChamp) q[t.dataset.qChamp] = t.checked;
+      else { const o = q.options.find(x2 => x2.id === t.closest('[data-reponse]').dataset.reponse); o.roles = t.checked ? [...new Set([...o.roles, t.value])] : o.roles.filter(v => v !== t.value); }
+      changer(); rendrePanneau();
+      return;
+    }
     // Rôles
     const li = t.closest('[data-role]');
     if (li) {
@@ -1781,7 +1884,7 @@ ${accepte}`;
     if (env && t.tagName !== 'SELECT' && t.tagName !== 'INPUT') { await actionEnvoi(env.dataset.env); return; }
     const m = modele();
     if (!m) return;
-    const b = t.closest('[data-m], [data-r], [data-s], [data-c], [data-msg]');
+    const b = t.closest('[data-m], [data-r], [data-s], [data-c], [data-msg], [data-q], [data-o]');
     if (!b) return;
     if (b.dataset.m === 'appliquer') { ouvrirAppliquer(); return; }
     if (b.dataset.m === 'dupliquer') {
@@ -1855,6 +1958,28 @@ ${accepte}`;
       else if (a === 'simplifier') { delete p.liste[p.k].perms; p.liste[p.k].acces = null; }
       else if (a === 'supprimer') { retirerSalons(m, [p.liste[p.k].id]); p.liste.splice(p.k, 1); }
       changer(); rendrePanneau(); majCompteurs();
+      return;
+    }
+    // Questions à l'arrivée
+    if (b.dataset.q || b.dataset.o) {
+      const ar = arriveeDe(m);
+      const lq = b.closest('[data-question]');
+      const i = lq ? ar.questions.findIndex(q => q.id === lq.dataset.question) : -1;
+      const q = ar.questions[i];
+      let focus = null;
+      if (b.dataset.q === 'ajouter') { const n = nouvelleQuestion(); ar.questions.push(n); focus = `[data-question="${CSS.escape(n.id)}"] [data-q-champ="titre"]`; }
+      else if (b.dataset.q === 'monter' || b.dataset.q === 'descendre') deplacer(ar.questions, i, b.dataset.q === 'monter' ? -1 : 1);
+      else if (b.dataset.q === 'supprimer') {
+        if ((q.titre || q.options.some(o => o.titre)) && !(await confirmer('Supprimer cette question ?', `« ${q.titre || 'Sans titre'} » et ses ${q.options.length} réponses disparaissent du modèle.`, 'Supprimer'))) return;
+        ar.questions.splice(i, 1);
+      } else if (b.dataset.o === 'ajouter') { const o = nouvelleReponse(); q.options.push(o); focus = `[data-reponse="${CSS.escape(o.id)}"] [data-o-champ="titre"]`; }
+      else {
+        const j = q.options.findIndex(o => o.id === b.closest('[data-reponse]').dataset.reponse);
+        if (b.dataset.o === 'ouvrir') { const id = q.options[j].id; if (etat.ouverts.has(id)) etat.ouverts.delete(id); else etat.ouverts.add(id); rendrePanneau(); return; }
+        if (b.dataset.o === 'supprimer' && q.options.length > 1) q.options.splice(j, 1);
+      }
+      changer(); rendrePanneau(); majCompteurs();
+      if (focus && $(focus)) $(focus).focus();
       return;
     }
     // Messages

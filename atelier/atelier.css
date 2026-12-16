@@ -106,6 +106,13 @@ input.at-champ-nom:focus { border-color: rgba(232, 180, 106, .5); background: rg
 .at-acces { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
 .at-roles-choix { display: flex; flex-wrap: wrap; gap: 6px; }
 .at-reglages { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
+/* Onglet Arrivée (questions de l'écran d'accueil) */
+.at-arrivee { display: flex; flex-direction: column; gap: 12px; }
+.at-questions { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+.at-question { margin-bottom: 0; }
+.at-q-reglages { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0 8px 4px 44px; }
+.at-emoji { flex: none; width: 46px; height: 36px; padding: 0; border: 1px solid var(--ligne); border-radius: 9px; background: rgba(245, 236, 222, .03); color: var(--texte); font-size: 18px; text-align: center; outline: 0; }
+.at-emoji:focus { border-color: rgba(232, 180, 106, .5); }
 .at-communaute { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid var(--ligne); background: rgba(245, 236, 222, .02); }
 .at-communaute .at-reglages { margin: 0; }
 
@@ -293,6 +300,7 @@ input.at-champ-nom:focus { border-color: rgba(232, 180, 106, .5); background: rg
   .at-ligne > .at-select, .at-ligne > .at-puce { order: 5; flex: 1 1 auto; max-width: none; text-align: left; }
   .at-ligne > .icone-btn { order: 6; }
   .at-details { padding-left: 14px; }
+  .at-q-reglages { padding-left: 8px; }
   .at-section-tete { flex-direction: column; }
   .at-embed-grille { grid-template-columns: minmax(0, 1fr); }
   .at-champ-l { grid-template-columns: minmax(0, 1fr) 32px; }
