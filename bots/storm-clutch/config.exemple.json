@@ -1,0 +1,15 @@
+{
+  "rangs": [
+    { "nom": "Bronze", "emoji": "🟫" },
+    { "nom": "Silver", "emoji": "⬜" },
+    { "nom": "Gold", "emoji": "🟨" },
+    { "nom": "Platinum", "emoji": "💠" },
+    { "nom": "Diamond", "emoji": "🔷" },
+    { "nom": "Elite", "emoji": "🔥", "emojiServeur": "sc_fire" },
+    { "nom": "Champion", "emoji": "🏆", "emojiServeur": "sc_champion" },
+    { "nom": "Unreal", "emoji": "💎", "emojiServeur": "sc_unreal", "role": "Unreal" },
+    { "nom": "Prestige", "emoji": "⭐", "emojiServeur": "sc_prestige", "role": "Prestige" }
+  ],
+  "score": { "nom": "Score", "ordre": "desc", "obligatoire": false },
+  "taille": 25
+}
