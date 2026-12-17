@@ -39,7 +39,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 ## Mise en place (une fois)
 
 1. **Une application à part.** Sur [discord.com/developers/applications](https://discord.com/developers/applications), clique **New Application** et nomme-la « Storm Clutch ». Ne réutilise pas l'application de l'agenda ou de l'atelier : ses clics partent vers le Worker Cloudflare.
-   - **Bot** : mets `avatar.png` comme photo, puis **Reset Token** et copie le token. Aucun « Privileged Gateway Intent » n'est nécessaire.
+   - **Bot** : mets `avatar.png` comme photo et `banniere.png` comme bannière, puis **Reset Token** et copie le token. Aucun « Privileged Gateway Intent » n'est nécessaire.
    - **General Information** : laisse **Interactions Endpoint URL** vide.
 2. **Invitation.** Ouvre cette adresse, en remplaçant `ID` par l'Application ID (General Information) :
    `https://discord.com/oauth2/authorize?client_id=ID&scope=bot%20applications.commands&permissions=8`
