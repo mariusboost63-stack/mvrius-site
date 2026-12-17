@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Politique de confidentialité de Coquelito — Mvrius</title>
-  <meta name="description" content="Les données traitées par Coquelito, le bot Discord privé de Mvrius, et vos droits.">
+  <meta name="description" content="Les données traitées par Coquelito, le bot Discord de gestion de Mvrius, et vos droits.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#000">
   <link rel="canonical" href="https://mvriuus.fr/coquelito/confidentialite/">
@@ -123,60 +123,77 @@
       <div class="container article__body">
         <div class="prose" data-reveal>
 <h2>1. Responsable</h2>
-<p>Coquelito est une application Discord (un bot) privée, exploitée par <strong>Mvrius</strong>, responsable des données qu'elle traite. Contact&nbsp;: <a href="mailto:contact@mvriuus.fr">contact@mvriuus.fr</a>.</p>
+<p>Coquelito est une application Discord (un bot) de gestion de serveurs, exploitée par <strong>Mvrius</strong>, responsable des données qu'elle traite. Contact&nbsp;: <a href="mailto:contact@mvriuus.fr">contact@mvriuus.fr</a>.</p>
 
 <h2>2. En bref</h2>
 <ul>
-  <li>Coquelito utilise les intents privilégiés de Discord (contenu des messages, membres du serveur, présence) uniquement pour ses fonctions de gestion des serveurs où il est installé.</li>
-  <li>Les messages et la présence des membres sont traités sur le moment&nbsp;: ils ne sont ni enregistrés, ni analysés pour établir un profil.</li>
-  <li>Il ne garde aucune trace des clics sur ses boutons.</li>
-  <li>Aucune donnée n'est vendue, louée ou utilisée pour de la publicité.</li>
+  <li>Coquelito ne traite que les données nécessaires aux fonctions activées par les administrateurs de chaque serveur.</li>
+  <li>Aucune donnée n'est vendue, louée, utilisée pour de la publicité ni pour entraîner un modèle d'intelligence artificielle.</li>
+  <li>Coquelito ne suit pas les membres d'un serveur à l'autre et n'établit aucun profil.</li>
+  <li>Les données d'un serveur sont supprimées après le retrait du bot.</li>
 </ul>
 
 <h2>3. Données traitées</h2>
-<h3>Intents privilégiés (messages, membres, présence)</h3>
-<p>Sur les serveurs où il est installé, Coquelito a accès, avec l'autorisation de Discord, à trois catégories de données dites «&nbsp;privilégiées&nbsp;»&nbsp;:</p>
+<h3>Données transmises par Discord</h3>
+<p>Comme tout bot, Coquelito reçoit de Discord les identifiants des serveurs, salons, rôles et membres, ainsi que les pseudos, avatars et rôles des membres des serveurs où il est installé.</p>
+<h3>Intents privilégiés</h3>
+<p>Avec l'autorisation de Discord, Coquelito utilise trois catégories de données dites «&nbsp;privilégiées&nbsp;»&nbsp;:</p>
 <ul>
-  <li><strong>Contenu des messages</strong>&nbsp;: le texte des messages publiés dans les salons que le bot peut voir, pour reconnaître les messages qui lui sont adressés et assurer ses fonctions de gestion du serveur&nbsp;;</li>
-  <li><strong>Membres du serveur</strong>&nbsp;: la liste des membres (identifiant, pseudo, rôles, date d'arrivée), et leurs arrivées et départs, pour gérer les rôles et l'accueil des membres&nbsp;;</li>
-  <li><strong>Présence</strong>&nbsp;: le statut en ligne des membres, pour les statistiques d'activité du serveur (par exemple le nombre de membres en ligne).</li>
+  <li><strong>Contenu des messages</strong>&nbsp;: pour l'automodération, les commandes, les tickets et les journaux du serveur&nbsp;;</li>
+  <li><strong>Membres du serveur</strong>&nbsp;: pour les messages de bienvenue et de départ, les rôles automatiques et la modération&nbsp;;</li>
+  <li><strong>Présence</strong>&nbsp;: le statut en ligne des membres, pour les fonctions qui en ont besoin (statistiques du serveur, par exemple).</li>
 </ul>
-<p>Ces données sont traitées sur le moment, uniquement pour ces fonctions. Coquelito n'enregistre ni le contenu des messages, ni l'historique de présence, et ne s'en sert jamais pour la publicité, pour entraîner un modèle d'intelligence artificielle, ni pour suivre un membre d'un serveur à l'autre.</p>
-<h3>Membres qui cliquent sur un bouton de rôle</h3>
-<p>Quand vous cliquez sur un bouton de rôle, Discord transmet à Coquelito votre identifiant Discord, l'identifiant du serveur, la liste de vos rôles sur ce serveur et le rôle demandé. Ces informations servent uniquement à vous donner ou vous retirer ce rôle, sur le moment&nbsp;; Coquelito ne les enregistre pas.</p>
-<h3>Serveurs gérés avec le bot</h3>
-<p>Pour les serveurs où il est installé, Coquelito lit leur nom, leur identifiant, leur structure et leurs réglages&nbsp;: catégories, salons, rôles, permissions, nombre de membres, niveau de sécurité de la modération et règles AutoMod. Ces informations servent à construire ou à auditer le serveur. Le résultat d'un audit (nom et identifiant du serveur, date, note, nombre de points relevés et nombre de membres) est conservé dans l'outil privé de Mvrius pour suivre l'évolution du serveur. Seul le nombre de membres est conservé, jamais leur liste.</p>
-<h3>Commandes et messages privés</h3>
-<p>Les commandes du bot et ses messages privés (rappels, notifications) sont réservés au compte de Mvrius. Si une autre personne tente d'utiliser une commande ou de se connecter à ses outils, Coquelito reçoit de Discord son identifiant et son nom d'utilisateur, uniquement pour refuser l'accès&nbsp;; rien n'est enregistré.</p>
+<h3>Modération</h3>
+<p>Pour chaque sanction (avertissement, exclusion temporaire, expulsion, bannissement…), Coquelito enregistre le membre concerné, le modérateur ou la règle à l'origine de la sanction, son type, sa raison, sa date et sa durée. Cet historique permet à l'équipe du serveur de suivre les sanctions.</p>
+<h3>Automodération</h3>
+<p>Les messages sont analysés sur le moment, selon les règles choisies par les administrateurs (spam, liens, invitations, mots interdits, mentions en masse…). Un message conforme n'est pas enregistré. Un message qui enfreint une règle peut être supprimé&nbsp;; son contenu, son auteur, le salon et la date sont alors joints à la sanction ou au journal du serveur.</p>
+<h3>Journaux du serveur</h3>
+<p>Si les administrateurs les activent, Coquelito publie dans un salon réservé à l'équipe les évènements du serveur&nbsp;: messages modifiés ou supprimés (avec leur contenu), arrivées et départs, changements de rôles et de pseudos, sanctions. Ces journaux sont des messages Discord du serveur, gérés par ses administrateurs.</p>
+<h3>Tickets</h3>
+<p>Un ticket contient les messages échangés entre le membre et l'équipe, avec leurs auteurs et leurs dates. À sa fermeture, une transcription peut être générée et envoyée à l'équipe du serveur ou au membre.</p>
+<h3>Bienvenue</h3>
+<p>Le pseudo, l'avatar et le nombre de membres du serveur servent à composer les messages et les images de bienvenue ou de départ.</p>
+<h3>Annonces des créateurs</h3>
+<p>Coquelito enregistre les chaînes à suivre choisies par les administrateurs (Twitch, YouTube, TikTok…) et interroge ces plateformes pour en obtenir les informations publiques (live en cours, titre, miniature, nouvelle vidéo). Aucune donnée des membres du serveur ne leur est transmise.</p>
+<h3>Configuration et autres fonctions</h3>
+<p>Coquelito enregistre la configuration de chaque serveur (fonctions activées, salons, rôles, messages, règles). Ses autres fonctions ne traitent que les données nécessaires à leur fonctionnement.</p>
+<h3>Ce que Coquelito ne fait pas</h3>
+<p>Coquelito ne lit pas vos messages privés, sauf ceux que vous lui envoyez directement. Il n'enregistre ni l'historique des messages d'un serveur, ni l'historique de présence de ses membres.</p>
 
 <h2>4. Pourquoi et sur quelle base</h2>
-<p>Ces données servent uniquement à faire fonctionner Coquelito&nbsp;: attribuer les rôles demandés, construire et auditer les serveurs à la demande de leurs administrateurs, et organiser l'activité de Mvrius. Ce traitement repose sur l'intérêt légitime de Mvrius et des administrateurs à faire fonctionner leur serveur, et, pour les clients, sur l'exécution de la prestation demandée.</p>
+<p>Ces données servent uniquement à faire fonctionner les fonctions de Coquelito, à assurer la sécurité et la modération des serveurs, et à corriger les erreurs du bot. Ce traitement repose sur l'intérêt légitime des administrateurs et de Mvrius à gérer et sécuriser les serveurs, et sur l'acceptation des conditions d'utilisation.</p>
 
-<h2>5. Hébergement et prestataires</h2>
-<p>Coquelito fonctionne grâce aux services suivants, qui peuvent traiter ces données pour son compte&nbsp;:</p>
+<h2>5. Qui y a accès</h2>
 <ul>
+  <li><strong>L'équipe du serveur</strong>, pour les données de son serveur (sanctions, journaux, tickets, configuration)&nbsp;;</li>
+  <li><strong>Mvrius</strong>, uniquement pour l'administration, la maintenance et l'assistance du bot&nbsp;;</li>
+  <li><strong>L'hébergeur du bot</strong>, qui stocke les données pour le compte de Mvrius&nbsp;;</li>
   <li><strong>Discord</strong> (Discord Inc.), plateforme sur laquelle fonctionne le bot&nbsp;;</li>
-  <li><strong>Cloudflare</strong> (Cloudflare, Inc., Workers), qui exécute le bot et reçoit les interactions&nbsp;;</li>
-  <li><strong>GitHub</strong> (GitHub, Inc.), qui stocke dans un dépôt privé les modèles de serveurs et les résultats des audits.</li>
+  <li><strong>Les plateformes des créateurs</strong> (Twitch, YouTube, TikTok…), qui ne reçoivent que le nom de la chaîne demandée.</li>
 </ul>
-<p>Ces prestataires sont situés aux États-Unis&nbsp;; les transferts de données sont encadrés par leurs garanties contractuelles (clauses contractuelles types de la Commission européenne ou cadre de protection des données UE–États-Unis).</p>
+<p>Certains de ces prestataires sont situés hors de l'Union européenne, notamment aux États-Unis&nbsp;; les transferts de données sont alors encadrés par leurs garanties contractuelles (clauses contractuelles types de la Commission européenne ou cadre de protection des données UE–États-Unis).</p>
 
 <h2>6. Durée de conservation</h2>
 <ul>
-  <li>Contenu des messages, liste des membres et présence&nbsp;: aucune conservation par Coquelito, traitement sur le moment uniquement.</li>
-  <li>Clics sur les boutons de rôle et tentatives d'accès refusées&nbsp;: aucune conservation par Coquelito.</li>
-  <li>Résultats des audits&nbsp;: conservés pendant le suivi du serveur, et supprimés au plus tard trois ans après le dernier échange avec son administrateur.</li>
-  <li>Journaux techniques de l'hébergeur, le cas échéant&nbsp;: quelques jours au plus.</li>
+  <li>Messages analysés par l'automodération&nbsp;: aucune conservation, sauf ceux joints à une sanction.</li>
+  <li>Historique des sanctions&nbsp;: tant que le bot est sur le serveur, sauf suppression plus tôt par l'équipe du serveur.</li>
+  <li>Transcriptions des tickets gardées par le bot&nbsp;: 90 jours après la fermeture du ticket.</li>
+  <li>Configuration du serveur et chaînes de créateurs suivies&nbsp;: tant que le bot est sur le serveur.</li>
+  <li>Après le retrait du bot d'un serveur&nbsp;: toutes les données de ce serveur sont supprimées sous 30 jours.</li>
+  <li>Journaux et transcriptions publiés dans les salons Discord&nbsp;: ce sont des messages du serveur, conservés et supprimés par ses administrateurs.</li>
 </ul>
 
 <h2>7. Sécurité</h2>
-<p>Les clés d'accès du bot restent sur son serveur et ne sont jamais envoyées à un navigateur. Chaque interaction reçue est vérifiée grâce à la signature de Discord, et les données conservées le sont dans un dépôt privé dont l'accès est limité.</p>
+<p>Les données sont stockées chez l'hébergeur du bot avec un accès limité à Mvrius. Les clés d'accès du bot ne sont jamais partagées, et chaque serveur n'a accès qu'à ses propres données.</p>
 
 <h2>8. Vos droits</h2>
-<p>Conformément au RGPD et à la loi Informatique et Libertés, vous pouvez demander l'accès à vos données, leur rectification ou leur effacement, ou vous opposer à leur traitement, en écrivant à <a href="mailto:contact@mvriuus.fr">contact@mvriuus.fr</a>. Les administrateurs d'un serveur peuvent à tout moment retirer à Coquelito l'accès à un salon, ou l'expulser du serveur pour arrêter tout traitement. Pour retirer un rôle obtenu par un bouton, il suffit en général de cliquer à nouveau sur le bouton, ou de demander à l'équipe du serveur. Vous pouvez aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+<p>Conformément au RGPD et à la loi Informatique et Libertés, vous pouvez demander l'accès à vos données, leur rectification ou leur effacement, ou vous opposer à leur traitement, en écrivant à <a href="mailto:contact@mvriuus.fr">contact@mvriuus.fr</a> avec votre identifiant Discord. Une sanction peut être conservée par l'équipe d'un serveur le temps nécessaire à sa sécurité&nbsp;; pour la contester, adressez-vous à cette équipe. Les administrateurs peuvent demander la suppression de toutes les données de leur serveur à la même adresse. Vous pouvez aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
 
-<h2>9. Modification</h2>
-<p>Cette politique peut être modifiée à tout moment, par exemple si Coquelito évolue. La date de la dernière mise à jour figure en haut de la page.</p>
+<h2>9. Âge minimum</h2>
+<p>Coquelito s'adresse aux utilisateurs de Discord, qui doivent avoir l'âge minimum exigé par Discord dans leur pays.</p>
+
+<h2>10. Modification</h2>
+<p>Cette politique peut être modifiée à tout moment, par exemple quand Coquelito reçoit de nouvelles fonctions. La date de la dernière mise à jour figure en haut de la page.</p>
 
 <p>Voir aussi les <a href="../conditions/">conditions d'utilisation de Coquelito</a>.</p>
         </div>
