@@ -171,6 +171,12 @@ def est_modo(interaction, config):
     return bool(role and isinstance(interaction.user, discord.Member) and role in interaction.user.roles)
 
 
+def attente(secondes):
+    """« 22 h 34 min », « 12 min »."""
+    minutes = max(1, round(secondes / 60))
+    return f'{minutes // 60} h {minutes % 60:02d} min' if minutes >= 60 else f'{minutes} min'
+
+
 def nombre(n):
     return f'{int(n):,}'
 

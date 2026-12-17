@@ -27,7 +27,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.0'  # 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.1'  # 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):

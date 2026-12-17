@@ -5,10 +5,11 @@ from datetime import datetime, timedelta, timezone
 
 import discord
 
-from .outils import echapper, emoji, nombre, trouver_salon
+from .outils import attente, echapper, emoji, nombre, trouver_salon
 
 log = logging.getLogger('stormclutch')
 JOURS_GARDES = 70
+NOM_CATEGORIE = '📊 Server stats'
 
 
 def jour(t=None):
@@ -180,16 +181,30 @@ class Stats:
             return f"{emoji(guild, 'accepter')} Stat counters: already there"
         lecture = {guild.default_role: discord.PermissionOverwrite(view_channel=True, connect=False),
                    guild.me: discord.PermissionOverwrite(view_channel=True, connect=True, manage_channels=True)}
-        categorie = guild.get_channel(ids.get('categorie') or 0) or await guild.create_category('📊 Server stats', overwrites=lecture, position=0,
-                                                                                              reason='Stat counters')
         noms = self.noms_compteurs(guild)
-        for cle in ('membres', 'classes'):
-            if guild.get_channel(ids.get(cle) or 0) is None:
-                salon = await guild.create_voice_channel(noms[cle], category=categorie, overwrites=lecture, reason='Stat counters')
+        try:
+            # Catégorie et salons déjà là (setup interrompu, données perdues) : on les reprend au lieu d'en créer d'autres
+            categorie = guild.get_channel(ids.get('categorie') or 0) or discord.utils.get(guild.categories, name=NOM_CATEGORIE)
+            if categorie is None:
+                categorie = await guild.create_category(NOM_CATEGORIE, overwrites=lecture, position=0, reason='Stat counters')
+            ids['categorie'] = categorie.id
+            self.stock.sauver()
+            for cle in ('membres', 'classes'):
+                if guild.get_channel(ids.get(cle) or 0) is not None:
+                    continue
+                debut_nom = noms[cle].split(':')[0]
+                salon = next((x for x in categorie.voice_channels if x.name.startswith(debut_nom)), None)
+                if salon is None:
+                    salon = await guild.create_voice_channel(noms[cle], category=categorie, overwrites=lecture, reason='Stat counters')
                 ids[cle] = salon.id
-        ids['categorie'] = categorie.id
-        self.stock.sauver()
-        return f"{emoji(guild, 'accepter')} Stat counters: created in « {categorie.name} »"
+                self.stock.sauver()
+        except discord.RateLimited as limite:
+            return (f"{emoji(guild, 'attention')} Stat counters: Discord blocks new channels on this server for "
+                    f"{attente(limite.retry_after)}. Run `/setup` again after that.")
+        except discord.HTTPException as erreur:
+            return f"{emoji(guild, 'attention')} Stat counters: not created ({erreur.text or erreur.status})"
+        await self.compteurs(guild)
+        return f"{emoji(guild, 'accepter')} Stat counters: ready in « {categorie.name} »"
 
     async def compteurs(self, guild):
         ids = self.d['compteurs']

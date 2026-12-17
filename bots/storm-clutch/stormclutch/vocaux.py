@@ -5,11 +5,12 @@ et son propriétaire le gère avec le panneau posté dans le chat du vocal.
 """
 import asyncio
 import logging
+import time
 
 import discord
 
 from .classement import ModalBase, VueBase
-from .outils import echapper, emoji, emoji_bouton, est_modo, nom_pur, sans_accents
+from .outils import attente, echapper, emoji, emoji_bouton, est_modo, nom_pur, sans_accents
 
 log = logging.getLogger('stormclutch')
 
@@ -101,6 +102,7 @@ class Vocaux:
         self.config = bot.config
         self.stock = bot.stock
         self.verrou = asyncio.Lock()
+        self.dernier_avertissement = float('-inf')  # message « Discord bloque la création de salons » (pas plus d'un par minute)
 
     @property
     def d(self):
@@ -216,6 +218,18 @@ class Vocaux:
                 self.nom_vocal(createur, membre), category=createur.category, overwrites=self.droits(guild, v),
                 bitrate=min(createur.bitrate, int(guild.bitrate_limit)), user_limit=0, rtc_region=createur.rtc_region,
                 reason=f'Temporary voice of {membre}')
+        except discord.RateLimited as limite:
+            log.warning('Discord bloque la création de salons sur ce serveur pendant encore %s.', attente(limite.retry_after))
+            maintenant = time.monotonic()
+            if maintenant - self.dernier_avertissement > 60:
+                self.dernier_avertissement = maintenant
+                try:
+                    await createur.send(f"{emoji(guild, 'attention')} {membre.mention} Discord doesn't let me create new channels right now "
+                                        f"(try again in {attente(limite.retry_after)}). Use a normal voice channel meanwhile.",
+                                        delete_after=60, allowed_mentions=discord.AllowedMentions(users=True))
+                except discord.HTTPException:
+                    pass
+            return
         except discord.HTTPException:
             log.exception('Création du vocal impossible')
             return

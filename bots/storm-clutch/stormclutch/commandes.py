@@ -3,14 +3,16 @@
 Pour tous : /submit, /rank, /top, /lfg, /stats.
 Modos : /setup, /lb (set, remove, season-end), /announce, /giveaway (start, end, reroll), /youtube (add, remove, list).
 """
+import logging
 from typing import Optional
 
 import discord
 from discord import app_commands
 
 from .classement import ModalSoumission
-from .outils import echapper, emoji, est_modo, salons_langue, trouver_role, trouver_salon
+from .outils import attente, echapper, emoji, est_modo, salons_langue, trouver_role, trouver_salon
 
+log = logging.getLogger('stormclutch')
 SCORE_MAX = 999_999_999_999
 MODOS = discord.Permissions(manage_roles=True)
 
@@ -76,10 +78,17 @@ def creer_commandes(bot):
             return
         await i.response.defer(ephemeral=True, thinking=True)
         guild = i.guild
-        lignes = await cl.installer(guild)
-        lignes.append(await bot.candidatures.installer(guild))
-        lignes += await bot.forums.installer(guild)
-        lignes.append(await bot.stats.installer(guild))
+        lignes = []
+        for nom, etape in (('Leaderboard', cl.installer), ('Applications', bot.candidatures.installer), ('Forums', bot.forums.installer),
+                           ('Stat counters', bot.stats.installer)):
+            try:
+                resultat = await etape(guild)
+            except discord.RateLimited as limite:
+                resultat = f"{emoji(guild, 'attention')} {nom}: Discord says wait {attente(limite.retry_after)}, then run `/setup` again."
+            except Exception:  # noqa: BLE001 — on continue avec les autres étapes
+                log.exception('/setup : %s', nom)
+                resultat = f"{emoji(guild, 'attention')} {nom}: error (see the bot console)"
+            lignes += resultat if isinstance(resultat, list) else [resultat]
         lignes += verifications(guild)
         texte = '\n'.join(lignes)
         embed = discord.Embed(title=f"{emoji(guild, 'eclair')} Setup", description=texte[:4000], color=config['couleur'])
