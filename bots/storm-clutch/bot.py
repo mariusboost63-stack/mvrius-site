@@ -27,6 +27,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
+VERSION = '2.0'  # 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -95,21 +96,26 @@ class StormClutch(discord.Client):
         self.serveur_id = guild.id
         if not self.commandes_envoyees:
             self.tree.copy_global_to(guild=guild)
-            await self.tree.sync(guild=guild)
-            self.commandes_envoyees = True
+            try:
+                envoyees = await self.tree.sync(guild=guild)
+                self.commandes_envoyees = True
+                log.info('Commandes slash à jour : %s', ' '.join('/' + c.name for c in envoyees))
+            except discord.HTTPException as erreur:
+                log.error('Discord refuse les commandes slash (%s %s) : %s', erreur.status, erreur.code, erreur.text)
         await self.vocaux.demarrer(guild)
         self.stats.demarrer(guild)
         if not self.boucle_lancee:
             self.boucle_lancee = True
             asyncio.create_task(self.boucle())
-        log.info('Connecté en tant que %s sur « %s » (%d salon(s) « ➕ »).', self.user, guild.name, len(self.vocaux.createurs(guild)))
+        log.info('Storm Clutch %s connecté en tant que %s sur « %s » (%d salon(s) « ➕ »).', VERSION, self.user, guild.name,
+                 len(self.vocaux.createurs(guild)))
         if not self.intents.members:
             log.warning("Server Members Intent désactivé : pas de carte de bienvenue ni de stats d'arrivées.")
 
     # ---------- Boucle : giveaways, mates, compteurs, YouTube, bilan de la semaine ----------
     async def boucle(self):
         await self.youtube.demarrer()
-        derniers = {'moyen': 0, 'long': 0}
+        derniers = {'moyen': float('-inf'), 'long': float('-inf')}
         while not self.is_closed():
             guild = self.serveur
             maintenant = time.monotonic()
