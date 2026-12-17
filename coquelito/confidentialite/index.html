@@ -127,16 +127,25 @@
 
 <h2>2. En bref</h2>
 <ul>
-  <li>Coquelito ne lit pas vos messages&nbsp;: il ne demande à Discord aucun accès au contenu des messages, à la présence ni à la liste des membres.</li>
-  <li>Il ne suit pas l'activité des membres et ne garde aucune trace de leurs clics.</li>
+  <li>Coquelito utilise les intents privilégiés de Discord (contenu des messages, membres du serveur, présence) uniquement pour ses fonctions de gestion des serveurs où il est installé.</li>
+  <li>Les messages et la présence des membres sont traités sur le moment&nbsp;: ils ne sont ni enregistrés, ni analysés pour établir un profil.</li>
+  <li>Il ne garde aucune trace des clics sur ses boutons.</li>
   <li>Aucune donnée n'est vendue, louée ou utilisée pour de la publicité.</li>
 </ul>
 
 <h2>3. Données traitées</h2>
+<h3>Intents privilégiés (messages, membres, présence)</h3>
+<p>Sur les serveurs où il est installé, Coquelito a accès, avec l'autorisation de Discord, à trois catégories de données dites «&nbsp;privilégiées&nbsp;»&nbsp;:</p>
+<ul>
+  <li><strong>Contenu des messages</strong>&nbsp;: le texte des messages publiés dans les salons que le bot peut voir, pour reconnaître les messages qui lui sont adressés et assurer ses fonctions de gestion du serveur&nbsp;;</li>
+  <li><strong>Membres du serveur</strong>&nbsp;: la liste des membres (identifiant, pseudo, rôles, date d'arrivée), et leurs arrivées et départs, pour gérer les rôles et l'accueil des membres&nbsp;;</li>
+  <li><strong>Présence</strong>&nbsp;: le statut en ligne des membres, pour les statistiques d'activité du serveur (par exemple le nombre de membres en ligne).</li>
+</ul>
+<p>Ces données sont traitées sur le moment, uniquement pour ces fonctions. Coquelito n'enregistre ni le contenu des messages, ni l'historique de présence, et ne s'en sert jamais pour la publicité, pour entraîner un modèle d'intelligence artificielle, ni pour suivre un membre d'un serveur à l'autre.</p>
 <h3>Membres qui cliquent sur un bouton de rôle</h3>
 <p>Quand vous cliquez sur un bouton de rôle, Discord transmet à Coquelito votre identifiant Discord, l'identifiant du serveur, la liste de vos rôles sur ce serveur et le rôle demandé. Ces informations servent uniquement à vous donner ou vous retirer ce rôle, sur le moment&nbsp;; Coquelito ne les enregistre pas.</p>
 <h3>Serveurs gérés avec le bot</h3>
-<p>Pour les serveurs où il est installé, Coquelito lit leur nom, leur identifiant, leur structure et leurs réglages&nbsp;: catégories, salons, rôles, permissions, nombre de membres, niveau de sécurité de la modération et règles AutoMod. Ces informations servent à construire ou à auditer le serveur. Le résultat d'un audit (nom et identifiant du serveur, date, note, nombre de points relevés et nombre de membres) est conservé dans l'outil privé de Mvrius pour suivre l'évolution du serveur. Aucune information sur les membres eux-mêmes n'est conservée.</p>
+<p>Pour les serveurs où il est installé, Coquelito lit leur nom, leur identifiant, leur structure et leurs réglages&nbsp;: catégories, salons, rôles, permissions, nombre de membres, niveau de sécurité de la modération et règles AutoMod. Ces informations servent à construire ou à auditer le serveur. Le résultat d'un audit (nom et identifiant du serveur, date, note, nombre de points relevés et nombre de membres) est conservé dans l'outil privé de Mvrius pour suivre l'évolution du serveur. Seul le nombre de membres est conservé, jamais leur liste.</p>
 <h3>Commandes et messages privés</h3>
 <p>Les commandes du bot et ses messages privés (rappels, notifications) sont réservés au compte de Mvrius. Si une autre personne tente d'utiliser une commande ou de se connecter à ses outils, Coquelito reçoit de Discord son identifiant et son nom d'utilisateur, uniquement pour refuser l'accès&nbsp;; rien n'est enregistré.</p>
 
@@ -154,6 +163,7 @@
 
 <h2>6. Durée de conservation</h2>
 <ul>
+  <li>Contenu des messages, liste des membres et présence&nbsp;: aucune conservation par Coquelito, traitement sur le moment uniquement.</li>
   <li>Clics sur les boutons de rôle et tentatives d'accès refusées&nbsp;: aucune conservation par Coquelito.</li>
   <li>Résultats des audits&nbsp;: conservés pendant le suivi du serveur, et supprimés au plus tard trois ans après le dernier échange avec son administrateur.</li>
   <li>Journaux techniques de l'hébergeur, le cas échéant&nbsp;: quelques jours au plus.</li>
@@ -163,7 +173,7 @@
 <p>Les clés d'accès du bot restent sur son serveur et ne sont jamais envoyées à un navigateur. Chaque interaction reçue est vérifiée grâce à la signature de Discord, et les données conservées le sont dans un dépôt privé dont l'accès est limité.</p>
 
 <h2>8. Vos droits</h2>
-<p>Conformément au RGPD et à la loi Informatique et Libertés, vous pouvez demander l'accès à vos données, leur rectification ou leur effacement, ou vous opposer à leur traitement, en écrivant à <a href="mailto:contact@mvriuus.fr">contact@mvriuus.fr</a>. Pour retirer un rôle obtenu par un bouton, il suffit en général de cliquer à nouveau sur le bouton, ou de demander à l'équipe du serveur. Vous pouvez aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+<p>Conformément au RGPD et à la loi Informatique et Libertés, vous pouvez demander l'accès à vos données, leur rectification ou leur effacement, ou vous opposer à leur traitement, en écrivant à <a href="mailto:contact@mvriuus.fr">contact@mvriuus.fr</a>. Les administrateurs d'un serveur peuvent à tout moment retirer à Coquelito l'accès à un salon, ou l'expulser du serveur pour arrêter tout traitement. Pour retirer un rôle obtenu par un bouton, il suffit en général de cliquer à nouveau sur le bouton, ou de demander à l'équipe du serveur. Vous pouvez aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
 
 <h2>9. Modification</h2>
 <p>Cette politique peut être modifiée à tout moment, par exemple si Coquelito évolue. La date de la dernière mise à jour figure en haut de la page.</p>
