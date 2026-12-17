@@ -50,6 +50,24 @@ EMOJIS = {
     'reclamer': ('sc_crown', '👑'),
     'expulser': ('sc_skull', '👢'),
     'autoriser': ('sc_check', '✅'),
+    # Annonces, réseaux, giveaways
+    'annonce': ('sc_megaphone', '📢'),
+    'patch': ('sc_patch', '🛠️'),
+    'social': ('sc_social', '📱'),
+    'live': ('sc_live', '🔴'),  # animé
+    'cloche': ('sc_ring', '🔔'),  # animé
+    'giveaway': ('sc_giveaway', '🎁'),  # animé
+    'cadeau': ('sc_gift', '🎁'),
+    # Stats, forums, mates, candidatures
+    'fusee': ('sc_boosted', '🚀'),  # animé
+    'coeur': ('sc_heartbeat', '💜'),  # animé
+    'vote_pour': ('sc_upvote', '👍'),
+    'vote_contre': ('sc_downvote', '👎'),
+    'bug': ('sc_bug', '🐛'),
+    'question': ('sc_question', '❓'),
+    'carte': ('sc_map', '🗺️'),
+    'roles': ('sc_roles', '🎭'),
+    'gg_fixe': ('sc_gg', '🎉'),
 }
 
 
@@ -92,8 +110,34 @@ def sans_accents(s):
 
 
 def nom_pur(s):
-    """« 📤・submit-rank » → « submit-rank » (sans l'émoji ni le séparateur du début)."""
-    return re.sub(r'^[^a-z0-9]+', '', sans_accents(s)).strip()
+    """« 📤・submit-rank » → « submit-rank » (sans l'émoji ni le séparateur du début, toutes écritures)."""
+    s = sans_accents(s)
+    debut = next((k for k, c in enumerate(s) if c.isalnum()), len(s))
+    return s[debut:].strip()
+
+
+def langue_de(salon, config):
+    """Langue d'un salon, lue à la fin du nom de sa catégorie : « Storm Clutch · FR » → « fr »."""
+    categorie = getattr(salon, 'category', None)
+    m = re.search(r'([A-Za-z]{2})\s*$', categorie.name) if categorie else None
+    code = m.group(1).lower() if m else None
+    return code if code in config['langues'] else None
+
+
+def salons_langue(guild, cle, config):
+    """Le salon « cle » de chaque langue : {'fr': salon, 'en': salon…} (salons texte, annonces ou forums)."""
+    noms = {nom_pur(n) for n in config['salonsLangue'].get(cle, [])}
+    resultat = {}
+    for salon in guild.channels:
+        if isinstance(salon, (discord.TextChannel, discord.ForumChannel)) and nom_pur(salon.name) in noms:
+            code = langue_de(salon, config)
+            if code and code not in resultat:
+                resultat[code] = salon
+    return resultat
+
+
+def est_salon_de(salon, cle, config):
+    return salon is not None and nom_pur(salon.name) in {nom_pur(n) for n in config['salonsLangue'].get(cle, [])}
 
 
 def _trouver(elements, cle):

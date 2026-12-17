@@ -438,9 +438,8 @@ class Classement:
                 texte += f"\n{emoji(guild, 'soumettre')} Use **Submit my rank** or `/submit` to get in."
         await i.response.send_message(texte, ephemeral=True)
 
-    async def installer(self, i):
-        guild = i.guild
-        await i.response.defer(ephemeral=True, thinking=True)
+    async def installer(self, guild):
+        """Messages du leaderboard (règles, guide, panneau, classement, hall of fame) et vérifications : lignes du compte rendu."""
         c = self.config
         lignes = [
             await self.publier(guild, 'regles', 'regles', embed=textes.regles(guild, c)),
@@ -457,10 +456,85 @@ class Classement:
         for r in c['rangs']:
             if r.get('role') and trouver_role(guild, r['role']) is None:
                 lignes.append(f"{emoji(guild, 'attention')} Role « {r['role']} » not found")
-        manquants = emojis_manquants(guild, [r.get('emojiServeur') for r in c['rangs']])
+        manquants = emojis_manquants(guild, [r.get('emojiServeur') for r in c['rangs']] + list(c['plateformes'].values()))
         if manquants:
             lignes.append(f"{emoji(guild, 'attention')} {len(manquants)} server emoji(s) missing, standard ones used instead: " + ', '.join(manquants[:12]))
-        await i.followup.send('\n'.join(lignes), ephemeral=True)
+        return lignes
+
+    # ---------- /top et récap de la semaine ----------
+    def groupes_plateformes(self):
+        """{'PlayStation': ['PlayStation 5', 'PlayStation 4'], 'PC': ['PC']…} : rôles regroupés par émoji."""
+        groupes = {}
+        for nom, nom_emoji in self.config['plateformes'].items():
+            groupe = next((g for g, (e, _) in groupes.items() if e == nom_emoji), None)
+            if groupe is None:
+                groupes[nom.split()[0]] = (nom_emoji, [nom])
+            else:
+                groupes[groupe][1].append(nom)
+        return {g: roles for g, (_, roles) in groupes.items()}
+
+    async def top(self, i, plateforme, region):
+        guild = i.guild
+        await i.response.defer(ephemeral=True, thinking=True)
+        liste = self.tries()
+        if plateforme or region:
+            roles_plateforme = set(self.groupes_plateformes().get(plateforme, [])) if plateforme else None
+            gardes, recherches = [], 0
+            for x in liste:
+                m = guild.get_member(x['membre'])
+                if m is None and not guild.chunked and recherches < 100:
+                    recherches += 1
+                    try:
+                        m = await guild.fetch_member(x['membre'])
+                    except discord.HTTPException:
+                        m = None
+                if m is None:
+                    continue
+                noms = {r.name for r in m.roles}
+                if (roles_plateforme is None or noms & roles_plateforme) and (region is None or region in noms):
+                    gardes.append(x)
+            liste = gardes
+        filtre = ' · '.join(f for f in (plateforme, region) if f)
+        medailles = [emoji(guild, 'or'), emoji(guild, 'argent'), emoji(guild, 'bronze')]
+        lignes = [f"{medailles[k] if k < 3 else f'`#{k + 1}`'} **{echapper(x['nom'])}** · {self.texte_rang(guild, x['rang'])}{self.texte_score(x.get('score'))}"
+                  for k, x in enumerate(liste[:15])]
+        embed = discord.Embed(title=f"{emoji(guild, 'trophee')} Top{' · ' + filtre if filtre else ''}", color=self.config['couleur'],
+                              description='\n'.join(lignes) or f"{emoji(guild, 'sablier')} Nobody here yet.")
+        embed.set_footer(text=f"Season {self.d['saison']} · {len(liste)} player{'s' if len(liste) != 1 else ''}")
+        await i.followup.send(embed=embed, ephemeral=True)
+
+    def instantane(self):
+        return {str(x['membre']): k + 1 for k, x in enumerate(self.tries())}
+
+    async def recap(self, guild):
+        """Bilan de la semaine : qui est monté, qui est arrivé dans le leaderboard (posté dans le hall of fame)."""
+        avant = self.d.get('semaine') or {}
+        apres = self.instantane()
+        self.d['semaine'] = apres
+        self.stock.sauver()
+        salon = trouver_salon(guild, self.config['salons']['pantheon'])
+        if not avant or not apres or salon is None:
+            return
+        par_id = {str(x['membre']): x for x in self.tries()}
+        montees = sorted(((avant[u] - p, p, u) for u, p in apres.items() if u in avant and avant[u] > p), key=lambda m: (-m[0], m[1]))[:5]
+        nouveaux = sorted((p, u) for u, p in apres.items() if u not in avant)[:5]
+        if not montees and not nouveaux:
+            return
+        haut = self.tries()[0]
+        embed = discord.Embed(title=f"{emoji(guild, 'monter')} Leaderboard · week recap", color=self.config['couleur'],
+                              description=f"{emoji(guild, 'couronne')} #1 **{echapper(haut['nom'])}** · {self.texte_rang(guild, haut['rang'])}"
+                                          f"{self.texte_score(haut.get('score'))}")
+        if montees:
+            embed.add_field(name=f"{emoji(guild, 'flamme')} Biggest climbs", inline=False, value='\n'.join(
+                f"`#{p}` **{echapper(par_id[u]['nom'])}** ▲ {gain}" for gain, p, u in montees))
+        if nouveaux:
+            embed.add_field(name=f"{emoji(guild, 'nouveau')} New on the leaderboard", inline=False, value='\n'.join(
+                f"`#{p}` **{echapper(par_id[u]['nom'])}** · {self.texte_rang(guild, par_id[u]['rang'])}" for p, u in nouveaux))
+        embed.set_footer(text=f"Season {self.d['saison']} · {len(apres)} ranked")
+        try:
+            await salon.send(embed=embed)
+        except discord.HTTPException:
+            log.exception('Récap du leaderboard impossible')
 
     async def fixer(self, i, membre, rang, score):
         guild = i.guild
@@ -519,6 +593,7 @@ class Classement:
         self.d['palmares'].append({'saison': n, 'date': int(time.time()), 'top': liste[:10]})
         self.d['classement'] = {}
         self.d['premier'] = None
+        self.d['semaine'] = {}
         self.d['saison'] = n + 1
         self.stock.sauver()
         await self.maj_classement(guild, annoncer=False)

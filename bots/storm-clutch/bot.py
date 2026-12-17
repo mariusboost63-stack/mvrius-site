@@ -1,18 +1,30 @@
-"""Bot du serveur Storm Clutch : leaderboard et vocaux temporaires.
+"""Bot du serveur Storm Clutch : leaderboard, vocaux temporaires, annonces, stats, forums, giveaways, mates, bienvenue,
+candidatures modo et vidéos YouTube.
 
 Lancement : python bot.py (après pip install -r requirements.txt et le token dans .env). Voir README.md.
 """
+import asyncio
 import logging
+import time
 
 import discord
 from discord import app_commands
 
+from stormclutch.annonces import Annonces
+from stormclutch.bienvenue import Bienvenue
+from stormclutch.candidatures import BoutonCandidature, Candidatures, VuePostuler
 from stormclutch.classement import BoutonAvis, Classement, VueClassement, signaler
 from stormclutch.commandes import creer_commandes
 from stormclutch.config import charger
+from stormclutch.forums import Forums
+from stormclutch.giveaways import Giveaways, VueGiveaway
+from stormclutch.hebdo import Hebdo
+from stormclutch.lfg import Lfg, VueLfg
+from stormclutch.outils import trouver_salon
+from stormclutch.stats import Stats
 from stormclutch.stockage import Stockage
 from stormclutch.vocaux import Vocaux, VuePanneauVocal
-from stormclutch.outils import trouver_salon
+from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
 
@@ -23,11 +35,13 @@ class Arbre(app_commands.CommandTree):
 
 
 class StormClutch(discord.Client):
-    def __init__(self, config):
+    def __init__(self, config, membres=True):
         intents = discord.Intents.none()
         intents.guilds = True
         intents.voice_states = True
         intents.emojis_and_stickers = True
+        intents.guild_messages = True  # compter les messages (sans lire leur texte)
+        intents.members = membres  # intent privilégié : bienvenue et arrivées (à activer dans le Developer Portal)
         super().__init__(intents=intents, allowed_mentions=discord.AllowedMentions.none(), max_ratelimit_timeout=30.0,
                          activity=discord.Game(name=config['nom']))
         self.config = config
@@ -35,14 +49,30 @@ class StormClutch(discord.Client):
         self.tree = Arbre(self)
         self.classement = Classement(self)
         self.vocaux = Vocaux(self)
+        self.annonces = Annonces(self)
+        self.stats = Stats(self)
+        self.forums = Forums(self)
+        self.giveaways = Giveaways(self)
+        self.lfg = Lfg(self)
+        self.bienvenue = Bienvenue(self)
+        self.candidatures = Candidatures(self)
+        self.youtube = Youtube(self)
+        self.hebdo = Hebdo(self)
         self.serveur_id = None
         self.commandes_envoyees = False
+        self.boucle_lancee = False
+        self.rythme = {'court': 30, 'moyen': 60, 'long': 600}  # secondes entre deux passages de la boucle
 
     async def setup_hook(self):
         # Boutons et menus des anciens messages : ils marchent encore après un redémarrage
         self.add_view(VueClassement(self))
         self.add_view(VuePanneauVocal(self))
-        self.add_dynamic_items(BoutonAvis)
+        self.add_view(VueGiveaway(self))
+        self.add_view(VueLfg(self))
+        self.add_view(VuePostuler(self))
+        for vue in self.forums.vues():
+            self.add_view(vue)
+        self.add_dynamic_items(BoutonAvis, BoutonCandidature)
         creer_commandes(self)
 
     def choisir_serveur(self):
@@ -52,6 +82,10 @@ class StormClutch(discord.Client):
             return self.guilds[0]
         # Plusieurs serveurs : celui qui a le salon des soumissions
         return next((g for g in self.guilds if trouver_salon(g, self.config['salons']['soumissions'])), None)
+
+    @property
+    def serveur(self):
+        return self.get_guild(self.serveur_id) if self.serveur_id else None
 
     async def on_ready(self):
         guild = self.choisir_serveur()
@@ -64,21 +98,91 @@ class StormClutch(discord.Client):
             await self.tree.sync(guild=guild)
             self.commandes_envoyees = True
         await self.vocaux.demarrer(guild)
+        self.stats.demarrer(guild)
+        if not self.boucle_lancee:
+            self.boucle_lancee = True
+            asyncio.create_task(self.boucle())
         log.info('Connecté en tant que %s sur « %s » (%d salon(s) « ➕ »).', self.user, guild.name, len(self.vocaux.createurs(guild)))
+        if not self.intents.members:
+            log.warning("Server Members Intent désactivé : pas de carte de bienvenue ni de stats d'arrivées.")
 
+    # ---------- Boucle : giveaways, mates, compteurs, YouTube, bilan de la semaine ----------
+    async def boucle(self):
+        await self.youtube.demarrer()
+        derniers = {'moyen': 0, 'long': 0}
+        while not self.is_closed():
+            guild = self.serveur
+            maintenant = time.monotonic()
+            taches = [self.giveaways.tic, self.lfg.tic]
+            if maintenant - derniers['long'] >= self.rythme['long']:
+                derniers['long'] = maintenant
+                self.stats.tic()
+                taches += [self.stats.compteurs, self.youtube.tic, self.hebdo.verifier]
+            if guild is not None:
+                for tache in taches:
+                    try:
+                        await tache(guild)
+                    except Exception:  # noqa: BLE001 — la boucle continue quoi qu'il arrive
+                        log.exception('Boucle : %s', getattr(tache, '__qualname__', tache))
+            if self.stock.sale and maintenant - derniers['moyen'] >= self.rythme['moyen']:
+                derniers['moyen'] = maintenant
+                self.stock.sauver()
+            await asyncio.sleep(self.rythme['court'])
+
+    async def close(self):
+        for membre_id in list(self.stats.sessions):
+            self.stats.crediter(membre_id)
+        if self.stock.sale:
+            self.stock.sauver()
+        await self.youtube.fermer()
+        await super().close()
+
+    # ---------- Évènements ----------
     async def on_voice_state_update(self, membre, avant, apres):
         if membre.guild.id == self.serveur_id:
+            self.stats.voix(membre, avant, apres)
             await self.vocaux.etat(membre, avant, apres)
 
     async def on_guild_channel_delete(self, salon):
         self.vocaux.salon_supprime(salon)
+
+    async def on_message(self, message):
+        self.stats.message(message)
+
+    async def on_member_join(self, membre):
+        if membre.guild.id == self.serveur_id:
+            self.stats.arrivee(membre)
+            await self.bienvenue.arrivee(membre)
+
+    async def on_member_remove(self, membre):
+        if membre.guild.id == self.serveur_id:
+            self.stats.depart(membre)
+
+    async def on_thread_create(self, fil):
+        await self.forums.nouveau_fil(fil)
+
+    async def on_raw_thread_delete(self, payload):
+        self.forums.oublier(payload.thread_id)
+
+
+async def lancer(config, membres):
+    async with StormClutch(config, membres) as bot:
+        await bot.start(config['token'])
 
 
 def main():
     config = charger()
     if not config['token']:
         raise SystemExit("Il manque le token : copie .env.exemple en .env et colle le token du bot après DISCORD_TOKEN=.")
-    StormClutch(config).run(config['token'], root_logger=True)
+    discord.utils.setup_logging(root=True)
+    try:
+        asyncio.run(lancer(config, membres=True))
+    except discord.PrivilegedIntentsRequired:
+        log.warning("Server Members Intent désactivé dans le Developer Portal (Bot → Privileged Gateway Intents) : "
+                    "le bot démarre sans la carte de bienvenue ni les stats d'arrivées.")
+        asyncio.run(lancer(config, membres=False))
+    except KeyboardInterrupt:
+        pass
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-"""Messages fixes postés par /lb setup (en anglais, comme le serveur)."""
+"""Messages fixes postés par /setup (en anglais, comme le serveur)."""
 import discord
 
 from .outils import emoji, emoji_libre, mention_salon

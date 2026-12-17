@@ -17,7 +17,34 @@ DEFAUT = {
         'classement': 'leaderboard',
         'pantheon': 'hall-of-fame',
         'logs': 'logs',
+        'bienvenue': 'welcome',
+        'reglement': 'rules',
+        'roles': 'roles',
+        'activite': 'activity',
+        'mods': 'mods',
+        'candidatures': 'devenir-modo',
     },
+    # Salons qui existent dans chaque langue : la langue est lue à la fin du nom de leur catégorie (« Storm Clutch · FR »)
+    'langues': {'fr': '🇫🇷 Français', 'en': '🇬🇧 English', 'es': '🇪🇸 Español', 'ar': '🇦🇪 العربية'},
+    'salonsLangue': {
+        'annonces': ['annonces', 'announcements', 'anuncios', 'الإعلانات'],
+        'patch': ['patch-notes', 'notas-de-parche', 'ملاحظات-التحديث'],
+        'avenir': ['à-venir', 'coming-soon', 'próximamente', 'قريبا'],
+        'socials': ['socials', 'redes', 'التواصل-الاجتماعي'],
+        'clips': ['clips', 'مقاطع'],
+        'suggestions': ['suggestions', 'sugerencias', 'اقتراحات'],
+        'bugs': ['bugs', 'errores', 'أخطاء'],
+        'mates': ['cherche-mate', 'find-mates', 'buscar-compañeros', 'البحث-عن-فريق'],
+    },
+    # Rôles de notification proposés par /announce, /giveaway et les vidéos YouTube
+    'pings': {'maj': 'Map Update', 'social': 'Social Media', 'giveaway': 'Giveaways'},
+    # Rôles de plateforme (avec leur émoji du serveur) et de région, pour /lfg et /top
+    'plateformes': {'PC': 'sc_pc', 'PlayStation 5': 'sc_ps', 'PlayStation 4': 'sc_ps', 'Xbox Series S/X': 'sc_xbox',
+                    'Xbox One': 'sc_xbox', 'Switch': 'sc_switch', 'Mobile': 'sc_mobile'},
+    'regions': ['EUROPE', 'NA-EAST', 'NA-CENTRAL', 'NA-WEST', 'MIDDLE EAST', 'ASIA', 'OCEANIA'],
+    # Bilan de la semaine (stats, clip de la semaine, récap du leaderboard) : jour (0 = lundi) et heure UTC
+    'bilan': {'jour': 0, 'heure': 9},
+    'youtube': [],  # chaînes YouTube suivies au départ (on peut aussi en ajouter avec /youtube add)
     'roleModo': 'Moderator',
     # Du plus bas au plus haut. « role » : rôle donné quand une soumission de ce rang est acceptée.
     # « emojiServeur » : émoji du serveur à utiliser (sinon « emoji »).
@@ -70,6 +97,7 @@ def charger():
                 config[cle].update(valeur)
             else:
                 config[cle] = valeur
+    config['salonsLangue'] = {**DEFAUT['salonsLangue'], **config.get('salonsLangue', {})}
     if isinstance(config['couleur'], str):
         config['couleur'] = int(config['couleur'].lstrip('#'), 16)
     config['rangs'] = [r for r in config['rangs'] if isinstance(r, dict) and r.get('nom')][:25]

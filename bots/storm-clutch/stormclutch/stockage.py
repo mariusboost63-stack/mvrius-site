@@ -13,6 +13,13 @@ def vide():
         'palmares': [],  # podiums des saisons passées
         'messages': {},  # messages tenus à jour par le bot : clé → {salon, message}
         'vocaux': {},  # vocaux temporaires : id du salon → état
+        'stats': {'jours': {}, 'bilan': None, 'compteurs': {}},  # activité par jour (UTC), dernier bilan, salons compteurs
+        'semaine': {},  # places du leaderboard au dernier bilan (pour les progressions)
+        'giveaways': {},  # id du message → giveaway
+        'lfg': {},  # id du message → recherche de mates
+        'forums': {},  # id du fil → statut de la suggestion ou du bug
+        'candidatures': {},  # id → candidature modo
+        'youtube': {},  # id de la chaîne → {nom, vus}
     }
 
 
@@ -23,8 +30,14 @@ class Stockage:
         self.d = vide()
         if self.fichier.exists():
             self.d.update(json.loads(self.fichier.read_text(encoding='utf-8')))
+        self.sale = False
+
+    def marquer(self):
+        """Changement fréquent (compteurs de messages) : écrit au prochain passage de la boucle."""
+        self.sale = True
 
     def sauver(self):
+        self.sale = False
         temporaire = self.fichier.with_suffix('.tmp')
         temporaire.write_text(json.dumps(self.d, ensure_ascii=False, indent=1), encoding='utf-8')
         os.replace(temporaire, self.fichier)

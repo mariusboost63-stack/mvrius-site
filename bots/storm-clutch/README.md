@@ -1,6 +1,6 @@
 # Bot Storm Clutch
 
-Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur. Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard.
+Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur, sauf les candidatures modo (en français). Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard.
 
 ## Ce qu'il fait
 
@@ -8,23 +8,47 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 | Salon | Rôle du bot |
 | --- | --- |
-| 📋・contest-rules | Règles du concours (posté par `/lb setup`). |
+| 📋・contest-rules | Règles du concours (posté par `/setup`). |
 | 📝・how-to-submit | Mode d'emploi et bouton **Submit my rank**. |
 | 📤・submit-rank | Bouton **Submit my rank**. Il ouvre un formulaire : rang, score et capture d'écran. Chaque soumission devient une fiche avec la capture, et les modos ont les boutons **Approve** et **Reject** (avec une raison). |
 | 🏆・leaderboard | Classement tenu à jour automatiquement : rang, puis score. Boutons **Submit my rank** et **My position**. |
-| 🌟・hall-of-fame | Annonce de chaque nouveau n° 1 et podium de fin de saison. |
+| 🌟・hall-of-fame | Chaque nouveau n° 1, le podium de fin de saison et, chaque semaine, le clip de la semaine et le récap du leaderboard (plus grosses montées, nouveaux venus). |
 
 - Une soumission acceptée donne le rôle du rang : **Unreal** → rôle Unreal, **Prestige** → rôle Prestige. Le joueur reçoit le résultat en message privé, et chaque décision est notée dans 🗂️・logs.
 - Une nouvelle soumission remplace celle qui attend encore. Il faut au moins 30 s entre deux envois.
+- `/top` filtre le classement par plateforme (rôles PC, PlayStation…) ou par région (rôles EUROPE, NA-EAST…).
 
 **Vocaux à créer** (catégorie Create a voice)
 
 - Rejoindre **➕ Prestige voice**, **➕ Unreal voice** ou **➕ Create a voice** crée un vocal à son nom (« 💎 Pseudo's voice ») et y déplace la personne.
 - Le vocal reprend les permissions du salon « ➕ ». Le vocal Prestige reste donc réservé au rôle Prestige.
 - Un panneau est posté dans le chat du vocal : **Lock**, **Hide**, **Rename**, **Limit**, **Claim**, un menu pour laisser entrer quelqu'un et un menu pour expulser et bloquer.
-- Quand le propriétaire part, le vocal passe à quelqu'un qui est encore dedans.
-- Le vocal est supprimé dès qu'il est vide, même si ça arrive pendant que le bot est éteint (il fait le ménage au démarrage).
+- Quand le propriétaire part, le vocal passe à quelqu'un qui est encore dedans. Le vocal est supprimé dès qu'il est vide, même si ça arrive pendant que le bot est éteint.
 - Une personne n'a qu'un vocal à la fois.
+
+**Annonces en 4 langues** : `/announce` ouvre un formulaire avec un titre et un texte par langue (FR, EN, ES, AR). Le bot poste chaque texte dans le salon de sa langue (📢 annonces, 🛠️ patch-notes, ⏳ à-venir ou 📱 socials), avec une image et le ping d'un rôle (Map Update, Social Media ou Giveaways) si tu veux. Une langue laissée vide est sautée. La langue d'un salon est lue à la fin du nom de sa catégorie (« Storm Clutch · FR »).
+
+**Stats**
+
+- Le bot compte les messages, le temps en vocal, les arrivées et les départs (sans lire le texte des messages).
+- Chaque lundi à 9 h UTC, il poste le bilan de la semaine dans 📊・activity : membres, messages, heures de vocal, comparaison avec la semaine d'avant, top bavards, top vocal et salons les plus actifs.
+- `/setup` crée la catégorie **📊 Server stats** avec deux salons compteurs (👥 Members et 🏆 Ranked), mis à jour toutes les 10 minutes.
+- `/stats` : l'activité des 7 derniers jours et la tienne (visible par toi seul).
+
+**Forums suggestions et bugs** : chaque nouveau post reçoit les réactions sc_upvote et sc_downvote, et un panneau de statut que seuls les modos peuvent utiliser.
+
+- Suggestions : **Planned**, **Done**, **Refused**. Bugs : **Confirmed**, **Fixed**, **Not a bug**.
+- Le statut met le tag correspondant au post (créés par `/setup`) et prévient l'auteur. Done, Refused, Fixed et Not a bug verrouillent le post.
+
+**Giveaways** : `/giveaway start prize duration` (`30m`, `2h`, `1d`, `1d12h`…), avec plusieurs gagnants et le ping du rôle Giveaways si tu veux. Un bouton **Join** (un second clic retire la participation). Le tirage se fait tout seul à la fin. `/giveaway end` termine tout de suite et `/giveaway reroll` tire un nouveau gagnant.
+
+**Cherche-mate** : `/lfg players note` dans 🎮 cherche-mate / find-mates. La carte affiche la plateforme (émojis du serveur), la région, le rang du leaderboard et le vocal où tu es, avec un bouton pour le rejoindre. Les autres cliquent **Join**. Quand l'équipe est complète, le bot les mentionne tous. La recherche expire au bout d'une heure, et en lancer une nouvelle ferme l'ancienne.
+
+**Bienvenue** : à chaque arrivée, une carte en image (avatar, pseudo, numéro de membre) dans 👋・welcome, avec les liens vers 📜・rules et 🎭・roles.
+
+**Candidatures modo** : un panneau « Devenir modérateur » dans 🛡️・devenir-modo, avec un bouton **Postuler** qui ouvre un formulaire de 5 questions. La candidature arrive dans 🛡️・mods avec **Accepter** et **Refuser** (avec une raison), et le candidat reçoit la réponse en message privé. Une seule candidature en cours par personne. Le rôle Moderator n'est pas donné automatiquement : c'est à vous de le donner.
+
+**YouTube** : `/youtube add` suit une chaîne (lien `youtube.com/@nom`, `@nom` ou id `UC…`). Toutes les 10 minutes, chaque nouvelle vidéo est postée dans les salons 📱 socials avec le ping Social Media.
 
 **Commandes**
 
@@ -32,23 +56,31 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 | --- | --- |
 | `/submit` | Tout le monde : ouvre le formulaire (ou `/submit screenshot rank score`). |
 | `/rank [player]` | Tout le monde : place dans le classement. |
-| `/lb setup` | Modos : poste ou met à jour tous les messages, et vérifie les salons, les rôles et les émojis. |
+| `/top [platform] [region]` | Tout le monde : classement filtré. |
+| `/lfg players [note]` | Tout le monde, dans les salons cherche-mate. |
+| `/stats` | Tout le monde : activité des 7 derniers jours. |
+| `/setup` | Modos : poste ou met à jour tous les messages du bot, crée les tags des forums et les compteurs, et dit ce qui manque (salons, rôles, émojis). |
 | `/lb set` · `/lb remove` | Modos : placer ou retirer un joueur à la main. |
 | `/lb season-end` | Modos : podium dans le hall of fame, puis classement vidé (les rôles restent). |
+| `/announce type [ping] [image]` | Modos : annonce dans les 4 langues. |
+| `/giveaway start` · `end` · `reroll` | Modos. |
+| `/youtube add` · `remove` · `list` | Modos. |
 
 ## Mise en place (une fois)
 
 1. **Une application à part.** Sur [discord.com/developers/applications](https://discord.com/developers/applications), clique **New Application** et nomme-la « Storm Clutch ». Ne réutilise pas l'application de l'agenda ou de l'atelier : ses clics partent vers le Worker Cloudflare.
-   - **Bot** : mets `avatar.png` comme photo et `banniere.png` comme bannière, puis **Reset Token** et copie le token. Aucun « Privileged Gateway Intent » n'est nécessaire.
+   - **Bot** : mets `avatar.png` comme photo et `banniere.png` comme bannière, puis **Reset Token** et copie le token.
+   - **Bot → Privileged Gateway Intents** : active **Server Members Intent** (pour la carte de bienvenue et les arrivées). Sans lui, le bot démarre quand même, sans ces deux fonctions. Les deux autres intents privilégiés ne servent pas.
    - **General Information** : laisse **Interactions Endpoint URL** vide et colle ceci dans **Description** (affiché dans le profil du bot, 400 caractères max) :
      ```
      ⚡ The official Storm Clutch bot.
 
-     🏆 Submit your rank with /submit: a mod checks it, you climb the leaderboard and unlock Unreal or Prestige.
-     🎙️ Join ➕ Create a voice to get your own channel, with a panel to lock, hide, rename or kick.
-     🌟 New #1s and season podiums go to the hall of fame.
+     🏆 /submit your rank: a mod checks it, you climb the leaderboard and unlock Unreal or Prestige.
+     🎙️ Join ➕ Create a voice to get your own channel.
+     🎮 /lfg to find mates · 🎁 giveaways · 📊 /stats
+     🌟 New #1s, the clip of the week and season podiums in the hall of fame.
 
-     /submit · /rank
+     /submit · /rank · /top · /lfg
      ```
 2. **Invitation.** Ouvre cette adresse, en remplaçant `ID` par l'Application ID (General Information) :
    `https://discord.com/oauth2/authorize?client_id=ID&scope=bot%20applications.commands&permissions=8`
@@ -61,14 +93,15 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
    ```bash
    python bot.py
    ```
-4. **Sur Discord**, un modo tape `/lb setup`. Le bot poste les messages et dit ce qui manque.
+4. **Sur Discord**, un modo tape `/setup`. Le bot poste les messages, crée les tags et les compteurs, et dit ce qui manque. Relance `/setup` après avoir renommé ou ajouté des salons.
 
 ## Hébergement
 
-Pour que les vocaux marchent, le bot doit tourner **24 h/24**. Trois possibilités : un PC toujours allumé, un petit serveur (VPS), ou un hébergeur de bots Discord qui accepte Python.
+Pour que les vocaux, les giveaways et les vidéos YouTube marchent, le bot doit tourner **24 h/24**. Trois possibilités : un PC toujours allumé, un petit serveur (VPS), ou un hébergeur de bots Discord qui accepte Python.
 
 - Si ton hébergeur a une page de variables d'environnement, mets-y `DISCORD_TOKEN` au lieu d'un fichier `.env`.
-- Les données (soumissions, classement, vocaux en cours) sont dans `data/donnees.json`. Garde ce fichier d'un redémarrage à l'autre, et fais-en une copie de temps en temps.
+- Les données (soumissions, classement, vocaux, stats, giveaways, candidatures, chaînes YouTube) sont dans `data/donnees.json`. Garde ce fichier d'un redémarrage à l'autre, et fais-en une copie de temps en temps.
+- Le dossier `assets/` (fond et polices de la carte de bienvenue) doit être envoyé avec le reste.
 
 ## Réglages (facultatif)
 
@@ -78,5 +111,10 @@ Copie `config.exemple.json` en `config.json` et modifie ce que tu veux :
 - `score` : `nom` (« Score », « Points »…), `ordre` (`desc` si le plus grand gagne, `asc` sinon) et `obligatoire`.
 - `taille` : nombre de joueurs affichés dans le classement.
 - `salons`, `roleModo`, `vocaux` : noms des salons, du rôle de modération et des salons « ➕ », si tu les renommes. Un identifiant marche aussi.
+- `salonsLangue` : noms des salons qui existent dans chaque langue (annonces, patch, avenir, socials, clips, suggestions, bugs, mates).
+- `pings` : rôles proposés par `/announce`, `/giveaway` et les vidéos YouTube.
+- `plateformes` (rôle → émoji du serveur) et `regions` : pour `/lfg` et `/top`.
+- `bilan` : jour (`0` = lundi) et heure UTC du bilan de la semaine.
+- `youtube` : chaînes suivies dès le démarrage (en plus de celles ajoutées avec `/youtube add`).
 
 Les modos sont les membres qui ont le rôle « Moderator », ou la permission Gérer les rôles, Gérer le serveur ou Administrateur.
