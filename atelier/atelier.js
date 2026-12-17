@@ -940,6 +940,9 @@ ${accepte}`;
   /* ---------- Appliquer un modèle ---------- */
   const appDlg = $('#appliquer');
   const cleNom = n => sansAccents(n).replace(/[\s_]+/g, '-').replace(/-+/g, '-').trim();
+  // Le nom sans ses émojis ni séparateurs : « 📢・annonces » et « annonces » désignent le même salon
+  const cleBase = n => cleNom(String(n || '').replace(/[\p{Extended_Pictographic}\p{Emoji_Presentation}\u200d\ufe0f・|┃│•]/gu, ' ')).replace(/^-+|-+$/g, '');
+  const memeNom = (a, b) => String(a || '').replace(/\ufe0f/g, '').trim() === String(b || '').replace(/\ufe0f/g, '').trim();
   const DEFAUTS = ['general', 'salons-textuels', 'salons-vocaux', 'text-channels', 'voice-channels'];
   // Salons créés par Discord avec le serveur : ces noms, hors catégorie ou dans une catégorie de Discord
   // (un « général » rangé dans une catégorie du modèle n'en fait pas partie)
@@ -986,6 +989,7 @@ ${accepte}`;
       + plan.avertissements.map(t => `<p class="at-info">${icone('info')}<span>${esc(t)}</span></p>`).join('')
       + `<div class="at-options-app">`
       + opt('reutiliser', 'Réutiliser ce qui existe déjà (même nom)', 'Sinon, tout est créé en double à côté de l\'existant.')
+      + (a.options.reutiliser && plan.compte.renommes ? opt('renommer', `Renommer les salons déjà là dont le nom a changé (${plan.compte.renommes})`, 'Par exemple « annonces » devient « 📢・annonces ». Le salon garde ses messages.') : '')
       + (defauts.length ? opt('defauts', `Retirer les salons créés par Discord (${defauts.map(c => c.nom).join(', ')})`, neuf ? '' : 'Attention : ce serveur n\'a pas l\'air neuf.') : '')
       + opt('messages', `Publier les messages du modèle (${m.messages.length})`)
       + opt('reglages', 'Appliquer les réglages du serveur (vérification, notifications, salon AFK…)')
@@ -1031,13 +1035,25 @@ ${accepte}`;
     const etapes = [];
     const avertissements = [];
     const notes = []; // remarques ajoutées pendant la construction, affichées à la fin
-    const compte = { roles: 0, rolesGardes: 0, salons: 0, salonsGardes: 0, messages: 0 };
+    const compte = { roles: 0, rolesGardes: 0, salons: 0, salonsGardes: 0, messages: 0, renommes: 0 };
     // Les salons créés par Discord qu'on retire ne sont pas réutilisés (ils garderaient leurs permissions)
     const defautsIds = new Set(opt.defauts ? defautsDiscord(s).map(c => c.id) : []);
     const aRetirer = c => defautsIds.has(c.id);
     const existants = { roles: s.roles.filter(r => !r.gere && r.id !== s.id), cats: s.salons.filter(c => c.type === 4 && !aRetirer(c)), salons: s.salons.filter(c => c.type !== 4 && !aRetirer(c)) };
     const pris = new Set();
-    const trouver = (liste, nom, ok = () => true) => (opt.reutiliser ? liste.find(x => !pris.has(x.id) && cleNom(x.nom) === cleNom(nom) && ok(x)) : null);
+    // Même nom d'abord, puis même nom sans les émojis (un salon renommé avec un émoji reste le même)
+    const trouver = (liste, nom, ok = () => true) => {
+      if (!opt.reutiliser) return null;
+      const libres = liste.filter(x => !pris.has(x.id) && ok(x));
+      const base = cleBase(nom);
+      return libres.find(x => cleNom(x.nom) === cleNom(nom)) || (base && libres.find(x => cleBase(x.nom) === base)) || null;
+    };
+    // Salons et catégories déjà là dont le nom a changé dans le modèle (émoji ajouté…)
+    const renommer = (deja, nom, type) => {
+      if (memeNom(deja.nom, nomDiscord(nom, type))) return;
+      compte.renommes++;
+      if (opt.renommer) etapes.push({ titre: `Renommer « ${deja.nom} » en « ${nomDiscord(nom, type)} »`, faire: () => action('modifierSalon', { id: deja.id, donnees: { name: nom } }) });
+    };
     const action = (type, donnees) => api('/atelier/action', { method: 'POST', body: JSON.stringify({ guilde: s.id, type, ...donnees }) });
     const veutCommunaute = opt.reglages && m.reglages.communaute && !s.features.includes('COMMUNITY');
     const communaute = s.features.includes('COMMUNITY') || veutCommunaute;
@@ -1062,7 +1078,7 @@ ${accepte}`;
     // 3. Catégories, puis salons (les types « Communauté » après son activation)
     m.categories.forEach(c => {
       const deja = trouver(existants.cats, c.nom);
-      if (deja) { pris.add(deja.id); ctx.cats.set(c.id, deja.id); return; }
+      if (deja) { pris.add(deja.id); ctx.cats.set(c.id, deja.id); renommer(deja, c.nom, 'vocal'); return; }
       etapes.push({ titre: `Catégorie « ${c.nom} »`, faire: async () => {
         const res = await action('salon', { donnees: { name: c.nom, type: 4, permission_overwrites: surcharges(m, c, 'texte', ctx) } });
         ctx.cats.set(c.id, res.id);
@@ -1085,7 +1101,7 @@ ${accepte}`;
       const type = typeDe(x);
       let deja = dejaLa.get(x.id);
       if (!deja) { deja = trouver(existants.salons, nomDiscord(x.nom, x.type), memeFamille(type)); if (deja) pris.add(deja.id); }
-      if (deja) { ctx.salons.set(x.id, deja.id); ctx.parents.set(x.id, deja.parent || null); compte.salonsGardes++; return; }
+      if (deja) { ctx.salons.set(x.id, deja.id); ctx.parents.set(x.id, deja.parent || null); compte.salonsGardes++; renommer(deja, x.nom, type); return; }
       compte.salons++;
       const etape = { titre: `Salon ${estVocal(type) ? '🔊 ' : '#'}${nomDiscord(x.nom, x.type)}`, faire: async () => {
         const def = x.perms || x.acces ? x : c || { acces: null };
@@ -1228,7 +1244,7 @@ ${accepte}`;
         a.serveur = await chargerServeur(g.dataset.guilde, true);
         a.guilde = a.serveur.id;
         const defauts = defautsDiscord(a.serveur).length > 0;
-        a.options = { reutiliser: true, defauts: defauts && a.serveur.salons.length <= 6, messages: true, reglages: true, arrivee: true };
+        a.options = { reutiliser: true, renommer: true, defauts: defauts && a.serveur.salons.length <= 6, messages: true, reglages: true, arrivee: true };
         a.etape = 'verif';
       } catch (err) { toast(err.message); a.etape = 'choix'; }
       rendreAppliquer();

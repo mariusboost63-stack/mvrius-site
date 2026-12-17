@@ -120,6 +120,12 @@ répond 429. Les boutons de rôle (`custom_id` `role|<id>|a` ou `role|<id>|b`) p
 `/interactions` et marchent pour tous les membres ; le Worker refuse de donner un rôle qui a des
 permissions de modération.
 
+**Réappliquer un modèle** : ce qui existe déjà est réutilisé, d'abord par son nom exact, puis par son
+nom sans émojis ni séparateurs (« annonces » = « 📢・annonces »), en cherchant d'abord dans la même
+catégorie. Un salon ou une catégorie dont le nom a changé dans le modèle est renommé (action
+`modifierSalon` du Worker) : il garde ses messages. Discord ne change la catégorie que d'un salon
+par appel : l'étape « Ordre » déplace les salons concernés un par un.
+
 **Questions à l'arrivée** (onglet Arrivée d'un modèle, `arrivee` dans le modèle) : l'écran
 d'accueil de Discord (Onboarding). Chaque question est obligatoire ou non, à une ou plusieurs
 réponses ; chaque réponse donne des rôles, et les salons réservés à ces rôles lui sont ajoutés.
@@ -147,7 +153,7 @@ s'imprime en PDF.
 
 Après un changement de `tools/agenda-worker.js`, recopier le fichier dans le Worker sur Cloudflare
 (Edit code › Deploy) : sans ça, l'audit n'a pas le nombre de membres, l'A2F ni l'AutoMod, les
-clients ne voient pas leurs devis et les questions à l'arrivée ne sont pas créées.
+clients ne voient pas leurs devis, et les questions à l'arrivée et les salons à renommer échouent.
 
 ## Avant chaque publication
 

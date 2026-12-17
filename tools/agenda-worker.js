@@ -1205,6 +1205,14 @@ async function atelierAction(req, env) {
       if (!c.ok) return reponseDiscord(c);
       return reponseDiscord(await apiDiscord(env, 'DELETE', `/channels/${a.id}`));
     }
+    case 'modifierSalon': {
+      // Renommer un salon ou une catégorie déjà là (le salon garde ses messages et ses permissions)
+      const c = await salonDuServeur(env, g, a.id);
+      if (!c.ok) return reponseDiscord(c);
+      const nom = texteMax((a.donnees || {}).name, 100).trim();
+      if (!nom) return json({ message: 'Nom du salon manquant.' }, 400);
+      return reponseDiscord(await apiDiscord(env, 'PATCH', `/channels/${a.id}`, { name: nom }), r => ({ id: r.id, nom: r.name }));
+    }
     case 'positions': {
       const liste = (Array.isArray(a.positions) ? a.positions : []).slice(0, 500).filter(p => p && ID.test(String(p.id)))
         .map(p => ({ id: String(p.id), position: entier(p.position, 0, 1000), ...(p.parent_id === null || ID.test(String(p.parent_id)) ? { parent_id: p.parent_id === null ? null : String(p.parent_id) } : {}) }));
