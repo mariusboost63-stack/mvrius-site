@@ -40,7 +40,16 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 1. **Une application à part.** Sur [discord.com/developers/applications](https://discord.com/developers/applications), clique **New Application** et nomme-la « Storm Clutch ». Ne réutilise pas l'application de l'agenda ou de l'atelier : ses clics partent vers le Worker Cloudflare.
    - **Bot** : mets `avatar.png` comme photo et `banniere.png` comme bannière, puis **Reset Token** et copie le token. Aucun « Privileged Gateway Intent » n'est nécessaire.
-   - **General Information** : laisse **Interactions Endpoint URL** vide.
+   - **General Information** : laisse **Interactions Endpoint URL** vide et colle ceci dans **Description** (affiché dans le profil du bot, 400 caractères max) :
+     ```
+     ⚡ The official Storm Clutch bot.
+
+     🏆 Submit your rank with /submit: a mod checks it, you climb the leaderboard and unlock Unreal or Prestige.
+     🎙️ Join ➕ Create a voice to get your own channel, with a panel to lock, hide, rename or kick.
+     🌟 New #1s and season podiums go to the hall of fame.
+
+     /submit · /rank
+     ```
 2. **Invitation.** Ouvre cette adresse, en remplaçant `ID` par l'Application ID (General Information) :
    `https://discord.com/oauth2/authorize?client_id=ID&scope=bot%20applications.commands&permissions=8`
    Ensuite, dans Paramètres du serveur → Rôles, place le rôle du bot **au-dessus** de Prestige et Unreal, sinon il ne peut pas les donner.
