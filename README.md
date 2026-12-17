@@ -23,6 +23,8 @@ diagnostic/<score>/      → pages d'arrivée des scores partagés du diagnostic
 agenda/                  → agenda privé (connexion Discord, voir « Agenda privé » plus bas)
 atelier/                 → atelier privé : construire des serveurs Discord avec le bot (voir plus bas)
 espace/                  → espace client privé (un lien secret par client)
+coquelito/               → conditions d'utilisation et confidentialité du bot Discord Coquelito, écrites à la main
+                           (pas générées par tools/build.py), en noindex et liées nulle part (liens donnés à Discord)
 404.html                → page « introuvable »
 site.webmanifest        → nom et icônes quand le site est ajouté à l'écran d'accueil
 assets/css/style.css    → styles et animations (fichier à modifier)
