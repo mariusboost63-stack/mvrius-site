@@ -134,6 +134,16 @@ Salons par défaut : ceux que @everyone voit. Appliqué en dernier, avant les me
 refuse d'activer l'écran (moins de 7 salons par défaut, dont 5 où l'on écrit), les questions sont
 enregistrées et l'écran reste désactivé. Discord ne permet pas de pré-cocher une réponse.
 
+**Émojis** (onglet Émojis d'un modèle, `emojis` dans le modèle : `{ id, nom, fichier, anime }`) :
+chaque image est un fichier du dépôt privé, `atelier-emojis/<20 premiers caractères du SHA-256>.png`
+(ou `.gif`), envoyé et lu par le Worker (`/depot/contents/atelier-emojis/…`). Les images ajoutées
+sont réduites à 128 px dans le navigateur ; un GIF est gardé tel quel (256 Ko au plus). Dans un
+texte, un bouton ou une réponse à l'arrivée, `{emoji:nom}` devient `<:nom:id>` au moment
+d'appliquer. Les émojis sont créés juste après les rôles (action `emoji` du Worker,
+`POST /guilds/{id}/emojis`) ; un émoji du même nom déjà sur le serveur est réutilisé. Renommer un
+émoji le renomme aussi dans les messages du modèle. Les émojis « Storm Clutch » (`sc_…`) du modèle
+10noblaze sont dessinés en SVG et rendus en PNG.
+
 **Modèles « Créateurs de contenu »** (`atelier/modeles-createurs.js`, chargé avant `atelier.js`) :
 Streamer Twitch, YouTubeur, Créateur TikTok et réseaux, Podcast et émission, Artiste et illustrateur.
 Chacun a une hiérarchie du staff sur 8 rangs, l'équipe de contenu et sa catégorie Production, des
@@ -153,7 +163,8 @@ s'imprime en PDF.
 
 Après un changement de `tools/agenda-worker.js`, recopier le fichier dans le Worker sur Cloudflare
 (Edit code › Deploy) : sans ça, l'audit n'a pas le nombre de membres, l'A2F ni l'AutoMod, les
-clients ne voient pas leurs devis, et les questions à l'arrivée et les salons à renommer échouent.
+clients ne voient pas leurs devis, et les questions à l'arrivée, les salons à renommer et les émojis
+échouent.
 
 ## Avant chaque publication
 

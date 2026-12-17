@@ -539,7 +539,7 @@ ${accepte}`;
     const m = modele();
     if (!m) { rendreAccueil(main); return; }
     stock.ecrire(STOCK.dernier, m.id);
-    const onglets = [['roles', 'Rôles', m.roles.length], ['salons', 'Salons', nbSalons(m)], ['messages', 'Messages', m.messages.length], ['arrivee', 'Arrivée', nbQuestions(m)], ['reglages', 'Réglages', '']];
+    const onglets = [['roles', 'Rôles', m.roles.length], ['salons', 'Salons', nbSalons(m)], ['emojis', 'Émojis', (m.emojis || []).length], ['messages', 'Messages', m.messages.length], ['arrivee', 'Arrivée', nbQuestions(m)], ['reglages', 'Réglages', '']];
     main.innerHTML = `<div class="at-tete"><div class="at-titre"><input class="at-nom" id="m-nom" value="${esc(m.nom)}" maxlength="60" aria-label="Nom du modèle" autocomplete="off">`
       + `<input class="at-desc" id="m-desc" value="${esc(m.description || '')}" maxlength="200" placeholder="Description (pour toi)" aria-label="Description" autocomplete="off"></div>`
       + `<div class="at-actions"><button type="button" class="icone-btn" data-m="dupliquer" title="Dupliquer" aria-label="Dupliquer le modèle">${icone('copie')}</button>`
@@ -555,6 +555,7 @@ ${accepte}`;
     if (!m || !p) return;
     if (etat.onglet === 'roles') p.innerHTML = `<div class="at-deux"><div>${panneauRoles(m)}</div>${apercuServeur(m)}</div>`;
     else if (etat.onglet === 'salons') p.innerHTML = `<div class="at-deux"><div>${panneauSalons(m)}</div>${apercuServeur(m)}</div>`;
+    else if (etat.onglet === 'emojis') p.innerHTML = panneauEmojis(m);
     else if (etat.onglet === 'messages') p.innerHTML = panneauMessages(m);
     else if (etat.onglet === 'arrivee') p.innerHTML = panneauArrivee(m);
     else p.innerHTML = panneauReglages(m);
@@ -563,7 +564,7 @@ ${accepte}`;
   function majCompteurs() {
     const m = modele();
     if (!m) return;
-    const n = { roles: m.roles.length, salons: nbSalons(m), messages: m.messages.length, arrivee: nbQuestions(m) };
+    const n = { roles: m.roles.length, salons: nbSalons(m), emojis: (m.emojis || []).length, messages: m.messages.length, arrivee: nbQuestions(m) };
     $$('.at-onglets [data-onglet]').forEach(b => { const s = $('small', b); if (s && n[b.dataset.onglet] !== undefined) s.textContent = n[b.dataset.onglet]; });
     const ap = $('.at-apercu');
     if (ap) ap.outerHTML = apercuServeur(m);
@@ -712,7 +713,7 @@ ${accepte}`;
       const ouvert = etat.ouverts.has(o.id);
       const noms = o.roles.map(id => (roleDe(m, id) || {}).nom).filter(Boolean);
       return `<li class="at-salon at-reponse${ouvert ? ' is-ouvert' : ''}" data-reponse="${esc(o.id)}"><div class="at-ligne">`
-        + `<input class="at-emoji" value="${esc(o.emoji || '')}" maxlength="64" data-o-champ="emoji" aria-label="Émoji de la réponse" placeholder="🙂" autocomplete="off">`
+        + champEmoji(o.emoji, ctxModele(m), 'maxlength="64" data-o-champ="emoji" aria-label="Émoji de la réponse"')
         + `<input class="at-champ-nom" value="${esc(o.titre)}" maxlength="50" data-o-champ="titre" aria-label="Réponse" placeholder="Réponse">`
         + `<button type="button" class="at-puce${noms.length ? ' is-restreint' : ''}" data-o="ouvrir">${esc(noms.length ? noms.join(', ') : 'Aucun rôle')}</button>`
         + `<button type="button" class="icone-btn" data-o="ouvrir" aria-expanded="${ouvert}" aria-label="Rôles donnés par la réponse">${icone(ouvert ? 'haut' : 'reglages')}</button>`
@@ -735,14 +736,189 @@ ${accepte}`;
       + (ar.questions.length < 15 ? `<button type="button" class="btn btn--ghost btn--petit" data-q="ajouter">${icone('plus')}Ajouter une question</button>` : '') + '</div>'
       + `<div class="at-arrivee"><label class="interrupteur"><input type="checkbox" data-q-champ="actif"${ar.actif ? ' checked' : ''}><span aria-hidden="true"></span>Activer l'écran d'accueil sur le serveur</label>`
       + (m.reglages.communaute ? '' : `<p class="at-alerte">${icone('alerte')}<span>Les questions demandent la Communauté Discord : active-la dans l'onglet Réglages, sinon elles ne seront pas créées.</span></p>`)
-      + (ar.questions.length ? `<ol class="at-questions">${ar.questions.map(question).join('')}</ol>` : '<p class="r-aide">Pas encore de question.</p>')
+      + (ar.questions.length ? `<ol class="at-questions">${ar.questions.map(question).join('')}</ol>${listeEmojis(ctxModele(m))}` : '<p class="r-aide">Pas encore de question.</p>')
       + `<p class="at-info">${icone('info')}<span>Salons par défaut : tous ceux que @everyone voit. Chaque réponse ajoute les salons que ses rôles débloquent. Discord demande au moins 7 salons, dont 5 où l'on peut écrire : sinon les questions sont enregistrées mais l'écran reste désactivé. Discord ne permet pas de cocher une réponse à l'avance.</span></p></div>`;
+  }
+
+  /* ---------- Émojis du modèle ---------- */
+  // m.emojis = [{ id, nom, fichier, anime }]. L'image est un fichier du dépôt privé
+  // (atelier-emojis/<empreinte>.png), lu par le serveur de l'agenda et gardé dans le navigateur.
+  // Dans un texte, un bouton ou une réponse : {emoji:nom}, remplacé par <:nom:id> sur le serveur.
+  const NOM_EMOJI = /^\w{2,32}$/;
+  const emojisDe = m => m.emojis || (m.emojis = []);
+  const nomEmoji = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\W+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);
+  const nomLibre = (m, base, sauf) => {
+    const pris = new Set((m.emojis || []).filter(e => e !== sauf).map(e => e.nom.toLowerCase()));
+    let n = base;
+    for (let k = 2; pris.has(n.toLowerCase()); k++) n = `${base.slice(0, 32 - String(k).length - 1)}_${k}`;
+    return n;
+  };
+  const trouverEmoji = (ctx, nom) => (ctx.emojis || []).find(e => e.nom.toLowerCase() === String(nom).toLowerCase()) || null;
+  // Code à écrire dans un texte : {emoji:nom} dans un modèle, <:nom:id> sur un vrai serveur
+  const codeEmoji = (e, ctx) => (ctx.reel && e.id ? `<${e.anime ? 'a' : ''}:${e.nom}:${e.id}>` : `{emoji:${e.nom}}`);
+  const TYPES_IMAGE = { png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
+  const IMAGE_SURE = /^data:image\/(png|gif|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/;
+  const imagesPretes = new Map(); // fichier → data URI
+  const imagesEnCours = new Map(); // fichier → promesse
+  const imagesEchec = new Set();
+  function imageEmoji(fichier) {
+    if (imagesPretes.has(fichier)) return Promise.resolve(imagesPretes.get(fichier));
+    if (!imagesEnCours.has(fichier)) {
+      imagesEnCours.set(fichier, (async () => {
+        const cle = `atelier-emoji:${fichier}`;
+        let url = stock.lire(cle, null);
+        if (!IMAGE_SURE.test(url || '')) {
+          const r = await api(`/depot/contents/${fichier}?ref=main`);
+          url = `data:${TYPES_IMAGE[fichier.split('.').pop()] || 'image/png'};base64,${String(r.content || '').replace(/\s/g, '')}`;
+          if (!IMAGE_SURE.test(url)) throw new ErreurAtelier(`Image de l'émoji illisible (${fichier}).`);
+          stock.ecrire(cle, url);
+        }
+        imagesPretes.set(fichier, url);
+        return url;
+      })().finally(() => imagesEnCours.delete(fichier)));
+    }
+    return imagesEnCours.get(fichier);
+  }
+  // Image d'un émoji du modèle (fichier) ou d'un serveur (id, sur le CDN de Discord)
+  const imgEmoji = (e, cls = 'dc-emoji') => {
+    const t = `class="${cls}" alt=":${esc(e.nom)}:" title=":${esc(e.nom)}:"`;
+    if (e.fichier) return `<img ${t} data-fichier="${esc(e.fichier)}"${imagesPretes.has(e.fichier) ? ` src="${imagesPretes.get(e.fichier)}"` : ''}>`;
+    return /^\d+$/.test(e.id) ? `<img ${t} src="https://cdn.discordapp.com/emojis/${e.id}.${e.anime ? 'gif' : 'png'}?size=48">` : `:${esc(e.nom)}:`;
+  };
+  // Les images arrivent après l'affichage : on les pose dès qu'elles sont là
+  let imagesPrevues = false;
+  const poserImages = () => {
+    imagesPrevues = false;
+    $$('img[data-fichier]:not([src])').forEach(img => {
+      const f = img.dataset.fichier;
+      if (imagesEchec.has(f)) { img.classList.add('is-manquante'); return; }
+      imageEmoji(f).then(u => { img.src = u; }, () => { imagesEchec.add(f); img.classList.add('is-manquante'); });
+    });
+  };
+  new MutationObserver(() => { if (!imagesPrevues) { imagesPrevues = true; requestAnimationFrame(poserImages); } }).observe(document.body, { childList: true, subtree: true });
+  // Émoji personnalisé d'un champ ({emoji:nom} ou <:nom:id>), sinon null
+  const emojiPerso = (v, ctx) => {
+    const t = String(v || '').trim();
+    const p = /^\{emoji:(\w{2,32})\}$/.exec(t);
+    if (p) return trouverEmoji(ctx, p[1]);
+    const x = /^<(a?):(\w{2,32}):(\d+)>$/.exec(t);
+    return x ? { nom: x[2], id: x[3], anime: !!x[1] } : null;
+  };
+  const emojiApercu = (v, ctx) => { const e = emojiPerso(v, ctx); return e ? imgEmoji(e) : esc(String(v || '').trim()); };
+  // Champ émoji (bouton, réponse) : on y tape un émoji ou {emoji:nom} ; l'image s'affiche hors saisie
+  const champEmoji = (v, ctx, attrs) => {
+    const e = emojiPerso(v, ctx);
+    return `<span class="at-emoji-champ${e ? ' has-img' : ''}">${e ? imgEmoji(e, 'at-emoji-mini') : ''}<input class="at-emoji" list="dl-emojis" value="${esc(v || '')}" placeholder="🙂" autocomplete="off" ${attrs}></span>`;
+  };
+  const majChampEmoji = (t, ctx) => {
+    const w = t.closest('.at-emoji-champ');
+    if (!w) return;
+    const e = emojiPerso(t.value, ctx);
+    const img = $('img', w);
+    if (img) img.remove();
+    w.classList.toggle('has-img', !!e);
+    if (e) w.insertAdjacentHTML('afterbegin', imgEmoji(e, 'at-emoji-mini'));
+  };
+  const listeEmojis = ctx => `<datalist id="dl-emojis">${(ctx.emojis || []).map(e => `<option value="${esc(codeEmoji(e, ctx))}">:${esc(e.nom)}:</option>`).join('')}</datalist>`;
+
+  function panneauEmojis(m) {
+    const liste = m.emojis || [];
+    const animes = liste.filter(e => e.anime).length;
+    const fixes = liste.length - animes;
+    const textes = JSON.stringify([m.messages, m.arrivee || null]).toLowerCase();
+    const usages = nom => textes.split(`{emoji:${nom.toLowerCase()}}`).length - 1;
+    return `<div class="at-section-tete"><div><h2>Émojis</h2><p class="r-aide">Ajoutés au serveur quand tu appliques le modèle. Pour en mettre un dans un message, un bouton ou une réponse à l'arrivée, écris <code>{emoji:nom}</code> ou choisis-le dans « Insérer ».</p></div>`
+      + `<label class="btn btn--ghost btn--petit at-fichier">${icone('plus')}Ajouter des images<input type="file" accept="image/png,image/gif,image/webp,image/jpeg" multiple data-em="fichiers"></label></div>`
+      + (liste.length ? `<ul class="at-emojis">${liste.map(e => {
+        const n = usages(e.nom);
+        return `<li class="at-emoji-carte" data-emoji="${esc(e.id)}"><span class="at-emoji-img">${imgEmoji(e, 'at-emoji-image')}</span>`
+          + `<span class="at-emoji-txt"><span class="at-emoji-nom"><span aria-hidden="true">:</span><input value="${esc(e.nom)}" maxlength="32" data-em-champ="nom" data-ancien="${esc(e.nom)}" aria-label="Nom de l'émoji" spellcheck="false" autocomplete="off"${NOM_EMOJI.test(e.nom) ? '' : ' class="is-invalide"'}><span aria-hidden="true">:</span></span>`
+          + `<small>${e.anime ? 'GIF · ' : ''}${n ? `utilisé ${n} fois` : 'pas encore utilisé'}</small></span>`
+          + `<span class="at-emoji-actions"><button type="button" class="icone-btn" data-em="copier" title="Copier {emoji:${esc(e.nom)}}" aria-label="Copier le code de l'émoji">${icone('copie')}</button>`
+          + `<button type="button" class="icone-btn icone-btn--danger" data-em="supprimer" aria-label="Retirer l'émoji">${icone('corbeille')}</button></span></li>`;
+      }).join('')}</ul>`
+        : `<div class="vide"><span class="vide-icone">${icone('image')}</span><h3>Pas d'émoji</h3><p>Ajoute des images : PNG, WebP, JPEG ou GIF animé. Elles sont réduites à 128 × 128 pixels, la taille des émojis de Discord.</p></div>`)
+      + `<p class="at-info">${icone('info')}<span>${fixes} fixe${fixes > 1 ? 's' : ''}${animes ? ` et ${animes} animé${animes > 1 ? 's' : ''}` : ''}. Sans boost, un serveur a de la place pour 50 émojis fixes et 50 animés. Nom : 2 à 32 lettres, chiffres ou _. Un émoji du même nom déjà sur le serveur est gardé : supprime-le dans Discord pour le remplacer.</span></p>`;
+  }
+  // Fichier choisi → image de 128 px au plus (PNG), ou GIF animé tel quel
+  async function preparerImage(f) {
+    if (!/^image\/(png|gif|webp|jpeg)$/.test(f.type)) throw new Error('format refusé (PNG, GIF, WebP ou JPEG)');
+    const url = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(new Error('lecture impossible')); r.readAsDataURL(f); });
+    if (f.type === 'image/gif') {
+      if (f.size > 256 * 1024) throw new Error('GIF trop lourd (256 Ko au plus)');
+      return { url, ext: 'gif', anime: true };
+    }
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image illisible')); i.src = url; });
+    const grand = Math.max(img.naturalWidth, img.naturalHeight);
+    if (!grand) throw new Error('image vide');
+    const cote = Math.min(128, grand);
+    const k = cote / grand;
+    const [w, h] = [Math.round(img.naturalWidth * k), Math.round(img.naturalHeight * k)];
+    const c = document.createElement('canvas');
+    c.width = c.height = cote;
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, Math.round((cote - w) / 2), Math.round((cote - h) / 2), w, h);
+    return { url: c.toDataURL('image/png'), ext: 'png', anime: false };
+  }
+  // Envoie l'image dans le dépôt privé ; elle peut y être déjà (même empreinte = même image)
+  async function envoyerImage(fichier, base64, nom) {
+    for (let essai = 0; essai < 3; essai++) {
+      try {
+        await api(`/depot/contents/${fichier}`, { method: 'PUT', body: JSON.stringify({ message: `Atelier : image de l'émoji :${nom}:`, content: base64 }) });
+        return;
+      } catch (e) {
+        if (e.status === 404) throw new ErreurAtelier('le serveur de l\'agenda doit être mis à jour sur Cloudflare (voir le README)');
+        if (e.status === 422) { await api(`/depot/contents/${fichier}?ref=main`); return; }
+        if (e.status !== 409 || essai === 2) throw e;
+        await attendre(800);
+      }
+    }
+  }
+  async function ajouterImages(m, fichiers) {
+    if (!fichiers.length) return;
+    const liste = emojisDe(m);
+    const refus = [];
+    let ajoutes = 0;
+    toast(`Envoi de ${fichiers.length} image${fichiers.length > 1 ? 's' : ''}…`);
+    for (const f of fichiers) {
+      try {
+        const { url, ext, anime } = await preparerImage(f);
+        const base64 = url.slice(url.indexOf(',') + 1);
+        const octets = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+        const empreinte = [...new Uint8Array(await crypto.subtle.digest('SHA-256', octets))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 20);
+        const fichier = `atelier-emojis/${empreinte}.${ext}`;
+        const base = nomEmoji(f.name.replace(/\.[^.]*$/, ''));
+        const nom = nomLibre(m, base.length >= 2 ? base : 'emoji');
+        await envoyerImage(fichier, base64, nom);
+        imagesPretes.set(fichier, url);
+        stock.ecrire(`atelier-emoji:${fichier}`, url);
+        liste.push({ id: nouvelId('em'), nom, fichier, anime });
+        ajoutes++;
+      } catch (e) {
+        refus.push(`${f.name} : ${e.message}`);
+      }
+    }
+    if (ajoutes) { changer(m.id); if (etat.id === m.id) { if (etat.onglet === 'emojis') rendrePanneau(); majCompteurs(); } }
+    const fait = `${ajoutes} émoji${ajoutes > 1 ? 's' : ''} ajouté${ajoutes > 1 ? 's' : ''}`;
+    toast(refus.length ? `${fait}. Refusé : ${refus.slice(0, 2).join(' ; ')}${refus.length > 2 ? '…' : ''}` : fait, null, refus.length ? 9000 : 4000);
+  }
+  // Un émoji renommé l'est aussi dans les messages et les réponses à l'arrivée
+  function renommerEmoji(m, ancien, nom) {
+    const re = new RegExp(`\\{emoji:${ancien}\\}`, 'gi');
+    const parcourir = o => Object.keys(o).forEach(k => {
+      if (typeof o[k] === 'string') o[k] = o[k].replace(re, `{emoji:${nom}}`);
+      else if (o[k] && typeof o[k] === 'object') parcourir(o[k]);
+    });
+    parcourir(m.messages);
+    if (m.arrivee) parcourir(m.arrivee);
   }
 
   /* ---------- Messages : éditeur et aperçu ---------- */
   // Contexte : dans un modèle, les salons et rôles sont ceux du modèle ({salon:id}, {role:id}) ;
   // dans « Envoyer », ce sont ceux du vrai serveur (<#id>, <@&id>).
-  const ctxModele = m => ({ reel: false, serveur: m.nom, roles: m.roles.map(r => ({ id: r.id, nom: r.nom, couleur: couleurSure(r.couleur), perms: r.perms })), salons: tousSalons(m).map(x => ({ id: x.s.id, nom: nomDiscord(x.s.nom, x.s.type), type: x.s.type })) });
+  const ctxModele = m => ({ reel: false, serveur: m.nom, roles: m.roles.map(r => ({ id: r.id, nom: r.nom, couleur: couleurSure(r.couleur), perms: r.perms })), salons: tousSalons(m).map(x => ({ id: x.s.id, nom: nomDiscord(x.s.nom, x.s.type), type: x.s.type })),
+    emojis: (m.emojis || []).filter(e => NOM_EMOJI.test(e.nom)).map(e => ({ nom: e.nom, fichier: e.fichier, anime: !!e.anime })) });
   const STYLES = [['vert', 'Vert', 3], ['bleu', 'Bleu', 1], ['gris', 'Gris', 2], ['rouge', 'Rouge', 4]];
   const nouveauMessage = salonId => ({ id: nouvelId('m'), salon: salonId || '', contenu: '', mentions: false, embeds: [embed('', '', '#e8b46a')], boutons: [] });
 
@@ -756,6 +932,8 @@ ${accepte}`;
     const mention = (t, couleur) => garder(`<span class="dc-mention"${couleur ? ` style="--c:${couleur}"` : ''}>${esc(t)}</span>`);
     const role = id => ctx.roles.find(r => r.id === id);
     const salonNom = id => (ctx.salons.find(x => x.id === id) || {}).nom;
+    s = s.replace(/\{emoji:(\w{2,32})\}/g, (x, n) => { const e = trouverEmoji(ctx, n); return garder(e ? imgEmoji(e) : `:${n}:`); })
+      .replace(/&lt;(a?):(\w{2,32}):(\d+)&gt;/g, (x, a, n, id) => garder(imgEmoji({ nom: n, id, anime: !!a })));
     s = s.replace(/\{salon:([\w-]+)\}/g, (x, id) => mention(`#${salonNom(id) || 'salon-inconnu'}`))
       .replace(/\{role:([\w-]+)\}/g, (x, id) => mention(`@${(role(id) || {}).nom || 'rôle-inconnu'}`, (role(id) || {}).couleur))
       .replace(/&lt;#(\d+)&gt;/g, (x, id) => mention(`#${salonNom(id) || 'salon'}`))
@@ -784,7 +962,14 @@ ${accepte}`;
     if (liste) html += '</ul>';
     return html.replace(/\u0000(\d+)\u0000/g, (_, i) => morceaux[Number(i)]);
   }
-  const emojiDe = e => { const x = /^<(a?):(\w+):(\d+)>$/.exec(String(e || '').trim()); return x ? { name: x[2], id: x[3], animated: !!x[1] } : String(e || '').trim() ? { name: String(e).trim() } : null; };
+  // Émoji d'un bouton ou d'une réponse : Unicode, <:nom:id> ou {emoji:nom} (retrouvé avec res.emoji)
+  const emojiDe = (e, res) => {
+    const t = String(e || '').trim();
+    const p = /^\{emoji:(\w{2,32})\}$/.exec(t);
+    if (p) { const r = res && res.emoji ? res.emoji(p[1]) : null; return r ? { name: r.nom, id: r.id, animated: !!r.anime } : null; }
+    const x = /^<(a?):(\w+):(\d+)>$/.exec(t);
+    return x ? { name: x[2], id: x[3], animated: !!x[1] } : t ? { name: t } : null;
+  };
   function apercuMessage(msg, ctx) {
     const embeds = msg.embeds.filter(e => e.titre || e.description || e.champs.some(f => f.nom || f.valeur) || e.image || e.auteur || e.pied || e.miniature);
     const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -798,12 +983,13 @@ ${accepte}`;
         + (/^https:\/\//.test(e.image) ? `<img class="dc-image" src="${esc(e.image)}" alt="" loading="lazy">` : '')
         + (e.pied || e.horodatage ? `<small class="dc-pied">${esc(e.pied || '')}${e.pied && e.horodatage ? ' • ' : ''}${e.horodatage ? `Aujourd'hui à ${heure}` : ''}</small>` : '')
         + `</div>${/^https:\/\//.test(e.miniature) ? `<img class="dc-miniature" src="${esc(e.miniature)}" alt="" loading="lazy">` : ''}</div>`).join('')
-      + (msg.boutons.length ? `<div class="dc-boutons">${msg.boutons.map(b => `<span class="dc-btn dc-btn--${b.type === 'lien' ? 'lien' : b.style || 'gris'}">${esc(b.emoji || '')}${b.emoji && b.texte ? ' ' : ''}${esc(b.texte || (b.emoji ? '' : 'Bouton'))}${b.type === 'lien' ? icone('lien') : ''}</span>`).join('')}</div>` : '')
+      + (msg.boutons.length ? `<div class="dc-boutons">${msg.boutons.map(b => `<span class="dc-btn dc-btn--${b.type === 'lien' ? 'lien' : b.style || 'gris'}">${emojiApercu(b.emoji, ctx)}${b.emoji && b.texte ? ' ' : ''}${esc(b.texte || (b.emoji ? '' : 'Bouton'))}${b.type === 'lien' ? icone('lien') : ''}</span>`).join('')}</div>` : '')
       + (!msg.contenu && !embeds.length ? '<p class="dc-vide">Le message est vide : écris un texte ou remplis l\'embed.</p>' : '')
       + '</div></div>';
   }
   function barreInserer(ctx, cible) {
-    return `<select class="at-inserer" data-inserer="${cible}" aria-label="Insérer un salon ou un rôle"><option value="">Insérer…</option>`
+    return `<select class="at-inserer" data-inserer="${cible}" aria-label="Insérer un salon, un rôle ou un émoji"><option value="">Insérer…</option>`
+      + ((ctx.emojis || []).length ? `<optgroup label="Émojis">${ctx.emojis.map(e => `<option value="${esc(codeEmoji(e, ctx))}">:${esc(e.nom)}:</option>`).join('')}</optgroup>` : '')
       + `<optgroup label="Salons">${ctx.salons.filter(x => !estVocal(x.type)).map(x => `<option value="${ctx.reel ? `<#${x.id}>` : `{salon:${x.id}}`}">#${esc(x.nom)}</option>`).join('')}</optgroup>`
       + `<optgroup label="Rôles">${ctx.roles.map(r => `<option value="${ctx.reel ? `<@&${r.id}>` : `{role:${r.id}}`}">@${esc(r.nom)}</option>`).join('')}</optgroup>`
       + `<optgroup label="Autre"><option value="{serveur}">Nom du serveur</option><option value="**texte en gras**">Gras</option><option value="# Grand titre">Titre</option><option value="- élément de liste">Liste</option></optgroup></select>`;
@@ -828,7 +1014,7 @@ ${accepte}`;
       const r = ctx.roles.find(x => x.id === b.role);
       const sensible = r && (r.perms || []).some(p => SENSIBLES.includes(p));
       return `<div class="at-bouton" data-b="${k}"><select data-bc="type" aria-label="Type de bouton"><option value="role"${b.type === 'role' ? ' selected' : ''}>Rôle</option><option value="lien"${b.type === 'lien' ? ' selected' : ''}>Lien</option></select>`
-        + `<input class="at-emoji" data-bc="emoji" value="${esc(b.emoji)}" maxlength="60" placeholder="🙂" aria-label="Émoji">`
+        + champEmoji(b.emoji, ctx, 'data-bc="emoji" maxlength="60" aria-label="Émoji"')
         + `<input data-bc="texte" value="${esc(b.texte)}" maxlength="80" placeholder="Texte du bouton" aria-label="Texte du bouton">`
         + (b.type === 'lien' ? `<input class="at-large" data-bc="url" value="${esc(b.url)}" placeholder="https://…" aria-label="Adresse du lien">`
           : `<select data-bc="role" aria-label="Rôle donné"><option value="">— Rôle —</option>${ctx.roles.map(x => `<option value="${esc(x.id)}"${x.id === b.role ? ' selected' : ''}>${esc(x.nom)}</option>`).join('')}</select>`
@@ -846,13 +1032,13 @@ ${accepte}`;
       + `<h4 class="at-h4">${icone('bouton')}Boutons</h4><p class="r-aide">Un bouton de rôle donne (ou retire) un rôle à celui qui clique : vérification, notifications, jeux… Un bouton lien ouvre une page.</p>`
       + `<div class="at-boutons">${msg.boutons.map(boutonEd).join('')}</div>`
       + (msg.boutons.length < 25 ? `<button type="button" class="btn btn--ghost btn--petit" data-mx="bouton-ajouter">${icone('plus')}Ajouter un bouton</button>` : '')
-      + `</div><div class="at-msg-apercu"><small class="at-apercu-titre">${icone('oeil')}Aperçu</small><div data-apercu>${apercuMessage(msg, ctx)}</div></div></div>`;
+      + `${listeEmojis(ctx)}</div><div class="at-msg-apercu"><small class="at-apercu-titre">${icone('oeil')}Aperçu</small><div data-apercu>${apercuMessage(msg, ctx)}</div></div></div>`;
   }
   function panneauMessages(m) {
     const ctx = ctxModele(m);
     const salons = tousSalons(m).filter(x => !estVocal(x.s.type));
     const resume = msg => { const e = msg.embeds.find(x => x.titre || x.description); return (e && (e.titre || e.description).replace(/\{serveur\}/g, m.nom).slice(0, 70)) || msg.contenu.slice(0, 70) || 'Message vide'; };
-    return `<div class="at-section-tete"><div><h2>Messages</h2><p class="r-aide">Publiés par ton bot quand tu appliques le modèle : règlement, bienvenue, choix des rôles… <code>{serveur}</code> devient le nom du serveur ; le menu « Insérer » ajoute un salon ou un rôle du modèle.</p></div>`
+    return `<div class="at-section-tete"><div><h2>Messages</h2><p class="r-aide">Publiés par ton bot quand tu appliques le modèle : règlement, bienvenue, choix des rôles… <code>{serveur}</code> devient le nom du serveur ; le menu « Insérer » ajoute un salon, un rôle ou un émoji du modèle.</p></div>`
       + `<button type="button" class="btn btn--ghost btn--petit" data-msg="ajouter">${icone('plus')}Ajouter un message</button></div>`
       + (m.messages.length ? `<ul class="at-msgs">${m.messages.map((msg, k) => {
         const ouvert = etat.message === msg.id;
@@ -888,6 +1074,7 @@ ${accepte}`;
   // Charge Discord : remplace les variables, prépare embeds et boutons
   function chargeMessage(msg, res) {
     const remplacer = t => String(t || '').replace(/\{serveur\}/g, res.serveur || '')
+      .replace(/\{emoji:(\w{2,32})\}/g, (x, n) => { const e = res.emoji ? res.emoji(n) : null; return e ? `<${e.anime ? 'a' : ''}:${e.nom}:${e.id}>` : `:${n}:`; })
       .replace(/\{salon:([\w-]+)\}/g, (x, id) => (res.salon(id) ? `<#${res.salon(id)}>` : x))
       .replace(/\{role:([\w-]+)\}/g, (x, id) => (res.role(id) ? `<@&${res.role(id)}>` : x));
     const https = u => (/^https?:\/\/\S+$/.test(String(u || '').trim()) ? String(u).trim() : undefined);
@@ -901,7 +1088,7 @@ ${accepte}`;
       fields: e.champs.filter(f => f.nom || f.valeur).slice(0, 25).map(f => ({ name: remplacer(f.nom).slice(0, 256) || '​', value: remplacer(f.valeur).slice(0, 1024) || '​', inline: !!f.ligne })),
     })).filter(e => Object.keys(e).some(k => k !== 'color'));
     const boutons = msg.boutons.map(b => {
-      const emoji = emojiDe(b.emoji);
+      const emoji = emojiDe(b.emoji, res);
       const label = String(b.texte || '').slice(0, 80);
       if (!label && !emoji) return null;
       if (b.type === 'lien') return https(b.url) ? nettoyer({ type: 2, style: 5, label, url: https(b.url), emoji }) : null;
@@ -991,6 +1178,7 @@ ${accepte}`;
       + opt('reutiliser', 'Réutiliser ce qui existe déjà (même nom)', 'Sinon, tout est créé en double à côté de l\'existant.')
       + (a.options.reutiliser && plan.compte.renommes ? opt('renommer', `Renommer les salons déjà là dont le nom a changé (${plan.compte.renommes})`, 'Par exemple « annonces » devient « 📢・annonces ». Le salon garde ses messages.') : '')
       + (defauts.length ? opt('defauts', `Retirer les salons créés par Discord (${defauts.map(c => c.nom).join(', ')})`, neuf ? '' : 'Attention : ce serveur n\'a pas l\'air neuf.') : '')
+      + (plan.compte.emojis ? opt('emojis', `Ajouter les émojis du modèle (${plan.compte.emojis})`, plan.compte.emojisGardes ? `${plan.compte.emojisGardes} ${plan.compte.emojisGardes > 1 ? 'sont déjà sur le serveur et seront gardés' : 'est déjà sur le serveur et sera gardé'}.` : '') : '')
       + opt('messages', `Publier les messages du modèle (${m.messages.length})`)
       + opt('reglages', 'Appliquer les réglages du serveur (vérification, notifications, salon AFK…)')
       + (nbQuestions(m) ? opt('arrivee', `Créer les questions à l'arrivée (${nbQuestions(m)})`, 'Remplace les questions de l\'écran d\'accueil déjà présentes sur le serveur.') : '')
@@ -1031,11 +1219,12 @@ ${accepte}`;
   }
   // Le plan : une liste d'étapes, chacune = un appel au serveur (exécutées dans l'ordre)
   function preparer(m, s, opt) {
-    const ctx = { guilde: s.id, roles: new Map(), cats: new Map(), salons: new Map(), parents: new Map() }; // parents : catégorie actuelle de chaque salon
+    // parents : catégorie actuelle de chaque salon ; emojis : nom en minuscules → { id, nom, anime }
+    const ctx = { guilde: s.id, roles: new Map(), cats: new Map(), salons: new Map(), parents: new Map(), emojis: new Map((s.emojis || []).map(e => [e.nom.toLowerCase(), e])) };
     const etapes = [];
     const avertissements = [];
     const notes = []; // remarques ajoutées pendant la construction, affichées à la fin
-    const compte = { roles: 0, rolesGardes: 0, salons: 0, salonsGardes: 0, messages: 0, renommes: 0 };
+    const compte = { roles: 0, rolesGardes: 0, salons: 0, salonsGardes: 0, messages: 0, renommes: 0, emojis: 0, emojisGardes: 0 };
     // Les salons créés par Discord qu'on retire ne sont pas réutilisés (ils garderaient leurs permissions)
     const defautsIds = new Set(opt.defauts ? defautsDiscord(s).map(c => c.id) : []);
     const aRetirer = c => defautsIds.has(c.id);
@@ -1075,6 +1264,23 @@ ${accepte}`;
         ctx.roles.set(r.id, res.id);
       } });
     });
+    // 2 bis. Émojis : ceux qui ont le même nom sur le serveur sont gardés, les autres sont créés
+    const emojisM = (m.emojis || []).filter(e => NOM_EMOJI.test(e.nom) && e.fichier);
+    const emojisNeufs = emojisM.filter(e => !ctx.emojis.has(e.nom.toLowerCase()));
+    compte.emojis = emojisNeufs.length;
+    compte.emojisGardes = emojisM.length - emojisNeufs.length;
+    if (opt.emojis && emojisNeufs.length) {
+      if (!s.emojis) avertissements.push("Le serveur de l'agenda ne connaît pas encore les émojis : recopie tools/agenda-worker.js sur Cloudflare (voir le README), sinon les émojis ne seront pas créés.");
+      const place = [50, 100, 150, 250][s.niveau || 0] || 50;
+      const total = anime => [...(s.emojis || []), ...emojisNeufs].filter(e => !!e.anime === anime).length;
+      if (total(false) > place || total(true) > place) avertissements.push(`Le serveur n'a de place que pour ${place} émojis fixes et ${place} animés : Discord refusera ceux en trop.`);
+      emojisNeufs.forEach(e => etapes.push({ titre: `Émoji :${e.nom}:`, faire: async () => {
+        const image = await imageEmoji(e.fichier);
+        const res = await action('emoji', { donnees: { name: e.nom, image } });
+        ctx.emojis.set(e.nom.toLowerCase(), { id: res.id, nom: res.nom || e.nom, anime: !!res.anime });
+      } }));
+    }
+    const resEmoji = { emoji: n => ctx.emojis.get(String(n).toLowerCase()) || null };
     // 3. Catégories, puis salons (les types « Communauté » après son activation)
     m.categories.forEach(c => {
       const deja = trouver(existants.cats, c.nom);
@@ -1162,7 +1368,7 @@ ${accepte}`;
           id: flocon(), type: 0, title: q.titre.trim().slice(0, 100), single_select: !q.multiple, required: !!q.obligatoire, in_onboarding: true,
           options: q.options.filter(o => String(o.titre || '').trim()).map(o => {
             const roles = o.roles.filter(r => roleDe(m, r));
-            const e = emojiDe(o.emoji);
+            const e = emojiDe(o.emoji, resEmoji);
             return {
               id: flocon(), title: o.titre.trim().slice(0, 50), description: String(o.description || '').trim().slice(0, 100) || undefined,
               emoji_id: e && e.id ? e.id : undefined, emoji_name: e ? e.name : undefined, emoji_animated: e && e.id ? e.animated : undefined,
@@ -1183,7 +1389,7 @@ ${accepte}`;
       etapes.push({ titre: `Message dans #${nomDiscord(x.nom, x.type)}`, faire: () => {
         const salonId = ctx.salons.get(msg.salon);
         if (!salonId) throw new ErreurAtelier(`Le salon #${nomDiscord(x.nom, x.type)} n'a pas été créé.`);
-        return action('message', { salon: salonId, donnees: chargeMessage(msg, { serveur: s.nom, salon: id => ctx.salons.get(id), role: id => ctx.roles.get(id) }) });
+        return action('message', { salon: salonId, donnees: chargeMessage(msg, { serveur: s.nom, salon: id => ctx.salons.get(id), role: id => ctx.roles.get(id), ...resEmoji }) });
       } });
     });
     return { etapes, avertissements, notes, compte, ctx };
@@ -1196,7 +1402,7 @@ ${accepte}`;
     if (a.etape === 'fini') {
       const passes = a.plan.filter(e => e.etat === 'passe');
       corps.innerHTML = `<div class="at-fini"><span class="vide-icone">${icone('coche')}</span><h3>${esc(a.serveur.nom)} est prêt !</h3>`
-        + `<p>${a.bilan.compte.roles} rôle${a.bilan.compte.roles > 1 ? 's' : ''}, ${a.bilan.compte.salons} salon${a.bilan.compte.salons > 1 ? 's' : ''} et ${a.options.messages ? a.bilan.compte.messages : 0} message${a.bilan.compte.messages > 1 ? 's' : ''} ${a.bilan.compte.roles + a.bilan.compte.salons > 1 ? 'ont été créés' : 'a été créé'}.${passes.length ? ` ${passes.length} étape${passes.length > 1 ? 's' : ''} passée${passes.length > 1 ? 's' : ''}.` : ''}</p>`
+        + `<p>${a.bilan.compte.roles} rôle${a.bilan.compte.roles > 1 ? 's' : ''}, ${a.bilan.compte.salons} salon${a.bilan.compte.salons > 1 ? 's' : ''} et ${a.options.messages ? a.bilan.compte.messages : 0} message${a.bilan.compte.messages > 1 ? 's' : ''} ${a.bilan.compte.roles + a.bilan.compte.salons > 1 ? 'ont été créés' : 'a été créé'}.${a.options.emojis && a.bilan.compte.emojis ? ` ${a.bilan.compte.emojis} émoji${a.bilan.compte.emojis > 1 ? 's ajoutés' : ' ajouté'}.` : ''}${passes.length ? ` ${passes.length} étape${passes.length > 1 ? 's' : ''} passée${passes.length > 1 ? 's' : ''}.` : ''}</p>`
         + `<div class="r-boutons"><a class="btn btn--primaire" href="https://discord.com/channels/${esc(a.serveur.id)}" target="_blank" rel="noopener"><svg class="i i--plein" aria-hidden="true"><use href="#b-discord"/></svg>Ouvrir le serveur dans Discord</a><button type="button" class="btn btn--ghost" data-fermer>Fermer</button></div>`
         + (a.bilan.notes || []).map(t => `<p class="at-info">${icone('info')}<span>${esc(t)}</span></p>`).join('')
         + `<p class="r-aide">Pense à vérifier dans Discord que le rôle de ton bot reste au-dessus des rôles donnés par les boutons.</p></div>`;
@@ -1244,7 +1450,7 @@ ${accepte}`;
         a.serveur = await chargerServeur(g.dataset.guilde, true);
         a.guilde = a.serveur.id;
         const defauts = defautsDiscord(a.serveur).length > 0;
-        a.options = { reutiliser: true, renommer: true, defauts: defauts && a.serveur.salons.length <= 6, messages: true, reglages: true, arrivee: true };
+        a.options = { reutiliser: true, renommer: true, defauts: defauts && a.serveur.salons.length <= 6, emojis: true, messages: true, reglages: true, arrivee: true };
         a.etape = 'verif';
       } catch (err) { toast(err.message); a.etape = 'choix'; }
       rendreAppliquer();
@@ -1267,7 +1473,7 @@ ${accepte}`;
 
   /* ---------- Outil : envoyer ou modifier un message ---------- */
   async function rendreEnvoyer(main) {
-    const env = etat.envoi || (etat.envoi = { guilde: '', salon: '', messageId: null, message: nouveauMessage(''), ctx: { reel: true, serveur: '', roles: [], salons: [] } });
+    const env = etat.envoi || (etat.envoi = { guilde: '', salon: '', messageId: null, message: nouveauMessage(''), ctx: { reel: true, serveur: '', roles: [], salons: [], emojis: [] } });
     main.innerHTML = `<div class="at-tete"><div class="at-titre"><h1 class="at-h1">Envoyer ou modifier un message</h1><p class="r-aide">Compose un message avec embeds et boutons de rôle, puis envoie-le avec ton bot. Pour corriger un message déjà envoyé par le bot, colle son lien.</p></div></div>`
       + `<div class="at-envoi" id="envoi-cible"><div class="e-chargement"><span class="c-roue" aria-hidden="true"></span>Recherche de tes serveurs…</div></div>`
       + `<div id="envoi-editeur">${editeurMessage(env.message, env.ctx, 'envoi')}</div>`
@@ -1295,11 +1501,12 @@ ${accepte}`;
     const env = etat.envoi;
     env.guilde = id;
     env.salon = '';
-    if (!id) { env.ctx = { reel: true, serveur: '', roles: [], salons: [] }; rendreEnvoiCible(); rafraichirEnvoi(); return; }
+    if (!id) { env.ctx = { reel: true, serveur: '', roles: [], salons: [], emojis: [] }; rendreEnvoiCible(); rafraichirEnvoi(); return; }
     try {
       const srv = await chargerServeur(id);
       env.ctx = { reel: true, serveur: srv.nom, roles: srv.roles.filter(r => !r.gere && r.id !== srv.id).sort((a, b) => b.position - a.position).map(r => ({ id: r.id, nom: r.nom, couleur: r.couleur ? `#${r.couleur.toString(16).padStart(6, '0')}` : '', perms: clesDe(BigInt(r.permissions || '0')) })),
-        salons: srv.salons.filter(c => c.type !== 4).map(c => ({ id: c.id, nom: c.nom, type: TYPE_DISCORD[c.type] || 'texte' })) };
+        salons: srv.salons.filter(c => c.type !== 4).map(c => ({ id: c.id, nom: c.nom, type: TYPE_DISCORD[c.type] || 'texte' })),
+        emojis: (srv.emojis || []).map(e => ({ nom: e.nom, id: e.id, anime: !!e.anime })) };
     } catch (e) { toast(e.message); }
     rendreEnvoiCible();
     rafraichirEnvoi();
@@ -1313,10 +1520,13 @@ ${accepte}`;
     const manque = [];
     const salonReel = id => { const s = salonDe(m, id); const r = s && env.ctx.salons.find(c => cleNom(c.nom) === cleNom(nomDiscord(s.nom, s.type))); if (s && !r) manque.push(`#${nomDiscord(s.nom, s.type)}`); return r ? `<#${r.id}>` : s ? `#${nomDiscord(s.nom, s.type)}` : '#salon'; };
     const roleReel = id => { const r = roleDe(m, id); const x2 = r && env.ctx.roles.find(c => cleNom(c.nom) === cleNom(r.nom)); if (r && !x2) manque.push(`@${r.nom}`); return x2 ? `<@&${x2.id}>` : r ? `@${r.nom}` : '@rôle'; };
-    const conv = t => String(t || '').replace(/\{salon:([\w-]+)\}/g, (_, id) => salonReel(id)).replace(/\{role:([\w-]+)\}/g, (_, id) => roleReel(id)).replace(/\{serveur\}/g, env.ctx.serveur || '{serveur}');
+    const emojiReel = (x, n) => { const r = trouverEmoji(env.ctx, n); if (!r) manque.push(`:${n}:`); return r ? codeEmoji(r, env.ctx) : x; };
+    const conv = t => String(t || '').replace(/\{salon:([\w-]+)\}/g, (_, id) => salonReel(id)).replace(/\{role:([\w-]+)\}/g, (_, id) => roleReel(id)).replace(/\{serveur\}/g, env.ctx.serveur || '{serveur}')
+      .replace(/\{emoji:(\w{2,32})\}/g, emojiReel);
     msg.contenu = conv(msg.contenu);
     msg.embeds.forEach(e => { ['titre', 'description', 'auteur', 'pied'].forEach(k => { e[k] = conv(e[k]); }); e.champs.forEach(f => { f.nom = conv(f.nom); f.valeur = conv(f.valeur); }); });
     msg.boutons.forEach(b => {
+      b.emoji = conv(b.emoji);
       if (b.type !== 'role') return;
       const r = roleDe(m, b.role);
       const reel = r && env.ctx.roles.find(c => cleNom(c.nom) === cleNom(r.nom));
@@ -1738,7 +1948,10 @@ ${accepte}`;
         const em = x.msg.embeds[Number(t.closest('[data-e]').dataset.e)];
         if (t.dataset.ec) { em[t.dataset.ec] = t.value; if (t.dataset.ec === 'couleur') { const f = t.closest('.at-embed'); f.style.setProperty('--c', t.value); t.closest('.at-couleur').style.setProperty('--c', t.value); } }
         else em.champs[Number(t.closest('[data-f]').dataset.f)][t.dataset.fc] = t.value;
-      } else x.msg.boutons[Number(t.closest('[data-b]').dataset.b)][t.dataset.bc] = t.value;
+      } else {
+        x.msg.boutons[Number(t.closest('[data-b]').dataset.b)][t.dataset.bc] = t.value;
+        if (t.dataset.bc === 'emoji') majChampEmoji(t, x.ctx);
+      }
       rafraichirApercu(x);
       if (x.modele) { changer(); const titre = t.closest('.at-msg'); if (titre && (t.dataset.ec === 'titre' || t.dataset.ec === 'description' || t.dataset.mc === 'contenu')) { /* le résumé se met à jour à la fermeture */ } }
       return;
@@ -1752,6 +1965,18 @@ ${accepte}`;
       const q = arriveeDe(m).questions.find(x2 => x2.id === lq.dataset.question);
       if (t.dataset.qChamp) q.titre = t.value;
       else q.options.find(o => o.id === t.closest('[data-reponse]').dataset.reponse)[t.dataset.oChamp] = t.value;
+      if (t.dataset.oChamp === 'emoji') majChampEmoji(t, ctxModele(m));
+      changer();
+      return;
+    }
+    // Émojis : nom (lettres, chiffres et _ seulement)
+    const le = t.closest('[data-emoji]');
+    if (le && t.dataset.emChamp === 'nom') {
+      const em = (m.emojis || []).find(x2 => x2.id === le.dataset.emoji);
+      const propre = t.value.replace(/\W/g, '_').slice(0, 32);
+      if (propre !== t.value) { const k = t.selectionStart; t.value = propre; t.setSelectionRange(k, k); }
+      em.nom = propre;
+      t.classList.toggle('is-invalide', !NOM_EMOJI.test(propre));
       changer();
       return;
     }
@@ -1808,6 +2033,20 @@ ${accepte}`;
     }
     if (t.closest('#envoi-cible')) { changementEnvoi(t); return; }
     if (!m) return;
+    // Émojis : images ajoutées, nom changé (repris dans les messages)
+    if (t.dataset.em === 'fichiers') { const liste = [...t.files]; t.value = ''; ajouterImages(m, liste); return; }
+    const le = t.closest('[data-emoji]');
+    if (le && t.dataset.emChamp === 'nom') {
+      const em = (m.emojis || []).find(x2 => x2.id === le.dataset.emoji);
+      const ancien = t.dataset.ancien;
+      const net = em.nom.replace(/^_+|_+$/g, '');
+      if (NOM_EMOJI.test(net)) em.nom = net;
+      else { toast("Nom d'émoji : 2 à 32 lettres, chiffres ou _."); em.nom = ancien; }
+      em.nom = nomLibre(m, em.nom, em);
+      if (ancien && ancien !== em.nom) renommerEmoji(m, ancien, em.nom);
+      changer(); rendrePanneau();
+      return;
+    }
     // Questions à l'arrivée : interrupteurs et rôles des réponses
     if (t.dataset.qChamp === 'actif') { arriveeDe(m).actif = t.checked; changer(); return; }
     const lq = t.closest('[data-question]');
@@ -1920,7 +2159,7 @@ ${accepte}`;
     if (env && t.tagName !== 'SELECT' && t.tagName !== 'INPUT') { await actionEnvoi(env.dataset.env); return; }
     const m = modele();
     if (!m) return;
-    const b = t.closest('[data-m], [data-r], [data-s], [data-c], [data-msg], [data-q], [data-o]');
+    const b = t.closest('[data-m], [data-r], [data-s], [data-c], [data-msg], [data-q], [data-o], [data-em]');
     if (!b) return;
     if (b.dataset.m === 'appliquer') { ouvrirAppliquer(); return; }
     if (b.dataset.m === 'dupliquer') {
@@ -1994,6 +2233,25 @@ ${accepte}`;
       else if (a === 'simplifier') { delete p.liste[p.k].perms; p.liste[p.k].acces = null; }
       else if (a === 'supprimer') { retirerSalons(m, [p.liste[p.k].id]); p.liste.splice(p.k, 1); }
       changer(); rendrePanneau(); majCompteurs();
+      return;
+    }
+    // Émojis
+    if (b.dataset.em) {
+      const li = b.closest('[data-emoji]');
+      const liste = emojisDe(m);
+      const i = li ? liste.findIndex(x2 => x2.id === li.dataset.emoji) : -1;
+      if (i < 0) return;
+      if (b.dataset.em === 'copier') {
+        const code = `{emoji:${liste[i].nom}}`;
+        try { await navigator.clipboard.writeText(code); toast(`Copié : ${code}`); } catch (err) { toast(`Copie impossible : écris ${code} dans le message.`); }
+        return;
+      }
+      if (b.dataset.em === 'supprimer') {
+        const ancien = liste[i];
+        liste.splice(i, 1);
+        toast(`:${ancien.nom}: retiré du modèle`, { texte: 'Annuler', faire: () => { liste.splice(i, 0, ancien); changer(m.id); if (etat.id === m.id) { rendrePanneau(); majCompteurs(); } } });
+        changer(); rendrePanneau(); majCompteurs();
+      }
       return;
     }
     // Questions à l'arrivée
@@ -2080,7 +2338,7 @@ ${accepte}`;
     if (a === 'envoyer') {
       if (!env.guilde || !env.salon) { erreur.textContent = 'Choisis le serveur et le salon.'; return; }
       if (messageVide(env.message)) { erreur.textContent = "Le message est vide : écris un texte ou remplis l'embed."; return; }
-      const charge = chargeMessage(env.message, { serveur: env.ctx.serveur, salon: id => id, role: id => id });
+      const charge = chargeMessage(env.message, { serveur: env.ctx.serveur, salon: id => id, role: id => id, emoji: n => trouverEmoji(env.ctx, n) });
       const sansRole = env.message.boutons.filter(b => b.type === 'role' && !b.role).length;
       if (sansRole) { erreur.textContent = `${sansRole} bouton${sansRole > 1 ? 's' : ''} de rôle sans rôle choisi.`; return; }
       const bouton = $('[data-env="envoyer"]');

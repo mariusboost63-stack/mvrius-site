@@ -113,6 +113,26 @@ input.at-champ-nom:focus { border-color: rgba(232, 180, 106, .5); background: rg
 .at-q-reglages { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 0 8px 4px 44px; }
 .at-emoji { flex: none; width: 46px; height: 36px; padding: 0; border: 1px solid var(--ligne); border-radius: 9px; background: rgba(245, 236, 222, .03); color: var(--texte); font-size: 18px; text-align: center; outline: 0; }
 .at-emoji:focus { border-color: rgba(232, 180, 106, .5); }
+/* Champ émoji : l'image d'un émoji personnalisé s'affiche hors saisie */
+.at-emoji-champ { position: relative; flex: none; display: inline-flex; }
+.at-emoji-mini { position: absolute; inset: 0; margin: auto; width: 24px; height: 24px; object-fit: contain; pointer-events: none; }
+.at-emoji-champ.has-img .at-emoji:not(:focus) { color: transparent; }
+.at-emoji-champ .at-emoji:focus ~ .at-emoji-mini, .at-emoji-champ:focus-within .at-emoji-mini { display: none; }
+/* Onglet Émojis */
+.at-fichier { position: relative; overflow: hidden; cursor: pointer; }
+.at-fichier input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.at-fichier:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.at-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; list-style: none; margin: 0 0 14px; padding: 0; }
+.at-emoji-carte { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--ligne); border-radius: 14px; background: rgba(245, 236, 222, .02); }
+.at-emoji-img { flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 12px; background: #313338; }
+.at-emoji-image { width: 48px; height: 48px; object-fit: contain; }
+.at-emoji-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.at-emoji-nom { display: flex; align-items: center; color: var(--pale); font-weight: 700; }
+.at-emoji-nom input { flex: 0 1 auto; field-sizing: content; min-width: 4ch; max-width: 100%; height: 32px; padding: 0 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--texte); font: inherit; outline: 0; }
+.at-emoji-nom input:hover, .at-emoji-nom input:focus { border-color: var(--ligne-2); background: rgba(245, 236, 222, .03); }
+.at-emoji-nom input.is-invalide { border-color: var(--danger); }
+.at-emoji-txt small { padding-left: 10px; color: var(--pale); font-size: 12px; }
+.at-emoji-actions { display: flex; flex-direction: column; gap: 2px; }
 .at-communaute { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid var(--ligne); background: rgba(245, 236, 222, .02); }
 .at-communaute .at-reglages { margin: 0; }
 
@@ -206,6 +226,11 @@ input.at-champ-nom:focus { border-color: rgba(232, 180, 106, .5); background: rg
 .dc-btn--gris, .dc-btn--lien { background: #4e5058; }
 .dc-btn--vert { background: #248046; }
 .dc-btn--rouge { background: #da373c; }
+/* Émojis dans l'aperçu : taille d'un émoji dans un message Discord */
+.dc-emoji { display: inline-block; width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; }
+.dc-btn .dc-emoji { width: 18px; height: 18px; vertical-align: 0; }
+.dc-emoji:not([src]), .at-emoji-image:not([src]), .at-emoji-mini:not([src]) { border-radius: 6px; background: rgba(255, 255, 255, .08); }
+.dc-emoji.is-manquante, .at-emoji-image.is-manquante { background: rgba(255, 107, 139, .25); }
 .dc-mention { padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, var(--c, #5865f2) 30%, transparent); color: color-mix(in srgb, var(--c, #c9cdfb) 70%, #fff); font-weight: 500; }
 .dc-lien { color: #00a8fc; }
 .dc-spoiler { background: #1e1f22; color: transparent; border-radius: 3px; }

@@ -40,6 +40,8 @@
 const DEPOT = 'mariusboost63-stack/agenda-donnees';
 const FICHIER = 'agenda.json';
 const FICHIER_ATELIER = 'atelier.json';
+// Images des émojis de l'atelier : un fichier par image, nommé par son empreinte (atelier-emojis/<sha256>.png)
+const IMAGE_EMOJI = /^\/depot\/contents\/atelier-emojis\/[0-9a-f]{20}\.(png|gif|webp)$/;
 const DESTINATIONS = { atelier: '../atelier/' }; // pages où revenir après la connexion (sinon l'agenda)
 const PAGE_PAR_DEFAUT = 'https://mvriuus.fr/agenda/';
 const DUREE_SESSION = 30 * 24 * 3600; // secondes
@@ -60,7 +62,7 @@ export default {
       const chemin = url.pathname;
       if (chemin === '/connexion' && req.method === 'GET') return connexion(url, env);
       if (chemin === '/retour' && req.method === 'GET') return await retour(req, url, env, page);
-      if (chemin === '/depot' || chemin === `/depot/contents/${FICHIER}` || chemin === `/depot/contents/${FICHIER_ATELIER}`) return await avecCors(() => depot(req, url, env));
+      if (chemin === '/depot' || chemin === `/depot/contents/${FICHIER}` || chemin === `/depot/contents/${FICHIER_ATELIER}` || IMAGE_EMOJI.test(chemin)) return await avecCors(() => depot(req, url, env));
       if (chemin === '/depot/commits') return await avecCors(() => versions(req, url, env));
       if (chemin === '/rappels/test') return await avecCors(() => rappelTest(req, env, page));
       if (chemin === '/commandes/installer') return await avecCors(() => installerCommandes(req, env));
@@ -1045,6 +1047,9 @@ function erreurDiscord(r) {
     10011: "Ce rôle n'existe plus.",
     30005: 'Ce serveur a atteint la limite de 250 rôles.',
     30013: 'Ce serveur a atteint la limite de 500 salons.',
+    30008: "Ce serveur n'a plus de place pour les émojis (sans boost : 50 fixes et 50 animés).",
+    50045: "L'image de l'émoji est trop lourde (256 Ko au plus).",
+    50138: "L'image de l'émoji est trop lourde (256 Ko au plus).",
     50024: 'Impossible avec ce type de salon.',
     50005: "Ce message a été envoyé par quelqu'un d'autre : le bot ne peut modifier que ses propres messages.",
   };
@@ -1118,6 +1123,8 @@ async function atelierServeur(req, url, env) {
     mfa: d.mfa_level, membres: d.approximate_member_count ?? null, enLigne: d.approximate_presence_count ?? null,
     automod: automod.ok && Array.isArray(automod.donnees) ? automod.donnees.map(r => ({ nom: r.name, type: r.trigger_type, actif: !!r.enabled })) : null,
     bot: { id: moi.donnees.id, admin, position: Math.max(0, ...rolesBot.map(r => r.position)) },
+    niveau: d.premium_tier || 0,
+    emojis: (d.emojis || []).map(e => ({ id: e.id, nom: e.name, anime: !!e.animated })),
     roles: roles.map(r => ({ id: r.id, nom: r.name, couleur: r.color, permissions: r.permissions, position: r.position, separe: !!r.hoist, mentionnable: !!r.mentionable, gere: !!r.managed, botId: (r.tags && r.tags.bot_id) || null })),
     salons: (salons.donnees || []).map(c => ({
       id: c.id, nom: c.name, type: c.type, parent: c.parent_id || null, position: c.position, sujet: c.topic || '',
@@ -1233,6 +1240,14 @@ async function atelierAction(req, env) {
         if (r2.ok) return json({ actif: false, raison: erreurDiscord(r).replace(/\.$/, '') }, 200);
       }
       return reponseDiscord(r, x => ({ actif: !!(x && x.enabled) }));
+    }
+    case 'emoji': {
+      // Image en data URI (PNG, GIF, WebP ou JPEG), 256 Ko au plus pour Discord
+      const nom = String((a.donnees || {}).name || '');
+      const image = String((a.donnees || {}).image || '');
+      if (!/^\w{2,32}$/.test(nom)) return json({ message: "Nom d'émoji invalide : 2 à 32 lettres, chiffres ou _." }, 400);
+      if (image.length > 350000 || !/^data:image\/(png|gif|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(image)) return json({ message: 'Image invalide : PNG, GIF, WebP ou JPEG de 256 Ko au plus.' }, 400);
+      return reponseDiscord(await apiDiscord(env, 'POST', `/guilds/${g}/emojis`, { name: nom, image, roles: [] }), r => ({ id: r.id, nom: r.name, anime: !!r.animated }));
     }
     case 'message': {
       const c = await salonDuServeur(env, g, a.salon);
