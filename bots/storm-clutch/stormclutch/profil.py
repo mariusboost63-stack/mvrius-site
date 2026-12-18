@@ -7,7 +7,7 @@ import discord
 
 from .classement import signaler
 from .niveaux import barre, niveau_de
-from .outils import code_map, echapper, emoji, emoji_libre, nombre, trouver_salon
+from .outils import code_map, echapper, emoji, emoji_bouton, emoji_libre, nombre, trouver_salon
 from .stats import heures
 
 CODE = re.compile(r'^\d{4}-\d{4}-\d{4}$')
@@ -72,7 +72,7 @@ async def profil(bot, i, membre):
 # ---------- /mapcode ----------
 class BoutonCopier(discord.ui.Button):
     def __init__(self, guild=None):
-        super().__init__(label='Copy the code', style=discord.ButtonStyle.primary, custom_id='mc:copier', emoji='📋')
+        super().__init__(label='Copy the code', style=discord.ButtonStyle.primary, custom_id='mc:copier', emoji=emoji_bouton(guild, 'copier'))
 
     async def callback(self, interaction):
         try:

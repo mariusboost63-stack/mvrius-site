@@ -66,6 +66,7 @@ EMOJIS = {
     'bug': ('sc_bug', '🐛'),
     'question': ('sc_question', '❓'),
     'carte': ('sc_map', '🗺️'),
+    'copier': ('sc_copy', '📋'),
     'roles': ('sc_roles', '🎭'),
     'gg_fixe': ('sc_gg', '🎉'),
 }

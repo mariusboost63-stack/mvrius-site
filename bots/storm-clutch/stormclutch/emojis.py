@@ -22,7 +22,7 @@ async def installer(guild):
     ajoutes = []
     for fichier in manquants:
         try:
-            await guild.create_custom_emoji(name=fichier.stem, image=fichier.read_bytes(), reason='Storm Clutch : émojis des rangs')
+            await guild.create_custom_emoji(name=fichier.stem, image=fichier.read_bytes(), reason='Storm Clutch : émojis du bot')
         except discord.Forbidden:
             log.warning("Émojis non ajoutés : le bot n'a pas la permission « Gérer les expressions ».")
             break

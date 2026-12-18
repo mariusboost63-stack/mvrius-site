@@ -26,7 +26,7 @@ from stormclutch.reglement import Reglement
 from stormclutch.duels import Duels, VueDuel
 from stormclutch import emojis
 from stormclutch.niveaux import Niveaux
-from stormclutch.profil import VueMapcode
+from stormclutch.profil import VueMapcode, publier_mapcode
 from stormclutch.signalements import Signalements, VueSignalement
 from stormclutch.tournois import Tournois, VueInscription, VueTableau
 from stormclutch.stats import Stats
@@ -35,7 +35,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.8'  # 2.8 : consignes de Noblaze (panneau Statistiques), code de la map par défaut, panneau map code dans /setup ; 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.9'  # 2.9 : émoji maison sc_copy sur le bouton Copy ; 2.8 : consignes de Noblaze (panneau Statistiques), code de la map par défaut, panneau map code dans /setup ; 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -145,7 +145,7 @@ class StormClutch(discord.Client):
             log.exception('Rôles de niveau : erreur')
 
     async def emojis_rangs(self, guild):
-        """Ajoute les émojis des rangs au serveur s'ils manquent, puis remet le leaderboard à jour avec."""
+        """Ajoute les émojis du bot (rangs, copier) au serveur s'ils manquent, puis met à jour le leaderboard et le panneau du code."""
         try:
             ajoutes = await emojis.installer(guild)
             if not ajoutes:
@@ -156,6 +156,8 @@ class StormClutch(discord.Client):
                 await asyncio.sleep(0.1)
             if self.stock.d['messages'].get('classement'):
                 await self.classement.maj_classement(guild, annoncer=False)
+            if self.stock.d['messages'].get('mapcode'):
+                await publier_mapcode(self, guild, None)
         except Exception:
             log.exception("Émojis des rangs : erreur")
 

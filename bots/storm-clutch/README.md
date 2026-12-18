@@ -1,6 +1,6 @@
 # Bot Storm Clutch
 
-Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur, sauf les candidatures modo (en français). Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard. À chaque démarrage, il ajoute lui-même au serveur les émojis des rangs Bronze, Silver, Gold, Platinum et Diamond (`sc_rank_…`, dans `assets/emojis/`) s'ils n'y sont pas : il faut 5 places d'émojis fixes libres.
+Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur, sauf les candidatures modo (en français). Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard. À chaque démarrage, il ajoute lui-même au serveur ses émojis s'ils n'y sont pas (dans `assets/emojis/`) : les rangs Bronze, Silver, Gold, Platinum et Diamond (`sc_rank_…`) et `sc_copy` (bouton **Copy the code**). Il faut 6 places d'émojis fixes libres.
 
 ## Ce qu'il fait
 
