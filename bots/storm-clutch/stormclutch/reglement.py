@@ -6,6 +6,7 @@ import discord
 
 from .classement import signaler
 from .outils import emoji, emoji_bouton
+from .traductions import entete_choix, langue_membre, rangee_langues
 
 BANNIERE = Path(__file__).resolve().parent.parent / 'assets' / 'regles.png'
 
@@ -153,14 +154,22 @@ class BoutonTraduire(discord.ui.Button):
             await signaler(interaction, erreur)
 
 
-class ChoixLangue(discord.ui.Select):
-    def __init__(self, actuelle=None):
-        options = [discord.SelectOption(label=nom, value=code, emoji=drapeau, default=code == actuelle) for code, (drapeau, nom) in NOMS.items()]
-        super().__init__(placeholder='Choose your language', options=options, min_values=1, max_values=1, custom_id='regle:langue')
+class BoutonLangue(discord.ui.DynamicItem[discord.ui.Button], template=r'regle:(?P<langue>en|fr|es|ar)'):
+    """Bouton drapeau sous le règlement traduit (marche aussi après un redémarrage)."""
+
+    def __init__(self, langue, actuelle=False):
+        drapeau, nom = NOMS[langue]
+        super().__init__(discord.ui.Button(label=nom, emoji=drapeau, custom_id=f'regle:{langue}',
+                                           style=discord.ButtonStyle.primary if actuelle else discord.ButtonStyle.secondary))
+        self.langue = langue
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match):
+        return cls(match['langue'])
 
     async def callback(self, interaction):
         try:
-            await interaction.client.reglement.traduire(interaction, self.values[0])
+            await interaction.client.reglement.traduire(interaction, self.langue)
         except Exception as erreur:  # noqa: BLE001
             await signaler(interaction, erreur)
 
@@ -180,12 +189,13 @@ class VueTraduction(discord.ui.LayoutView):
 
     def __init__(self, guild=None, config=None, langue=None, date=None):
         super().__init__(timeout=None)
-        if config is not None and langue is not None:
+        if config is None:
+            return
+        if langue is not None:
             self.add_item(bloc(guild, config, langue, date))
-        elif config is not None:
-            self.add_item(discord.ui.Container(discord.ui.TextDisplay(f"{emoji(guild, 'regles')} **Choose your language** to read the rules."),
-                                               accent_colour=config['couleur']))
-        self.add_item(discord.ui.ActionRow(ChoixLangue(langue)))
+        else:
+            self.add_item(discord.ui.Container(entete_choix(guild), accent_colour=config['couleur']))
+        self.add_item(rangee_langues(BoutonLangue, langue))
 
 
 class Reglement:
@@ -195,7 +205,7 @@ class Reglement:
         self.stock = bot.stock
 
     def vues(self):
-        return [VueReglement(), VueTraduction()]
+        return [VueReglement()]
 
     @property
     def emplacement(self):
@@ -238,7 +248,9 @@ class Reglement:
             pass
 
     async def choisir(self, i):
-        await i.response.send_message(view=VueTraduction(i.guild, self.config), ephemeral=True)
+        langue = langue_membre(i, self.config)
+        langue = None if langue == 'en' else langue  # le règlement posté est déjà en anglais
+        await i.response.send_message(view=VueTraduction(i.guild, self.config, langue, self.date()), ephemeral=True)
 
     async def traduire(self, i, langue):
         await i.response.edit_message(view=VueTraduction(i.guild, self.config, langue, self.date()))

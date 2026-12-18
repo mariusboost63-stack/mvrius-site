@@ -1,15 +1,16 @@
 """Messages publics en 4 langues (EN, FR, ES, AR) et bouton Translate.
 
 Chaque message public du bot (règles du concours, envoi du rang, code de la map, hall of fame, devenir modo, bienvenue)
-a un bouton Translate : il ouvre en privé un menu des langues, puis affiche le message dans la langue choisie.
+a un bouton Translate : il affiche en privé le message dans la langue de la personne (sinon « Pick your language »),
+avec 4 boutons drapeau pour changer de langue.
 Le message posté dans le salon utilise le même texte, en anglais (en français pour devenir modo).
 """
 import discord
 
 from .outils import code_map, emoji, emoji_bouton, emoji_rang, mention_salon, trouver_salon
+from .visibilite import langue_categorie
 
 NOMS = {'en': ('🇬🇧', 'English'), 'fr': ('🇫🇷', 'Français'), 'es': ('🇪🇸', 'Español'), 'ar': ('🇦🇪', 'العربية')}
-CHOISIR = '🌍 Choose your language · Choisis ta langue · Elige tu idioma · اختر لغتك'
 EMOJIS = ('puce', 'modo', 'alerte', 'sablier', 'etincelles', 'carte', 'clip', 'soumettre', 'acceptee', 'idee', 'fleche', 'eclair',
           'copier', 'chercher', 'regles', 'roles', 'champion', 'trophee')
 
@@ -232,7 +233,34 @@ def langue_defaut(cle):
     return DEFAUT.get(cle, 'en')
 
 
-# ---------- Bouton Translate et menu des langues ----------
+# ---------- Bouton Translate et choix de la langue ----------
+def langue_membre(interaction, config):
+    """La langue de la personne : la seule catégorie de langue qu'elle voit (sans compter celles ouvertes à tous),
+    sinon la langue de son application Discord (Discord n'a pas l'arabe). None si on ne sait pas."""
+    guild, membre = interaction.guild, interaction.user
+    vues = set()
+    if guild is not None and isinstance(membre, discord.Member):
+        for cat in guild.categories:
+            code = langue_categorie(cat, config)
+            salons = cat.channels or [cat]
+            if code and not any(x.permissions_for(guild.default_role).view_channel for x in salons) \
+                    and any(x.permissions_for(membre).view_channel for x in salons):
+                vues.add(code)
+    if len(vues) == 1:
+        return vues.pop()
+    code = str(getattr(interaction, 'locale', '') or '').split('-')[0].lower()
+    return code if code in NOMS and (not vues or code in vues) else None
+
+
+def rangee_langues(fabrique, actuelle):
+    """Une rangée de 4 boutons drapeau (la langue affichée en bleu)."""
+    return discord.ui.ActionRow(*(fabrique(code, code == actuelle) for code in NOMS))
+
+
+def entete_choix(guild):
+    return discord.ui.TextDisplay(f"### {emoji(guild, 'traduire')} Pick your language")
+
+
 class BoutonTraduire(discord.ui.Button):
     def __init__(self, cle, guild=None):
         super().__init__(label='Translate', style=discord.ButtonStyle.secondary, emoji=emoji_bouton(guild, 'traduire'), custom_id=f'tr:{cle}')
@@ -240,53 +268,60 @@ class BoutonTraduire(discord.ui.Button):
 
     async def callback(self, interaction):
         try:
-            await interaction.response.send_message(view=VueLangue(interaction.client, interaction.guild, self.cle),
-                                                    ephemeral=True)
+            bot = interaction.client
+            langue = langue_membre(interaction, bot.config)
+            if langue == langue_defaut(self.cle):
+                langue = None  # le message est déjà dans sa langue : on lui propose les autres
+            await interaction.response.send_message(view=VueLangue(bot, interaction.guild, self.cle, langue), ephemeral=True)
         except Exception as erreur:  # noqa: BLE001
             from .classement import signaler
             await signaler(interaction, erreur)
 
 
-class ChoixLangue(discord.ui.Select):
-    def __init__(self, cle=None, actuelle=None):
-        options = [discord.SelectOption(label=nom, value=f'{cle}:{code}', emoji=drapeau, default=code == actuelle)
-                   for code, (drapeau, nom) in NOMS.items()] if cle else [discord.SelectOption(label='…', value='-')]
-        super().__init__(placeholder=CHOISIR[:150], options=options, min_values=1, max_values=1, custom_id='tr:langue')
+class BoutonLangue(discord.ui.DynamicItem[discord.ui.Button], template=r'tr:(?P<cle>[a-z]+):(?P<langue>en|fr|es|ar)'):
+    """Bouton drapeau sous la traduction (marche aussi après un redémarrage)."""
+
+    def __init__(self, cle, langue, actuelle=False):
+        drapeau, nom = NOMS[langue]
+        super().__init__(discord.ui.Button(label=nom, emoji=drapeau, custom_id=f'tr:{cle}:{langue}',
+                                           style=discord.ButtonStyle.primary if actuelle else discord.ButtonStyle.secondary))
+        self.cle, self.langue = cle, langue
+
+    @classmethod
+    async def from_custom_id(cls, interaction, item, match):
+        return cls(match['cle'], match['langue'])
 
     async def callback(self, interaction):
         try:
-            cle, langue = self.values[0].split(':')
-            if cle not in TEXTES or langue not in NOMS:
+            if self.cle not in TEXTES:
                 return await interaction.response.defer()
-            await interaction.response.edit_message(view=VueLangue(interaction.client, interaction.guild, cle, langue))
+            await interaction.response.edit_message(view=VueLangue(interaction.client, interaction.guild, self.cle, self.langue))
         except Exception as erreur:  # noqa: BLE001
             from .classement import signaler
             await signaler(interaction, erreur)
 
 
 class VueLangue(discord.ui.LayoutView):
-    """Réponse privée : le menu des langues, puis le message dans la langue choisie."""
+    """Réponse privée : le message dans la langue choisie (ou « Pick your language »), et les 4 drapeaux dessous."""
 
     def __init__(self, bot, guild, cle, langue=None):
         super().__init__(timeout=None)
-        elements = []
         if langue:
             titre, texte = rendu(bot, guild, cle, langue)
-            elements += [discord.ui.TextDisplay(f"## {titre}\n{texte}"[:3900]), discord.ui.Separator()]
+            elements = [discord.ui.TextDisplay(f"## {titre}\n{texte}"[:3900]), discord.ui.Separator()]
         else:
-            elements.append(discord.ui.TextDisplay(f"### {CHOISIR}"))
-        elements.append(discord.ui.ActionRow(ChoixLangue(cle, langue)))
+            elements = [entete_choix(guild)]
+        elements.append(rangee_langues(lambda code, actuelle: BoutonLangue(cle, code, actuelle), langue))
         self.add_item(discord.ui.Container(*elements, accent_colour=bot.config['couleur']))
 
 
 class VueTraductions(discord.ui.View):
-    """Enregistrée au démarrage : les boutons Translate et le menu des langues marchent après un redémarrage."""
+    """Enregistrée au démarrage : les boutons Translate marchent après un redémarrage (les drapeaux : BoutonLangue)."""
 
     def __init__(self):
         super().__init__(timeout=None)
         for cle in TEXTES:
             self.add_item(BoutonTraduire(cle))
-        self.add_item(ChoixLangue())
 
 
 def vue(guild, cle):
