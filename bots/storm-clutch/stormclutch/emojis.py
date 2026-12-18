@@ -16,9 +16,14 @@ DOSSIER = Path(__file__).resolve().parent.parent / 'assets' / 'emojis'
 ANCIENS = ('sc_rank_bronze', 'sc_rank_silver', 'sc_rank_gold', 'sc_rank_platinum', 'sc_rank_diamond')
 
 
+def fichiers():
+    """Images des émojis livrés avec le bot (sans les anciens fichiers de rang restés après une mise à jour)."""
+    return sorted(f for f in DOSSIER.glob('*.png') if f.stem not in ANCIENS)
+
+
 def fournis():
     """Noms des émojis livrés avec le bot (sc_rank_bronze_1…)."""
-    return sorted(f.stem for f in DOSSIER.glob('*.png'))
+    return [f.stem for f in fichiers()]
 
 
 async def installer(bot):
@@ -30,7 +35,7 @@ async def installer(bot):
         return []
     EMOJIS_APP.clear()
     EMOJIS_APP.update({e.name: e for e in existants})
-    manquants = [f for f in sorted(DOSSIER.glob('*.png')) if f.stem not in EMOJIS_APP]
+    manquants = [f for f in fichiers() if f.stem not in EMOJIS_APP]
     ajoutes = []
     for fichier in manquants:
         try:
