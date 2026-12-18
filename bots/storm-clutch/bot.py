@@ -34,7 +34,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.4'  # 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.5'  # 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -121,6 +121,7 @@ class StormClutch(discord.Client):
         await self.vocaux.demarrer(guild)
         self.stats.demarrer(guild)
         asyncio.create_task(self.emojis_rangs(guild))
+        asyncio.create_task(self.roles_niveaux(guild))
         if not self.boucle_lancee:
             self.boucle_lancee = True
             asyncio.create_task(self.boucle())
@@ -128,6 +129,13 @@ class StormClutch(discord.Client):
                  len(self.vocaux.createurs(guild)))
         if not self.intents.members:
             log.warning("Server Members Intent désactivé : pas de carte de bienvenue ni de stats d'arrivées.")
+
+    async def roles_niveaux(self, guild):
+        """Crée les rôles de niveau qui manquent (aussi fait par /setup)."""
+        try:
+            await self.niveaux.installer(guild)
+        except Exception:
+            log.exception('Rôles de niveau : erreur')
 
     async def emojis_rangs(self, guild):
         """Ajoute les émojis des rangs au serveur s'ils manquent, puis remet le leaderboard à jour avec."""
@@ -191,6 +199,8 @@ class StormClutch(discord.Client):
         self.vocaux.salon_supprime(salon)
 
     async def on_message(self, message):
+        if await self.lfg.filtrer(message):
+            return
         self.stats.message(message)
         await self.niveaux.message(message)
 

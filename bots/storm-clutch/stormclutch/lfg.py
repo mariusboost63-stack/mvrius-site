@@ -6,10 +6,18 @@ from datetime import datetime, timezone
 import discord
 
 from .classement import VueBase
-from .outils import echapper, emoji, emoji_bouton, emoji_libre, est_modo, salons_langue
+from .aide import commande
+from .outils import echapper, emoji, emoji_bouton, emoji_libre, est_modo, est_modo_membre, est_salon_de, langue_de, salons_langue
 
 log = logging.getLogger('stormclutch')
 DUREE = 3600
+AVERTISSEMENT = 60  # le message « utilise /lfg » disparaît au bout d'une minute
+TEXTE_FILTRE = {
+    'en': "{membre} this channel is only for team searches: use {lfg} to post yours. Your message was deleted.",
+    'fr': "{membre} ce salon sert uniquement aux recherches de mates : utilise {lfg} pour poster la tienne. Ton message a été supprimé.",
+    'es': "{membre} este canal es solo para buscar compañeros: usa {lfg} para publicar tu búsqueda. Tu mensaje fue eliminado.",
+    'ar': "{membre} هذه القناة مخصصة للبحث عن زملاء فقط: استخدم {lfg} لنشر طلبك. تم حذف رسالتك.",
+}
 
 
 class VueLfg(VueBase):
@@ -35,6 +43,8 @@ class Lfg:
         self.bot = bot
         self.config = bot.config
         self.stock = bot.stock
+        self.avertis = {}  # membre → dernier avertissement « utilise /lfg »
+        self.droits_signales = False
 
     @property
     def d(self):
@@ -86,6 +96,35 @@ class Lfg:
 
     def salons(self, guild):
         return salons_langue(guild, 'mates', self.config)
+
+    async def filtrer(self, message):
+        """Salons cherche-mate : seules les cartes /lfg restent. Renvoie True si le message a été supprimé."""
+        salon = message.channel
+        if (message.guild is None or message.author.bot or message.webhook_id or not isinstance(salon, discord.TextChannel)
+                or message.type not in (discord.MessageType.default, discord.MessageType.reply)
+                or not est_salon_de(salon, 'mates', self.config) or est_modo_membre(message.author, self.config)):
+            return False
+        try:
+            await message.delete()
+        except discord.NotFound:
+            return True
+        except discord.HTTPException as erreur:
+            if not self.droits_signales:
+                self.droits_signales = True
+                log.warning("Cherche-mate : impossible de supprimer les messages dans #%s (%s). Donne au bot « Gérer les messages ».",
+                            salon.name, erreur.status)
+            return False
+        maintenant = time.monotonic()
+        if maintenant - self.avertis.get(message.author.id, float('-inf')) < AVERTISSEMENT:
+            return True  # déjà prévenu il y a moins d'une minute
+        self.avertis[message.author.id] = maintenant
+        texte = TEXTE_FILTRE.get(langue_de(salon, self.config), TEXTE_FILTRE['en'])
+        try:
+            await salon.send(f"{emoji(message.guild, 'attention')} " + texte.format(membre=message.author.mention, lfg=commande(self.bot, 'lfg')),
+                             delete_after=AVERTISSEMENT, allowed_mentions=discord.AllowedMentions(users=[message.author]))
+        except discord.HTTPException:
+            pass
+        return True
 
     async def creer(self, i, places, note):
         guild = i.guild

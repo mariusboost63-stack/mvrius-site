@@ -156,8 +156,14 @@ class Niveaux:
             try:
                 await guild.create_role(name=nom, colour=discord.Colour(couleur), reason=f'Level {n} role')
                 crees.append(nom)
-            except (discord.HTTPException, discord.RateLimited):
+            except discord.RateLimited as limite:
+                log.warning('Rôle de niveau « %s » non créé : Discord demande d\'attendre %d s.', nom, limite.retry_after)
                 manquants.append(nom)
+            except discord.HTTPException as erreur:
+                log.warning('Rôle de niveau « %s » non créé (%s %s) : %s', nom, erreur.status, erreur.code, erreur.text)
+                manquants.append(nom)
+        if crees:
+            log.info('Rôles de niveau créés : %s', ', '.join(crees))
         if manquants:
             return f"{emoji(guild, 'attention')} Level roles not created: {', '.join(manquants)}"
         return f"{emoji(guild, 'accepter')} Level roles: " + (f"created {', '.join(crees)}" if crees else 'already there')

@@ -185,6 +185,17 @@ def est_modo(interaction, config):
     return bool(role and isinstance(interaction.user, discord.Member) and role in interaction.user.roles)
 
 
+def est_modo_membre(membre, config):
+    """Modo d'après ses rôles sur le serveur (pour les messages, sans interaction)."""
+    if not isinstance(membre, discord.Member):
+        return False
+    p = membre.guild_permissions
+    if p.administrator or p.manage_guild or p.manage_roles or p.manage_messages:
+        return True
+    role = trouver_role(membre.guild, config['roleModo'])
+    return bool(role and role in membre.roles)
+
+
 def attente(secondes):
     """« 22 h 34 min », « 12 min »."""
     minutes = max(1, round(secondes / 60))
