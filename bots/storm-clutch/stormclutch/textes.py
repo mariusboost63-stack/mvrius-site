@@ -1,14 +1,14 @@
 """Messages fixes postés par /setup (en anglais, comme le serveur)."""
 import discord
 
-from .outils import emoji, emoji_libre, mention_salon
+from .outils import emoji, emoji_rang, mention_salon
 
 
 def _recompenses(guild, config):
     rangs = [r for r in config['rangs'] if r.get('role')]
     if not rangs:
         return ''
-    noms = ' or '.join(f"{emoji_libre(guild, r.get('emojiServeur'), r.get('emoji'))} **{r['nom']}**" for r in rangs)
+    noms = ' or '.join(f"{emoji_rang(guild, r)} **{r['nom']}**" for r in rangs)
     return f"\n\n{emoji(guild, 'etincelles')} **Rewards:** an approved {noms} rank gives you the matching role and access to its private voice."
 
 

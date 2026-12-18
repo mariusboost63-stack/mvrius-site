@@ -59,13 +59,13 @@ DEFAUT = {
     },
     'roleModo': 'Moderator',
     # Du plus bas au plus haut. « role » : rôle donné quand une soumission de ce rang est acceptée.
-    # « emojiServeur » : émoji du serveur à utiliser (sinon « emoji »).
+    # « emojiServeur » : émoji du serveur à utiliser (sinon « emoji »). Les sc_rank_* sont ajoutés au serveur par le bot.
     'rangs': [
-        {'nom': 'Bronze', 'emoji': '🟫'},
-        {'nom': 'Silver', 'emoji': '⬜'},
-        {'nom': 'Gold', 'emoji': '🟨'},
-        {'nom': 'Platinum', 'emoji': '💠'},
-        {'nom': 'Diamond', 'emoji': '🔷'},
+        {'nom': 'Bronze', 'emoji': '🟫', 'emojiServeur': 'sc_rank_bronze'},
+        {'nom': 'Silver', 'emoji': '⬜', 'emojiServeur': 'sc_rank_silver'},
+        {'nom': 'Gold', 'emoji': '🟨', 'emojiServeur': 'sc_rank_gold'},
+        {'nom': 'Platinum', 'emoji': '💠', 'emojiServeur': 'sc_rank_platinum'},
+        {'nom': 'Diamond', 'emoji': '🔷', 'emojiServeur': 'sc_rank_diamond'},
         {'nom': 'Elite', 'emoji': '🔥', 'emojiServeur': 'sc_fire'},
         {'nom': 'Champion', 'emoji': '🏆', 'emojiServeur': 'sc_champion'},
         {'nom': 'Unreal', 'emoji': '💎', 'emojiServeur': 'sc_unreal', 'role': 'Unreal'},

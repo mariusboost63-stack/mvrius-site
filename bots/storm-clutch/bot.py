@@ -23,6 +23,7 @@ from stormclutch.lfg import Lfg, VueLfg
 from stormclutch.outils import trouver_salon
 from stormclutch.reglement import Reglement
 from stormclutch.duels import Duels, VueDuel
+from stormclutch import emojis
 from stormclutch.niveaux import Niveaux
 from stormclutch.profil import VueMapcode
 from stormclutch.signalements import Signalements, VueSignalement
@@ -33,7 +34,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.3'  # 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.4'  # 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -119,6 +120,7 @@ class StormClutch(discord.Client):
                 log.error('Discord refuse les commandes slash (%s %s) : %s', erreur.status, erreur.code, erreur.text)
         await self.vocaux.demarrer(guild)
         self.stats.demarrer(guild)
+        asyncio.create_task(self.emojis_rangs(guild))
         if not self.boucle_lancee:
             self.boucle_lancee = True
             asyncio.create_task(self.boucle())
@@ -126,6 +128,21 @@ class StormClutch(discord.Client):
                  len(self.vocaux.createurs(guild)))
         if not self.intents.members:
             log.warning("Server Members Intent désactivé : pas de carte de bienvenue ni de stats d'arrivées.")
+
+    async def emojis_rangs(self, guild):
+        """Ajoute les émojis des rangs au serveur s'ils manquent, puis remet le leaderboard à jour avec."""
+        try:
+            ajoutes = await emojis.installer(guild)
+            if not ajoutes:
+                return
+            for _ in range(100):  # le serveur confirme les nouveaux émojis par la passerelle
+                if all(discord.utils.get(guild.emojis, name=nom) for nom in ajoutes):
+                    break
+                await asyncio.sleep(0.1)
+            if self.stock.d['messages'].get('classement'):
+                await self.classement.maj_classement(guild, annoncer=False)
+        except Exception:
+            log.exception("Émojis des rangs : erreur")
 
     # ---------- Boucle : giveaways, mates, compteurs, YouTube, bilan de la semaine ----------
     async def boucle(self):

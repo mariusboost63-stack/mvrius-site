@@ -7,7 +7,8 @@ from pathlib import PurePosixPath
 import discord
 
 from . import textes
-from .outils import (echapper, emoji, emoji_bouton, emoji_libre, emojis_manquants, est_modo, mention_salon, nombre,
+from .emojis import fournis
+from .outils import (echapper, emoji, emoji_bouton, emoji_rang, emojis_manquants, est_modo, mention_salon, nombre,
                      nouvel_id, trouver_role, trouver_salon)
 
 log = logging.getLogger('stormclutch')
@@ -91,7 +92,7 @@ class ModalSoumission(ModalBase):
         super().__init__(title='Submit your rank', custom_id='sc:soumission', timeout=1800)
         self.cl = cl
         score = cl.config['score']
-        options = [discord.SelectOption(label=r['nom'], value=r['nom'], emoji=emoji_libre(guild, r.get('emojiServeur'), r.get('emoji'), bouton=True))
+        options = [discord.SelectOption(label=r['nom'], value=r['nom'], emoji=emoji_rang(guild, r, bouton=True))
                    for r in reversed(cl.config['rangs'])]
         self.rang = discord.ui.Select(placeholder='Pick your rank', options=options, min_values=1, max_values=1)
         self.score = discord.ui.TextInput(placeholder='e.g. 1250', required=bool(score['obligatoire']), max_length=13)
@@ -151,7 +152,7 @@ class Classement:
         r = self.rang(nom)
         if not r:
             return echapper(nom)
-        icone = emoji_libre(guild, r.get('emojiServeur'), r.get('emoji'))
+        icone = emoji_rang(guild, r)
         return f"{icone} {r['nom']}" if icone else r['nom']
 
     def texte_score(self, valeur):
@@ -456,7 +457,7 @@ class Classement:
         for r in c['rangs']:
             if r.get('role') and trouver_role(guild, r['role']) is None:
                 lignes.append(f"{emoji(guild, 'attention')} Role « {r['role']} » not found")
-        manquants = emojis_manquants(guild, [r.get('emojiServeur') for r in c['rangs']] + list(c['plateformes'].values()))
+        manquants = emojis_manquants(guild, [r.get('emojiServeur') for r in c['rangs']] + fournis() + list(c['plateformes'].values()))
         if manquants:
             lignes.append(f"{emoji(guild, 'attention')} {len(manquants)} server emoji(s) missing, standard ones used instead: " + ', '.join(manquants[:12]))
         return lignes

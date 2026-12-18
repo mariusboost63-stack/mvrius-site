@@ -1,6 +1,6 @@
 # Bot Storm Clutch
 
-Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur, sauf les candidatures modo (en français). Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard.
+Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur, sauf les candidatures modo (en français). Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard. À chaque démarrage, il ajoute lui-même au serveur les émojis des rangs Bronze, Silver, Gold, Platinum et Diamond (`sc_rank_…`, dans `assets/emojis/`) s'ils n'y sont pas : il faut 5 places d'émojis fixes libres.
 
 ## Ce qu'il fait
 
@@ -125,7 +125,7 @@ Pour que les vocaux, les giveaways et les vidéos YouTube marchent, le bot doit 
 
 - Si ton hébergeur a une page de variables d'environnement, mets-y `DISCORD_TOKEN` au lieu d'un fichier `.env`.
 - Les données (soumissions, classement, vocaux, stats, giveaways, candidatures, chaînes YouTube, niveaux, duels, tournois, signalements) sont dans `data/donnees.json`. Garde ce fichier d'un redémarrage à l'autre, et fais-en une copie de temps en temps.
-- Le dossier `assets/` (fond et polices de la carte de bienvenue) doit être envoyé avec le reste.
+- Le dossier `assets/` (carte de bienvenue, bannière du règlement, émojis des rangs) doit être envoyé avec le reste.
 
 ## Réglages (facultatif)
 

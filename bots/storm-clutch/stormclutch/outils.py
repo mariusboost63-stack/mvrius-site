@@ -99,6 +99,16 @@ def emoji_libre(guild, nom, secours, bouton=False):
     return secours or None
 
 
+def nom_emoji_rang(r):
+    """Émoji du serveur d'un rang : « emojiServeur », sinon sc_rank_<nom> (émojis livrés avec le bot)."""
+    return r.get('emojiServeur') or 'sc_rank_' + ''.join(c if c.isalnum() else '_' for c in sans_accents(r['nom']))
+
+
+def emoji_rang(guild, r, bouton=False):
+    """Émoji d'un rang : celui du serveur s'il existe, sinon l'émoji standard."""
+    return emoji_libre(guild, nom_emoji_rang(r), r.get('emoji'), bouton)
+
+
 def emojis_manquants(guild, autres=()):
     noms = {nom for nom, _ in EMOJIS.values()} | {n for n in autres if n}
     return sorted(n for n in noms if _emoji_serveur(guild, n) is None)
