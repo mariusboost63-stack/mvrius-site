@@ -1,7 +1,7 @@
 """Commandes slash.
 
-Pour tous : /help, /submit, /rank, /top, /lfg, /stats.
-Modos : /setup, /rules, /lb (set, remove, season-end), /announce, /giveaway (start, end, reroll), /youtube (add, remove, list).
+Pour tous : /help, /submit, /rank, /top, /lfg, /stats, /profile, /level, /levels, /mapcode, /report (et « Report message »), /duel, /duels.
+Modos : /setup, /rules, /mapcode-set, /tournament, /lb (set, remove, season-end), /announce, /giveaway (start, end, reroll), /youtube (add, remove, list).
 """
 import logging
 from typing import Optional
@@ -10,6 +10,8 @@ import discord
 from discord import app_commands
 
 from .aide import aide
+from .profil import fixer_mapcode, mapcode, profil
+from .tournois import FORMATS
 from .classement import ModalSoumission
 from .outils import attente, echapper, emoji, est_modo, salons_langue, trouver_role, trouver_salon
 
@@ -75,7 +77,93 @@ def creer_commandes(bot):
     async def help_(i: discord.Interaction):
         await aide(bot, i)
 
+    @app_commands.command(name='profile', description='Your player card (or someone else’s)')
+    @app_commands.describe(player='Player (you by default)')
+    @app_commands.guild_only()
+    async def profile(i: discord.Interaction, player: Optional[discord.Member] = None):
+        await profil(bot, i, player or i.user)
+
+    @app_commands.command(name='level', description='Your activity level and XP (or someone else’s)')
+    @app_commands.describe(player='Player (you by default)')
+    @app_commands.guild_only()
+    async def level(i: discord.Interaction, player: Optional[discord.Member] = None):
+        await bot.niveaux.commande(i, player or i.user)
+
+    @app_commands.command(name='levels', description='The most active members and the level roles')
+    @app_commands.guild_only()
+    async def levels(i: discord.Interaction):
+        await bot.niveaux.classement(i)
+
+    @app_commands.command(name='mapcode', description='The Storm Clutch map code, ready to copy')
+    @app_commands.guild_only()
+    async def mapcode_(i: discord.Interaction):
+        await mapcode(bot, i)
+
+    @app_commands.command(name='report', description='Report a member to the moderators (only they will see it)')
+    @app_commands.describe(player='Member to report', reason='What happened', proof='Screenshot (optional)')
+    @app_commands.guild_only()
+    async def report(i: discord.Interaction, player: discord.Member, reason: app_commands.Range[str, 3, 500],
+                     proof: Optional[discord.Attachment] = None):
+        await bot.signalements.commande(i, player, reason, proof)
+
+    @app_commands.context_menu(name='Report message')
+    @app_commands.guild_only()
+    async def report_message(i: discord.Interaction, message: discord.Message):
+        await bot.signalements.depuis_message(i, message)
+
+    @app_commands.command(name='duel', description='Challenge a player to a 1v1')
+    @app_commands.describe(opponent='Who you want to fight', note='Mode, rules… (optional)')
+    @app_commands.guild_only()
+    async def duel(i: discord.Interaction, opponent: discord.Member, note: Optional[app_commands.Range[str, 1, 200]] = None):
+        await bot.duels.defier(i, opponent, note)
+
+    @app_commands.command(name='duels', description='The 1v1 Elo ranking')
+    @app_commands.guild_only()
+    async def duels(i: discord.Interaction):
+        await bot.duels.classement(i)
+
     # ---------- Modos ----------
+    @app_commands.command(name='mapcode-set', description='Save the map code shown by /mapcode (moderators)')
+    @app_commands.describe(code='Island code, like 1234-5678-9012', link='Page of the map on fortnite.com (optional)')
+    @app_commands.guild_only()
+    @app_commands.default_permissions(manage_roles=True)
+    async def mapcode_set(i: discord.Interaction, code: app_commands.Range[str, 14, 14], link: Optional[app_commands.Range[str, 9, 300]] = None):
+        if not await refuser_non_modo(i):
+            await fixer_mapcode(bot, i, code, link)
+
+    tournoi = app_commands.Group(name='tournament', description='Tournaments (moderators)', guild_only=True, default_permissions=MODOS)
+
+    @tournoi.command(name='create', description='Open registrations for a tournament in this channel')
+    @app_commands.describe(name='Tournament name', size='Max players or teams', team_size='Players per team',
+                           prize='Prize (optional)', starts='When it starts, e.g. Saturday 8 PM CET (optional)')
+    @app_commands.choices(size=[app_commands.Choice(name=str(n), value=n) for n in (4, 8, 16, 32)],
+                          team_size=[app_commands.Choice(name=f'{nom} ({n})', value=n) for n, nom in FORMATS.items()])
+    async def to_create(i: discord.Interaction, name: app_commands.Range[str, 2, 60], size: app_commands.Choice[int],
+                        team_size: app_commands.Choice[int], prize: Optional[app_commands.Range[str, 1, 100]] = None,
+                        starts: Optional[app_commands.Range[str, 1, 80]] = None):
+        if not await refuser_non_modo(i):
+            await bot.tournois.creer(i, name, size.value, team_size.value, prize, starts)
+
+    @tournoi.command(name='start', description='Close registrations and post the bracket')
+    async def to_start(i: discord.Interaction):
+        if not await refuser_non_modo(i):
+            await bot.tournois.lancer(i)
+
+    @tournoi.command(name='cancel', description='Cancel the tournament')
+    async def to_cancel(i: discord.Interaction):
+        if not await refuser_non_modo(i):
+            await bot.tournois.annuler(i)
+
+    async def to_equipes(i: discord.Interaction, courant: str):
+        return [app_commands.Choice(name=n, value=k) for n, k in bot.tournois.choix_equipes() if courant.lower() in n.lower()][:25]
+
+    @tournoi.command(name='remove', description='Remove a registration (before the start)')
+    @app_commands.describe(entry='Player or team')
+    @app_commands.autocomplete(entry=to_equipes)
+    async def to_remove(i: discord.Interaction, entry: int):
+        if not await refuser_non_modo(i):
+            await bot.tournois.retirer(i, entry)
+
     @app_commands.command(name='rules', description='Post the server rules in this channel, with a Translate button (moderators)')
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_roles=True)
@@ -93,7 +181,7 @@ def creer_commandes(bot):
         guild = i.guild
         lignes = []
         for nom, etape in (('Leaderboard', cl.installer), ('Applications', bot.candidatures.installer), ('Forums', bot.forums.installer),
-                           ('Stat counters', bot.stats.installer)):
+                           ('Level roles', bot.niveaux.installer), ('Stat counters', bot.stats.installer)):
             try:
                 resultat = await etape(guild)
             except discord.RateLimited as limite:
@@ -226,6 +314,7 @@ def creer_commandes(bot):
         lignes = [f"{emoji(i.guild, 'live')} [{echapper(x['nom'])}](https://www.youtube.com/channel/{cid})" for cid, x in bot.youtube.d.items()]
         await i.response.send_message('\n'.join(lignes) or 'No channel followed yet: `/youtube add`.', ephemeral=True, suppress_embeds=True)
 
-    for commande in (help_, submit, rank, top, lfg, stats, setup, rules, lb, announce, giveaway, youtube):
+    for commande in (help_, submit, rank, top, lfg, stats, profile, level, levels, mapcode_, report, report_message, duel, duels,
+                     setup, rules, mapcode_set, tournoi, lb, announce, giveaway, youtube):
         bot.tree.add_command(commande)
 

@@ -20,6 +20,12 @@ def vide():
         'forums': {},  # id du fil → statut de la suggestion ou du bug
         'candidatures': {},  # id → candidature modo
         'youtube': {},  # id de la chaîne → {nom, vus}
+        'niveaux': {},  # id du membre → {xp, dernier}
+        'duels': {'joueurs': {}, 'actifs': {}},  # Elo et bilan par joueur ; défis en cours (id du message → duel)
+        'tournoi': None,  # tournoi en cours (un à la fois)
+        'signalements': {},  # id du message dans #mods → signalement
+        'profils': {},  # id du membre → {giveaways, tournois} gagnés
+        'map': {},  # code de la map (/mapcode-set)
     }
 
 

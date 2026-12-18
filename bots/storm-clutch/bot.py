@@ -22,13 +22,18 @@ from stormclutch.hebdo import Hebdo
 from stormclutch.lfg import Lfg, VueLfg
 from stormclutch.outils import trouver_salon
 from stormclutch.reglement import Reglement
+from stormclutch.duels import Duels, VueDuel
+from stormclutch.niveaux import Niveaux
+from stormclutch.profil import VueMapcode
+from stormclutch.signalements import Signalements, VueSignalement
+from stormclutch.tournois import Tournois, VueInscription, VueTableau
 from stormclutch.stats import Stats
 from stormclutch.stockage import Stockage
 from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.2'  # 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.3'  # 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -61,6 +66,10 @@ class StormClutch(discord.Client):
         self.youtube = Youtube(self)
         self.hebdo = Hebdo(self)
         self.reglement = Reglement(self)
+        self.niveaux = Niveaux(self)
+        self.duels = Duels(self)
+        self.signalements = Signalements(self)
+        self.tournois = Tournois(self)
         self.ids_commandes = {}  # nom → id, pour les commandes cliquables de /help
         self.serveur_id = None
         self.commandes_envoyees = False
@@ -75,6 +84,8 @@ class StormClutch(discord.Client):
         self.add_view(VueLfg(self))
         self.add_view(VuePostuler(self))
         for vue in self.forums.vues() + self.reglement.vues():
+            self.add_view(vue)
+        for vue in (VueDuel(self), VueSignalement(self), VueInscription(self), VueTableau(self), VueMapcode()):
             self.add_view(vue)
         self.add_dynamic_items(BoutonAvis, BoutonCandidature)
         creer_commandes(self)
@@ -123,7 +134,7 @@ class StormClutch(discord.Client):
         while not self.is_closed():
             guild = self.serveur
             maintenant = time.monotonic()
-            taches = [self.giveaways.tic, self.lfg.tic]
+            taches = [self.giveaways.tic, self.lfg.tic, self.duels.tic]
             if maintenant - derniers['long'] >= self.rythme['long']:
                 derniers['long'] = maintenant
                 self.stats.tic()
@@ -134,9 +145,15 @@ class StormClutch(discord.Client):
                         await tache(guild)
                     except Exception:  # noqa: BLE001 — la boucle continue quoi qu'il arrive
                         log.exception('Boucle : %s', getattr(tache, '__qualname__', tache))
-            if self.stock.sale and maintenant - derniers['moyen'] >= self.rythme['moyen']:
+            if maintenant - derniers['moyen'] >= self.rythme['moyen']:
                 derniers['moyen'] = maintenant
-                self.stock.sauver()
+                if guild is not None:
+                    try:
+                        await self.niveaux.vocal(guild)
+                    except Exception:  # noqa: BLE001
+                        log.exception('Boucle : XP en vocal')
+                if self.stock.sale:
+                    self.stock.sauver()
             await asyncio.sleep(self.rythme['court'])
 
     async def close(self):
@@ -158,6 +175,7 @@ class StormClutch(discord.Client):
 
     async def on_message(self, message):
         self.stats.message(message)
+        await self.niveaux.message(message)
 
     async def on_member_join(self, membre):
         if membre.guild.id == self.serveur_id:

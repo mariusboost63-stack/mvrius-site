@@ -48,6 +48,18 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 **Règlement** : `/rules` poste le règlement du serveur dans le salon où tu tapes la commande, en Components V2 avec une bannière en haut. En dessous, un bouton **Translate** ouvre un menu (English, Français, Español, العربية) : chacun lit le règlement dans sa langue, en privé. Retaper `/rules` dans le même salon met le message à jour, sans le reposter.
 
+**Niveaux** : chaque message rapporte 15 à 25 XP (une fois par minute au plus), et chaque minute en vocal à plusieurs rapporte 5 XP (pas seul, pas en sourdine, pas dans le salon AFK). `/setup` crée les rôles de niveau : **⚡ Spark · Lvl 5**, **🌩️ Thunder · Lvl 10**, **🌪️ Tornado · Lvl 20**, **🌀 Cyclone · Lvl 35**, **👑 Storm Legend · Lvl 50**. Le bot donne le rôle le plus haut atteint, retire les plus bas, et félicite le membre dans le salon où il vient d'écrire. `/level` montre ton niveau, `/levels` les plus actifs.
+
+**Profil** : `/profile [player]` affiche une carte avec l'avatar : place au leaderboard, niveau et rôle, Elo des duels, plateformes et région, activité des 30 derniers jours, giveaways et tournois gagnés.
+
+**Code de la map** : un modo l'enregistre avec `/mapcode-set code [link]` (format `1234-5678-9012`). `/mapcode` le poste avec le mode d'emploi, un bouton **Copy** (le code seul, facile à copier sur mobile) et le lien vers la page de la map.
+
+**Signalements** : `/report player reason [proof]`, ou clic droit sur un message → Applications → **Report message**. Le signalement arrive dans 🛡️・mods (avec l'extrait et le lien du message), avec **Handled** et **Dismiss**. La personne qui a signalé reçoit la réponse en message privé. Un signalement par minute et par personne.
+
+**Duels** : `/duel opponent [note]` lance un défi en 1v1. L'adversaire clique **Accept**, puis chacun clique le gagnant : si les deux sont d'accord, le résultat compte ; sinon un modo tranche en cliquant le gagnant. Classement Elo (départ à 1 000) avec `/duels`. Un défi expire après 15 minutes, un duel sans résultat après 3 heures.
+
+**Tournois** : `/tournament create name size team_size [prize] [starts]` poste une carte d'inscription dans le salon (Solo, Duos, Trios ou Squads ; 4 à 32 places). En équipe, le capitaine donne un nom et choisit ses coéquipiers dans un formulaire. `/tournament start` tire le tableau au sort (qualifiés d'office si le nombre n'est pas une puissance de 2), annonce chaque tour en mentionnant les joueurs, et les modos donnent le vainqueur de chaque match dans le menu sous le tableau. Le champion est annoncé dans 🌟・hall-of-fame. `/tournament remove` retire une équipe, `/tournament cancel` annule.
+
 **Aide** : `/help` montre à chacun, en privé, ce qu'il peut faire avec le bot (commandes cliquables). Les modos voient aussi les commandes du staff.
 
 **Candidatures modo** : un panneau « Devenir modérateur » dans 🛡️・devenir-modo, avec un bouton **Postuler** qui ouvre un formulaire de 5 questions. La candidature arrive dans 🛡️・mods avec **Accepter** et **Refuser** (avec une raison), et le candidat reçoit la réponse en message privé. Une seule candidature en cours par personne. Le rôle Moderator n'est pas donné automatiquement : c'est à vous de le donner.
@@ -64,8 +76,14 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 | `/top [platform] [region]` | Tout le monde : classement filtré. |
 | `/lfg players [note]` | Tout le monde, dans les salons cherche-mate. |
 | `/stats` | Tout le monde : activité des 7 derniers jours. |
-| `/setup` | Modos : poste ou met à jour tous les messages du bot, crée les tags des forums et les compteurs, et dit ce qui manque (salons, rôles, émojis). |
+| `/profile [player]` · `/level [player]` · `/levels` | Tout le monde : profil, niveau, classement des niveaux. |
+| `/mapcode` | Tout le monde : code de la map avec bouton Copy. |
+| `/report player reason [proof]` · clic droit → **Report message** | Tout le monde : signaler aux modos. |
+| `/duel opponent [note]` · `/duels` | Tout le monde : défi 1v1, classement Elo. |
+| `/setup` | Modos : poste ou met à jour tous les messages du bot, crée les tags des forums, les rôles de niveau et les compteurs, et dit ce qui manque (salons, rôles, émojis). |
 | `/rules` | Modos : poste (ou met à jour) le règlement dans ce salon. |
+| `/mapcode-set code [link]` | Modos : enregistre le code de la map. |
+| `/tournament create` · `start` · `remove` · `cancel` | Modos. |
 | `/lb set` · `/lb remove` | Modos : placer ou retirer un joueur à la main. |
 | `/lb season-end` | Modos : podium dans le hall of fame, puis classement vidé (les rôles restent). |
 | `/announce type [ping] [image]` | Modos : annonce dans les 4 langues. |
@@ -83,14 +101,14 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
      🏆 /submit your rank: a mod checks it, you climb the leaderboard and unlock Unreal or Prestige.
      🎙️ Join ➕ Create a voice to get your own channel.
-     🎮 /lfg to find mates · 🎁 giveaways · 📊 /stats
-     🌟 New #1s, the clip of the week and season podiums in the hall of fame.
+     ⚔️ /duel 1v1 with Elo · 🏟️ tournaments · 🎁 giveaways
+     ⚡ Chat and talk to level up and unlock roles.
 
-     /help · /submit · /rank · /lfg
+     /help · /profile · /mapcode · /lfg
      ```
 2. **Invitation.** Ouvre cette adresse, en remplaçant `ID` par l'Application ID (General Information) :
    `https://discord.com/oauth2/authorize?client_id=ID&scope=bot%20applications.commands&permissions=8`
-   Ensuite, dans Paramètres du serveur → Rôles, place le rôle du bot **au-dessus** de Prestige et Unreal, sinon il ne peut pas les donner.
+   Ensuite, dans Paramètres du serveur → Rôles, place le rôle du bot **au-dessus** de Prestige, Unreal et des rôles de niveau, sinon il ne peut pas les donner.
 3. **Lancement** (Python 3.10 ou plus) :
    ```bash
    pip install -r requirements.txt
@@ -99,14 +117,14 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
    ```bash
    python bot.py
    ```
-4. **Sur Discord**, un modo tape `/rules` dans le salon du règlement, puis `/setup`. Le bot poste les messages, crée les tags et les compteurs, et dit ce qui manque. Relance `/setup` après avoir renommé ou ajouté des salons.
+4. **Sur Discord**, un modo tape `/rules` dans le salon du règlement, puis `/setup`. Le bot poste les messages, crée les tags, les rôles de niveau et les compteurs, et dit ce qui manque. Relance `/setup` après avoir renommé ou ajouté des salons. Enregistre le code de la map avec `/mapcode-set`.
 
 ## Hébergement
 
 Pour que les vocaux, les giveaways et les vidéos YouTube marchent, le bot doit tourner **24 h/24**. Trois possibilités : un PC toujours allumé, un petit serveur (VPS), ou un hébergeur de bots Discord qui accepte Python.
 
 - Si ton hébergeur a une page de variables d'environnement, mets-y `DISCORD_TOKEN` au lieu d'un fichier `.env`.
-- Les données (soumissions, classement, vocaux, stats, giveaways, candidatures, chaînes YouTube) sont dans `data/donnees.json`. Garde ce fichier d'un redémarrage à l'autre, et fais-en une copie de temps en temps.
+- Les données (soumissions, classement, vocaux, stats, giveaways, candidatures, chaînes YouTube, niveaux, duels, tournois, signalements) sont dans `data/donnees.json`. Garde ce fichier d'un redémarrage à l'autre, et fais-en une copie de temps en temps.
 - Le dossier `assets/` (fond et polices de la carte de bienvenue) doit être envoyé avec le reste.
 
 ## Réglages (facultatif)
@@ -122,5 +140,6 @@ Copie `config.exemple.json` en `config.json` et modifie ce que tu veux :
 - `plateformes` (rôle → émoji du serveur) et `regions` : pour `/lfg` et `/top`.
 - `bilan` : jour (`0` = lundi) et heure UTC du bilan de la semaine.
 - `youtube` : chaînes suivies dès le démarrage (en plus de celles ajoutées avec `/youtube add`).
+- `niveaux` : `roles` (liste de `[niveau, nom, couleur]`) et `annonce` (`false` pour ne pas féliciter à chaque niveau). Renommer un rôle ici crée un nouveau rôle au prochain `/setup`.
 
 Les modos sont les membres qui ont le rôle « Moderator », ou la permission Gérer les rôles, Gérer le serveur ou Administrateur.

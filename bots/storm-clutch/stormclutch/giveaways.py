@@ -134,6 +134,7 @@ class Giveaways:
         if not nouveaux:
             return await i.response.send_message('Nobody left to draw.', ephemeral=True)
         g['gagnants_ids'] += nouveaux
+        self.compter(nouveaux)
         self.stock.sauver()
         await i.response.defer(ephemeral=True, thinking=True)
         await self.annoncer(guild, g, nouveaux, relance=True)
@@ -142,6 +143,12 @@ class Giveaways:
                               ephemeral=True)
 
     # ---------- Tirage ----------
+    def compter(self, gagnants):
+        """Giveaways gagnés, pour /profile."""
+        for u in gagnants:
+            p = self.stock.d['profils'].setdefault(str(u), {})
+            p['giveaways'] = p.get('giveaways', 0) + 1
+
     @staticmethod
     def tirer(guild, candidats, n):
         presents = [u for u in candidats if guild.get_member(u) is not None or not guild.chunked]
@@ -151,6 +158,7 @@ class Giveaways:
         g = self.d[cle]
         g['fini'] = True
         g['gagnants_ids'] = self.tirer(guild, g['participants'], g['gagnants'])
+        self.compter(g['gagnants_ids'])
         self.stock.sauver()
         await self.maj_message(guild, cle)
         await self.annoncer(guild, g, g['gagnants_ids'])

@@ -46,6 +46,17 @@ DEFAUT = {
     # Bilan de la semaine (stats, clip de la semaine, récap du leaderboard) : jour (0 = lundi) et heure UTC
     'bilan': {'jour': 0, 'heure': 9},
     'youtube': [],  # chaînes YouTube suivies au départ (on peut aussi en ajouter avec /youtube add)
+    # Niveaux d'activité : [niveau, nom du rôle, couleur]. /setup crée les rôles qui manquent ; un membre garde le plus haut atteint.
+    'niveaux': {
+        'roles': [
+            [5, '⚡ Spark · Lvl 5', '#FFD166'],
+            [10, '🌩️ Thunder · Lvl 10', '#38BDF8'],
+            [20, '🌪️ Tornado · Lvl 20', '#8B5CF6'],
+            [35, '🌀 Cyclone · Lvl 35', '#E879F9'],
+            [50, '👑 Storm Legend · Lvl 50', '#F59E0B'],
+        ],
+        'annonce': True,  # message « GG, level 5 » là où le membre a écrit
+    },
     'roleModo': 'Moderator',
     # Du plus bas au plus haut. « role » : rôle donné quand une soumission de ce rang est acceptée.
     # « emojiServeur » : émoji du serveur à utiliser (sinon « emoji »).
