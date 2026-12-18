@@ -66,9 +66,10 @@ DEFAUT = {
     # « emojiServeur » : émoji à utiliser (sinon « emoji »). Les sc_rank_* (vraies icônes Fortnite) sont livrés avec le bot.
     'rangs': [
         *({'nom': f'{palier} {chiffre}', 'emoji': emoji, 'emojiServeur': f'sc_rank_{palier.lower()}_{n}'}
-          for palier, emoji in (('Bronze', '🟫'), ('Silver', '⬜'), ('Gold', '🟨'), ('Platinum', '💠'), ('Diamond', '🔷'),
-                                ('Elite', '🔥'), ('Champion', '🏆'))
+          for palier, emoji in (('Bronze', '🟫'), ('Silver', '⬜'), ('Gold', '🟨'), ('Platinum', '💠'), ('Diamond', '🔷'))
           for n, chiffre in ((1, 'I'), (2, 'II'), (3, 'III'))),
+        {'nom': 'Elite', 'emoji': '🔥', 'emojiServeur': 'sc_rank_elite'},
+        {'nom': 'Champion', 'emoji': '🏆', 'emojiServeur': 'sc_rank_champion'},
         {'nom': 'Unreal', 'emoji': '💎', 'emojiServeur': 'sc_rank_unreal', 'role': 'Unreal'},
         {'nom': 'Prestige', 'emoji': '⭐', 'emojiServeur': 'sc_prestige', 'role': 'Prestige'},
     ],

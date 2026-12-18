@@ -14,11 +14,13 @@ log = logging.getLogger('stormclutch')
 DOSSIER = Path(__file__).resolve().parent.parent / 'assets' / 'emojis'
 # Anciens émojis de rang que le bot ajoutait au serveur (avant les vraies icônes) : retirés pour libérer leurs places.
 ANCIENS = ('sc_rank_bronze', 'sc_rank_silver', 'sc_rank_gold', 'sc_rank_platinum', 'sc_rank_diamond')
+# Émojis de l'application de la 3.4 (Elite et Champion avec des divisions) : retirés de l'application.
+OBSOLETES = tuple(f'sc_rank_{r}_{n}' for r in ('elite', 'champion') for n in (1, 2, 3))
 
 
 def fichiers():
     """Images des émojis livrés avec le bot (sans les anciens fichiers de rang restés après une mise à jour)."""
-    return sorted(f for f in DOSSIER.glob('*.png') if f.stem not in ANCIENS)
+    return sorted(f for f in DOSSIER.glob('*.png') if f.stem not in ANCIENS + OBSOLETES)
 
 
 def fournis():
@@ -34,7 +36,15 @@ async def installer(bot):
         log.warning("Émojis du bot (rangs, copier, traduire) non chargés : %s. Les émojis standard sont utilisés.", erreur)
         return []
     EMOJIS_APP.clear()
-    EMOJIS_APP.update({e.name: e for e in existants})
+    for e in existants:
+        if e.name not in OBSOLETES:
+            EMOJIS_APP[e.name] = e
+            continue
+        try:
+            await e.delete()
+            log.info("Émoji %s retiré de l'application (remplacé)", e.name)
+        except discord.HTTPException as erreur:
+            log.warning("Émoji %s non retiré de l'application (%s %s)", e.name, erreur.status, erreur.code)
     manquants = [f for f in fichiers() if f.stem not in EMOJIS_APP]
     ajoutes = []
     for fichier in manquants:

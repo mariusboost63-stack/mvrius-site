@@ -183,9 +183,13 @@ class Classement:
         return next((k for k, r in enumerate(self.config['rangs']) if r['nom'] == nom), -1)
 
     def nom_actuel(self, nom):
-        """Rang d'une ancienne version sans division (« Diamond ») → sa première division (« Diamond I »)."""
+        """Rang d'une ancienne version : sans division (« Diamond ») → sa première division (« Diamond I ») ;
+        division d'un rang qui n'en a pas (« Elite II ») → le rang seul (« Elite »)."""
         if self.index_rang(nom) >= 0:
             return nom
+        base = nom.rsplit(' ', 1)[0] if nom.rsplit(' ', 1)[-1] in ('I', 'II', 'III') else None
+        if base and self.index_rang(base) >= 0:
+            return base
         return next((r['nom'] for r in self.config['rangs'] if r['nom'].startswith(f'{nom} ')), nom)
 
     def migrer_rangs(self):
