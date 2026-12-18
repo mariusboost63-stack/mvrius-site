@@ -9,7 +9,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 | Salon | Rôle du bot |
 | --- | --- |
 | 📋・contest-rules | Règles du concours (posté par `/setup`). |
-| 📝・how-to-submit | Mode d'emploi et bouton **Submit my rank**. |
+| 📝・how-to-submit | Mode d'emploi (jouer à la map avec son code, capture devant le panneau **Statistics** avec le pseudo visible, envoi dans submit-rank) et bouton **Submit my rank**. |
 | 📤・submit-rank | Bouton **Submit my rank**. Il ouvre un formulaire : rang, score et capture d'écran. Chaque soumission devient une fiche avec la capture, et les modos ont les boutons **Approve** et **Reject** (avec une raison). |
 | 🏆・leaderboard | Classement tenu à jour automatiquement : rang, puis score. Boutons **Submit my rank** et **My position**. |
 | 🌟・hall-of-fame | Chaque nouveau n° 1, le podium de fin de saison et, chaque semaine, le clip de la semaine et le récap du leaderboard (plus grosses montées, nouveaux venus). |
@@ -52,7 +52,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 **Profil** : `/profile [player]` affiche une carte avec l'avatar : place au leaderboard, niveau et rôle, Elo des duels, plateformes et région, activité des 30 derniers jours, giveaways et tournois gagnés.
 
-**Code de la map** : un modo l'enregistre avec `/mapcode-set code [link]` (format `1234-5678-9012`). Le bot poste alors dans 🗺️・map-code un panneau avec une bannière, le code en grand, comment jouer, un bouton **Copy the code** (le code seul, facile à copier sur mobile) et le lien vers la page de la map. Relancer `/mapcode-set` met ce panneau à jour au lieu d'en poster un autre. Sans salon « map-code », le panneau est posté là où la commande est tapée. `/mapcode` donne le code partout, en version courte.
+**Code de la map** : un modo l'enregistre avec `/mapcode-set code [link]` (format `1234-5678-9012`). Le bot poste alors dans 🗺️・map-code un panneau avec une bannière, le code en grand, comment jouer, un bouton **Copy the code** (le code seul, facile à copier sur mobile) et le lien vers la page de la map. Relancer `/mapcode-set` met ce panneau à jour au lieu d'en poster un autre. Sans `/mapcode-set`, le bot utilise le code `3462-0061-0008` (réglage `codeMap`), et `/setup` poste ou met à jour le panneau. Sans salon « map-code », le panneau est posté là où la commande est tapée. `/mapcode` donne le code partout, en version courte.
 
 **Boosts** : à chaque boost, le bot poste dans 🚀・boosters (sinon dans le salon système du serveur) une carte de remerciement avec l'avatar et le pseudo, le nombre de boosts du serveur, le niveau et les boosts qui manquent pour le niveau suivant.
 
@@ -136,6 +136,7 @@ Copie `config.exemple.json` en `config.json` et modifie ce que tu veux :
 - `rangs` : liste du plus bas au plus haut. Chaque rang a un `emoji` standard, et facultativement un `emojiServeur` (un émoji `sc_`) et un `role` donné quand une soumission est acceptée.
 - `score` : `nom` (« Score », « Points »…), `ordre` (`desc` si le plus grand gagne, `asc` sinon) et `obligatoire`.
 - `taille` : nombre de joueurs affichés dans le classement.
+- `codeMap` : code de la map utilisé tant que `/mapcode-set` n'a pas été fait.
 - `salons`, `roleModo`, `vocaux` : noms des salons, du rôle de modération et des salons « ➕ », si tu les renommes. Un identifiant marche aussi.
 - `salonsLangue` : noms des salons qui existent dans chaque langue (annonces, patch, avenir, socials, clips, suggestions, bugs, mates).
 - `pings` : rôles proposés par `/announce`, `/giveaway` et les vidéos YouTube.

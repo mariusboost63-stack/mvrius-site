@@ -10,7 +10,7 @@ import discord
 from discord import app_commands
 
 from .aide import aide
-from .profil import fixer_mapcode, mapcode, profil
+from .profil import fixer_mapcode, installer_mapcode, mapcode, profil
 from .tournois import FORMATS
 from .classement import ModalSoumission
 from .outils import attente, echapper, emoji, est_modo, salons_langue, trouver_role, trouver_salon
@@ -181,7 +181,7 @@ def creer_commandes(bot):
         guild = i.guild
         lignes = []
         for nom, etape in (('Leaderboard', cl.installer), ('Applications', bot.candidatures.installer), ('Forums', bot.forums.installer),
-                           ('Level roles', bot.niveaux.installer), ('Stat counters', bot.stats.installer)):
+                           ('Map code', lambda g: installer_mapcode(bot, g)), ('Level roles', bot.niveaux.installer), ('Stat counters', bot.stats.installer)):
             try:
                 resultat = await etape(guild)
             except discord.RateLimited as limite:

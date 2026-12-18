@@ -59,6 +59,7 @@ DEFAUT = {
         'annonce': True,  # message « GG, level 5 » là où le membre a écrit
     },
     'roleModo': 'Moderator',
+    'codeMap': '3462-0061-0008',  # code de la map Storm Clutch (remplacé par /mapcode-set)
     # Du plus bas au plus haut. « role » : rôle donné quand une soumission de ce rang est acceptée.
     # « emojiServeur » : émoji du serveur à utiliser (sinon « emoji »). Les sc_rank_* sont ajoutés au serveur par le bot.
     'rangs': [

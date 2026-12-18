@@ -35,7 +35,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.7'  # 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.8'  # 2.8 : consignes de Noblaze (panneau Statistiques), code de la map par défaut, panneau map code dans /setup ; 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):

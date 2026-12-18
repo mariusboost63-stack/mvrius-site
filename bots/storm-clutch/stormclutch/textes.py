@@ -18,7 +18,7 @@ def regles(guild, config):
     texte = (
         f"Climb the **{config['nom']}** leaderboard by submitting your rank. A moderator checks every submission before it counts.\n\n"
         f"{e('puce')} **Your own account only.** Submit your own rank, from your own account. No account sharing, no boosting.\n"
-        f"{e('puce')} **Real, unedited screenshots.** Taken in-game, uncropped, with your name and your rank clearly visible.\n"
+        f"{e('puce')} **Real, unedited screenshots.** Taken in front of the map's **Statistics** panel, uncropped, with your username clearly visible.\n"
         f"{e('puce')} **One submission at a time.** A new submission replaces your pending one. Your latest approved rank is the one shown.\n"
         f"{e('modo')} **Moderators have the final say.** They can refuse a submission or ask for a video if something looks off.\n"
         f"{e('alerte')} **Fair play.** Cheating, exploits or fake submissions = removed from the leaderboard and banned from contests.\n"
@@ -28,15 +28,17 @@ def regles(guild, config):
     return discord.Embed(title=f"{e('regles')} Contest rules", description=texte, color=config['couleur'])
 
 
-def guide(guild, config):
+def guide(guild, config, code=''):
     e = lambda cle: emoji(guild, cle)  # noqa: E731
     s = config['salons']
     roles = any(r.get('role') for r in config['rangs'])
+    jouer = f"`{code}`" if code else f"map code in {mention_salon(guild, s['mapcode'])}"
     texte = (
-        f"**1.** {e('clip')} Take a screenshot of your rank in {config['nom']}, with your name visible.\n"
-        f"**2.** {e('soumettre')} Click **Submit my rank** below, or type `/submit` anywhere.\n"
-        f"**3.** {e('trophee')} Pick your rank, add your {config['score']['nom'].lower()}, attach your screenshot.\n"
-        f"**4.** {e('modo')} A moderator checks it in {mention_salon(guild, s['soumissions'])}. You get a DM with the result.\n"
+        f"**1.** {e('carte')} Play **{config['nom']}**: {jouer}\n"
+        f"**2.** {e('clip')} Take a screenshot in front of the map's **Statistics** panel, with your username visible.\n"
+        f"**3.** {e('soumettre')} Post it in {mention_salon(guild, s['soumissions'])}: click **Submit my rank** (or type `/submit`), "
+        f"pick your rank, add your {config['score']['nom'].lower()} and attach the screenshot.\n"
+        f"**4.** {e('modo')} A moderator checks it. You get a DM with the result.\n"
         f"**5.** {e('acceptee')} Once approved, you show up in {mention_salon(guild, s['classement'])}"
         f"{' and get your rank role' if roles else ''}.\n\n"
         f"{e('idee')} Check your place anytime with `/rank`. Read {mention_salon(guild, s['regles'])} first {e('fleche')}"
@@ -47,7 +49,7 @@ def guide(guild, config):
 def panneau_soumissions(guild, config):
     e = lambda cle: emoji(guild, cle)  # noqa: E731
     texte = (
-        f"Click the button, pick your rank and attach your screenshot {e('fleche')}\n"
+        f"Click the button, pick your rank and attach your screenshot of the map's **Statistics** panel {e('fleche')}\n"
         f"Your submission shows up here while a moderator reviews it.\n\n"
         f"{e('regles')} Rules: {mention_salon(guild, config['salons']['regles'])}"
     )

@@ -196,6 +196,11 @@ def est_modo_membre(membre, config):
     return bool(role and role in membre.roles)
 
 
+def code_map(bot):
+    """Code de la map : celui de /mapcode-set, sinon celui de la config."""
+    return bot.stock.d['map'].get('code') or bot.config.get('codeMap') or ''
+
+
 def attente(secondes):
     """« 22 h 34 min », « 12 min »."""
     minutes = max(1, round(secondes / 60))

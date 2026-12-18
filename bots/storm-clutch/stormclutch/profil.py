@@ -7,7 +7,7 @@ import discord
 
 from .classement import signaler
 from .niveaux import barre, niveau_de
-from .outils import echapper, emoji, emoji_libre, nombre, trouver_salon
+from .outils import code_map, echapper, emoji, emoji_libre, nombre, trouver_salon
 from .stats import heures
 
 CODE = re.compile(r'^\d{4}-\d{4}-\d{4}$')
@@ -76,7 +76,7 @@ class BoutonCopier(discord.ui.Button):
 
     async def callback(self, interaction):
         try:
-            code = interaction.client.stock.d['map'].get('code')
+            code = code_map(interaction.client)
             # Message seul (sans mise en forme) : facile à copier, surtout sur téléphone
             await interaction.response.send_message(code or 'No map code yet.', ephemeral=True)
         except Exception as erreur:  # noqa: BLE001
@@ -88,16 +88,16 @@ class VueMapcode(discord.ui.LayoutView):
         super().__init__(timeout=None)
         boutons = [BoutonCopier(guild)]
         if bot is not None:
-            m = bot.stock.d['map']
+            code = code_map(bot)
             self.add_item(discord.ui.Container(
                 discord.ui.TextDisplay(f"# {emoji(guild, 'carte')} {bot.config['nom']}\n"
-                                       f"The Fortnite map by **Noblaze**. Map code:\n## `{m['code']}`"),
+                                       f"The Fortnite map by **Noblaze**. Map code:\n## `{code}`"),
                 discord.ui.Separator(),
                 discord.ui.TextDisplay(f"{emoji(guild, 'puce')} **How to play:** in Fortnite, open **Discover**, click the search icon "
                                        f"and paste the code.\n{emoji(guild, 'puce')} Then show off your rank with `/submit`!"),
                 accent_colour=bot.config['couleur']))
-            if m.get('lien'):
-                boutons.append(discord.ui.Button(label='Open on fortnite.com', url=m['lien'], emoji='🔗'))
+            if bot.stock.d['map'].get('lien'):
+                boutons.append(discord.ui.Button(label='Open on fortnite.com', url=bot.stock.d['map']['lien'], emoji='🔗'))
         self.add_item(discord.ui.ActionRow(*boutons))
 
 
@@ -114,9 +114,9 @@ class PanneauMapcode(discord.ui.LayoutView):
     def __init__(self, bot, guild):
         super().__init__(timeout=None)
         c = bot.config
-        code = bot.stock.d['map']['code']
+        code = code_map(bot)
         soumettre = trouver_salon(guild, c['salons']['soumissions'])
-        envoi = f"with `/submit` in {soumettre.mention}" if soumettre else 'with `/submit`'
+        envoi = f"in {soumettre.mention} (`/submit`)" if soumettre else 'with `/submit`'
         elements = [discord.ui.MediaGallery(discord.MediaGalleryItem('attachment://mapcode.png'))] if BANNIERE.exists() else []
         elements += [
             discord.ui.TextDisplay(f"# {emoji(guild, 'carte')} {c['nom']}\n"
@@ -127,7 +127,8 @@ class PanneauMapcode(discord.ui.LayoutView):
             discord.ui.TextDisplay(f"### {emoji(guild, 'fleche')} How to play\n"
                                    f"`1` Launch **Fortnite** and open **Discover**.\n"
                                    f"`2` Click the 🔍 search icon and paste the code.\n"
-                                   f"`3` Press **Play**, then show off your rank {envoi}.\n"
+                                   f"`3` Press **Play**, take a screenshot in front of the **Statistics** panel (your username visible) "
+                                   f"and send it {envoi}.\n"
                                    f"-# {emoji(guild, 'puce')} **Copy the code** sends you the code alone, easy to copy on mobile."),
             boutons_mapcode(bot, guild),
         ]
@@ -147,14 +148,27 @@ async def publier_mapcode(bot, guild, salon_defaut):
         except discord.NotFound:
             pass
     salon = trouver_salon(guild, bot.config['salons']['mapcode'], exact=True) or salon_defaut
+    if salon is None:
+        return None, 'not posted'
     message = await salon.send(view=vue, files=fichiers())
     bot.stock.d['messages']['mapcode'] = {'salon': salon.id, 'message': message.id}
     bot.stock.sauver()
     return message, 'posted'
 
 
+async def installer_mapcode(bot, guild):
+    """/setup : poste ou met à jour le panneau du code de la map dans #map-code."""
+    if not code_map(bot):
+        return f"{emoji(guild, 'attention')} Map code: not set, use `/mapcode-set`"
+    message, quoi = await publier_mapcode(bot, guild, None)
+    if message is None:
+        return (f"{emoji(guild, 'attention')} Map code: no « {bot.config['salons']['mapcode']} » channel "
+                f"(type `/mapcode-set` where you want the panel)")
+    return f"{emoji(guild, 'accepter')} {message.channel.mention}: map code {quoi}"
+
+
 async def mapcode(bot, i):
-    if not bot.stock.d['map'].get('code'):
+    if not code_map(bot):
         return await i.response.send_message(f"{emoji(i.guild, 'sablier')} The map code is not set yet. Moderators: `/mapcode-set`.", ephemeral=True)
     await i.response.send_message(view=VueMapcode(bot, i.guild))
 

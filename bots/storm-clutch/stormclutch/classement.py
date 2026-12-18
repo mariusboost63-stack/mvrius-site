@@ -8,7 +8,7 @@ import discord
 
 from . import textes
 from .emojis import fournis
-from .outils import (echapper, emoji, emoji_bouton, emoji_rang, emojis_manquants, est_modo, mention_salon, nombre,
+from .outils import (code_map, echapper, emoji, emoji_bouton, emoji_rang, emojis_manquants, est_modo, mention_salon, nombre,
                      nouvel_id, trouver_role, trouver_salon)
 
 log = logging.getLogger('stormclutch')
@@ -99,7 +99,7 @@ class ModalSoumission(ModalBase):
         self.preuve = discord.ui.FileUpload(required=True, min_values=1, max_values=1)
         self.add_item(discord.ui.Label(text='Your rank', component=self.rang))
         self.add_item(discord.ui.Label(text=score['nom'], description='Whole number' + ('' if score['obligatoire'] else ' (optional)'), component=self.score))
-        self.add_item(discord.ui.Label(text='Screenshot', description='In-game, uncropped, with your name visible', component=self.preuve))
+        self.add_item(discord.ui.Label(text='Screenshot', description='In front of the Statistics panel, with your username visible', component=self.preuve))
 
     async def on_submit(self, interaction):
         await self.cl.soumettre(interaction, self.rang.values[0], self.score.value, self.preuve.values[0])
@@ -444,7 +444,7 @@ class Classement:
         c = self.config
         lignes = [
             await self.publier(guild, 'regles', 'regles', embed=textes.regles(guild, c)),
-            await self.publier(guild, 'guide', 'guide', embed=textes.guide(guild, c), view=VueClassement(self.bot, guild, position=False)),
+            await self.publier(guild, 'guide', 'guide', embed=textes.guide(guild, c, code_map(self.bot)), view=VueClassement(self.bot, guild, position=False)),
             await self.publier(guild, 'panneau', 'soumissions', embed=textes.panneau_soumissions(guild, c), view=VueClassement(self.bot, guild)),
             await self.maj_classement(guild, annoncer=False),
             await self.publier(guild, 'pantheon', 'pantheon', embed=textes.pantheon(guild, c)),
