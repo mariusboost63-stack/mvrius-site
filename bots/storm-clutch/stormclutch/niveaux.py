@@ -1,11 +1,12 @@
 """Niveaux d'activité : de l'XP en écrivant (une fois par minute) et en vocal (à plusieurs), des rôles débloqués, /level et /levels."""
 import logging
 import random
+import re
 import time
 
 import discord
 
-from .outils import echapper, emoji, nombre
+from .outils import attente, echapper, emoji, nombre
 
 log = logging.getLogger('stormclutch')
 
@@ -27,6 +28,11 @@ def niveau_de(xp):
 def barre(fait, total, taille=12):
     plein = round(taille * fait / total) if total else 0
     return '▰' * plein + '▱' * (taille - plein)
+
+
+def simple(nom):
+    """« ⚡ Spark · Lvl 5 » → « Spark · Lvl 5 »."""
+    return re.sub(r'^[^\w]+', '', nom).strip()
 
 
 class Niveaux:
@@ -51,10 +57,15 @@ class Niveaux:
         liste = sorted(self.d.items(), key=lambda x: -x[1]['xp'])
         return next((k + 1 for k, (u, _) in enumerate(liste) if u == str(membre_id)), None)
 
+    @staticmethod
+    def role(guild, nom):
+        """Rôle d'un palier : nom exact, ou même nom sans l'émoji du début (« Spark · Lvl 5 »)."""
+        return discord.utils.get(guild.roles, name=nom) or next((r for r in guild.roles if simple(r.name) == simple(nom)), None)
+
     def role_pour(self, guild, niveau):
         """Le rôle du plus haut palier atteint (ou None)."""
         atteints = [nom for n, nom, _ in self.paliers if niveau >= n]
-        return discord.utils.get(guild.roles, name=atteints[-1]) if atteints else None
+        return self.role(guild, atteints[-1]) if atteints else None
 
     # ---------- Gagner de l'XP ----------
     async def message(self, message):
@@ -94,7 +105,8 @@ class Niveaux:
         nouveau = self.role_pour(guild, niveau)
         gagne = None
         if nouveau and nouveau not in membre.roles:
-            anciens = [r for r in membre.roles if r.name in {nom for _, nom, _ in self.paliers} and r != nouveau]
+            ids = {r.id for _, nom, _ in self.paliers if (r := self.role(guild, nom))}
+            anciens = [r for r in membre.roles if r.id in ids and r != nouveau]
             try:
                 await membre.add_roles(nouveau, reason=f'Level {niveau}')
                 if anciens:
@@ -143,27 +155,41 @@ class Niveaux:
             lignes.append(f"{medailles[k] if k < 3 else f'`#{k + 1}`'} {nom} · level {niveau_de(x['xp'])[0]} · {nombre(x['xp'])} XP")
         embed = discord.Embed(title=f"{emoji(guild, 'fusee')} Most active members", color=self.config['couleur'],
                               description='\n'.join(lignes) or 'Nobody has XP yet.')
-        roles = ' · '.join(f"Lvl {n}: {r.mention if (r := discord.utils.get(guild.roles, name=nom)) else nom}" for n, nom, _ in self.paliers)
+        roles = ' · '.join(f"Lvl {n}: {r.mention if (r := self.role(guild, nom)) else nom}" for n, nom, _ in self.paliers)
         embed.add_field(name='Level roles', value=roles, inline=False)
         await i.response.send_message(embed=embed, ephemeral=True)
 
     # ---------- /setup ----------
     async def installer(self, guild):
-        crees, manquants = [], []
+        """Crée les rôles de niveau qui manquent. Renvoie une ligne pour /setup (et l'écrit dans la console)."""
+        crees, manquants, raison, console = [], [], '', ''
         for n, nom, couleur in self.paliers:
-            if discord.utils.get(guild.roles, name=nom) is not None:
+            if self.role(guild, nom) is not None:
                 continue
             try:
-                await guild.create_role(name=nom, colour=discord.Colour(couleur), reason=f'Level {n} role')
+                try:
+                    await guild.create_role(name=nom, colour=discord.Colour(couleur), reason=f'Level {n} role')
+                except discord.HTTPException as erreur:
+                    if erreur.code != 50035 or simple(nom) == nom:
+                        raise
+                    nom = simple(nom)  # nom refusé (émoji ?) : sans l'émoji du début
+                    await guild.create_role(name=nom, colour=discord.Colour(couleur), reason=f'Level {n} role')
                 crees.append(nom)
             except discord.RateLimited as limite:
-                log.warning('Rôle de niveau « %s » non créé : Discord demande d\'attendre %d s.', nom, limite.retry_after)
+                raison = f"Discord says wait {attente(limite.retry_after)}"
+                console = f"Discord demande d'attendre {attente(limite.retry_after)}"
                 manquants.append(nom)
             except discord.HTTPException as erreur:
-                log.warning('Rôle de niveau « %s » non créé (%s %s) : %s', nom, erreur.status, erreur.code, erreur.text)
+                raison = {50013: "the bot needs the **Manage Roles** permission", 30005: "the server has 250 roles (maximum)"}.get(
+                    erreur.code, f"Discord error {erreur.status} {erreur.code}: {erreur.text[:150]}")
+                console = {50013: "il manque au bot la permission « Gérer les rôles »", 30005: 'le serveur a déjà 250 rôles'}.get(
+                    erreur.code, f"erreur Discord {erreur.status} {erreur.code} : {erreur.text[:150]}")
                 manquants.append(nom)
         if crees:
             log.info('Rôles de niveau créés : %s', ', '.join(crees))
         if manquants:
-            return f"{emoji(guild, 'attention')} Level roles not created: {', '.join(manquants)}"
+            log.warning('Rôles de niveau NON créés (%s) : %s', console, ', '.join(manquants))
+            return f"{emoji(guild, 'attention')} Level roles not created ({raison}): {', '.join(manquants)}"
+        if not crees:
+            log.info('Rôles de niveau : les %d sont déjà sur le serveur.', len(self.paliers))
         return f"{emoji(guild, 'accepter')} Level roles: " + (f"created {', '.join(crees)}" if crees else 'already there')

@@ -34,7 +34,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.5'  # 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.6'  # 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -118,10 +118,15 @@ class StormClutch(discord.Client):
                 log.info('Commandes slash à jour : %s', ' '.join('/' + c.name for c in envoyees))
             except discord.HTTPException as erreur:
                 log.error('Discord refuse les commandes slash (%s %s) : %s', erreur.status, erreur.code, erreur.text)
-        await self.vocaux.demarrer(guild)
-        self.stats.demarrer(guild)
-        asyncio.create_task(self.emojis_rangs(guild))
         asyncio.create_task(self.roles_niveaux(guild))
+        asyncio.create_task(self.emojis_rangs(guild))
+        for nom, etape in (('vocaux', self.vocaux.demarrer), ('stats', self.stats.demarrer)):
+            try:
+                resultat = etape(guild)
+                if asyncio.iscoroutine(resultat):
+                    await resultat
+            except Exception:  # une étape qui échoue ne bloque pas le reste du démarrage
+                log.exception('Démarrage (%s) : erreur', nom)
         if not self.boucle_lancee:
             self.boucle_lancee = True
             asyncio.create_task(self.boucle())
