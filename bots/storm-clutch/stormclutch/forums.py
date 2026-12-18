@@ -68,6 +68,8 @@ class Forums:
         type_ = type_de(forum, self.config)
         if type_ is None or str(fil.id) in self.d or fil.guild.id != self.bot.serveur_id:
             return
+        if self.bot.user and fil.owner_id == self.bot.user.id:
+            return  # guide épinglé posté par le bot : ni votes ni statut
         guild = fil.guild
         self.d[str(fil.id)] = {'type': type_, 'auteur': fil.owner_id, 'statut': None, 'panneau': None}
         self.stock.sauver()

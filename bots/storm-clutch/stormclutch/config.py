@@ -12,7 +12,6 @@ DEFAUT = {
     'couleur': 0x7C5CFF,
     'salons': {
         'regles': 'contest-rules',
-        'guide': 'how-to-submit',
         'soumissions': 'submit-rank',
         'classement': 'leaderboard',
         'pantheon': 'hall-of-fame',
@@ -37,6 +36,8 @@ DEFAUT = {
         'suggestions': ['suggestions', 'sugerencias', 'اقتراحات'],
         'bugs': ['bugs', 'errores', 'أخطاء'],
         'mates': ['cherche-mate', 'find-mates', 'buscar-compañeros', 'البحث-عن-فريق'],
+        'questions': ['questions', 'preguntas', 'أسئلة'],
+        'media': ['média', 'media', 'medios', 'وسائط'],
     },
     # Rôles de notification proposés par /announce, /giveaway et les vidéos YouTube
     'pings': {'maj': 'Map Update', 'social': 'Social Media', 'giveaway': 'Giveaways'},

@@ -1,6 +1,6 @@
 # Bot Storm Clutch
 
-Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur, sauf les candidatures modo (en français). Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard. À chaque démarrage, il ajoute lui-même au serveur ses émojis s'ils n'y sont pas (dans `assets/emojis/`) : les rangs Bronze, Silver, Gold, Platinum et Diamond (`sc_rank_…`) et `sc_copy` (bouton **Copy the code**). Il faut 6 places d'émojis fixes libres.
+Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il poste sur Discord sont en anglais, comme le serveur, sauf les candidatures modo (en français). Chaque message fixe vu par tout le monde (contest-rules, submit-rank, map-code, hall-of-fame, devenir-modo, bienvenue, règlement) a un bouton **Translate** : il ouvre un menu (English, Français, Español, العربية) et affiche le message dans la langue choisie, en privé. Les salons de chaque langue ont leur message épinglé dans leur langue. Il utilise les émojis `sc_` du serveur : boutons, rangs, statuts animés, médailles. Si l'un d'eux manque, il le remplace par un émoji standard. À chaque démarrage, il ajoute lui-même au serveur ses émojis s'ils n'y sont pas (dans `assets/emojis/`) : les rangs Bronze, Silver, Gold, Platinum et Diamond (`sc_rank_…`) `sc_copy` (bouton **Copy the code**) et `sc_search` (loupe du code de la map). Il faut 7 places d'émojis fixes libres.
 
 ## Ce qu'il fait
 
@@ -8,9 +8,8 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 | Salon | Rôle du bot |
 | --- | --- |
-| 📋・contest-rules | Règles du concours (posté par `/setup`). |
-| 📝・how-to-submit | Mode d'emploi (jouer à la map avec son code, capture devant le panneau **Statistics** avec le pseudo visible, envoi dans submit-rank) et bouton **Submit my rank**. |
-| 📤・submit-rank | Bouton **Submit my rank**. Il ouvre un formulaire : rang, score et capture d'écran. Chaque soumission devient une fiche avec la capture, et les modos ont les boutons **Approve** et **Reject** (avec une raison). |
+| 📋・contest-rules | Règles du concours (posté par `/setup`), bouton **Translate**. |
+| 📤・submit-rank | Mode d'emploi en 5 étapes (jouer à la map en cherchant `NBZ` ou son code, capture devant le panneau **Statistics** avec le pseudo visible, envoi, vérification, leaderboard), boutons **Submit my rank**, **My position** et **Translate**. **Submit my rank** ouvre un formulaire : rang, score et capture d'écran. Chaque soumission devient une fiche avec la capture, et les modos ont les boutons **Approve** et **Reject** (avec une raison). |
 | 🏆・leaderboard | Classement tenu à jour automatiquement : rang, puis score. Boutons **Submit my rank** et **My position**. |
 | 🌟・hall-of-fame | Chaque nouveau n° 1, le podium de fin de saison et, chaque semaine, le clip de la semaine et le récap du leaderboard (plus grosses montées, nouveaux venus). |
 
@@ -32,8 +31,12 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 - Le bot compte les messages, le temps en vocal, les arrivées et les départs (sans lire le texte des messages).
 - Chaque lundi à 9 h UTC, il poste le bilan de la semaine dans 📊・activity : membres, messages, heures de vocal, comparaison avec la semaine d'avant, top bavards, top vocal et salons les plus actifs.
-- `/setup` crée la catégorie **📊 Server stats** avec deux salons compteurs (👥 Members et 🏆 Ranked), mis à jour toutes les 10 minutes.
+- `/setup` crée la catégorie **📊 Server stats** avec trois salons compteurs, mis à jour toutes les 10 minutes : 👥 Members (membres du serveur), 🏆 Ranked players (joueurs validés au leaderboard) et 🎮 In game (joueurs en ce moment sur la map, d'après l'API publique de Fortnite : pic de joueurs de la dernière minute connue ; Epic ne donne pas de chiffre sous 5 joueurs, le compteur affiche alors « < 5 »).
 - `/stats` : l'activité des 7 derniers jours et la tienne (visible par toi seul).
+
+**Messages épinglés** : `/setup` poste et épingle, dans la langue de chaque salon (FR, EN, ES, AR), un mode d'emploi dans ❓ questions, 🎬 clips, 📸 média et 🎮 cherche-mate (qui explique `/lfg`). Dans les forums 💡 suggestions et 🐛 bugs, il crée une publication épinglée et verrouillée (avec le modèle à remplir) et remplit les consignes de publication. Relancer `/setup` met ces messages à jour sans les reposter.
+
+**Visibilité des langues** : `/setup` vérifie chaque catégorie dont le nom finit par FR, EN, ES ou AR et dit quels rôles la voient. Il prévient si @everyone la voit, si personne ne la voit, ou si un même rôle voit plusieurs langues (le staff et les bots ne comptent pas).
 
 **Forums suggestions et bugs** : chaque nouveau post reçoit les réactions sc_upvote et sc_downvote, et un panneau de statut que seuls les modos peuvent utiliser.
 
@@ -44,7 +47,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 **Cherche-mate** : `/lfg players note` dans 🎮 cherche-mate / find-mates. La carte affiche la plateforme (émojis du serveur), la région, le rang du leaderboard et le vocal où tu es, avec un bouton pour le rejoindre. Les autres cliquent **Join**. Quand l'équipe est complète, le bot les mentionne tous. La recherche expire au bout d'une heure, et en lancer une nouvelle ferme l'ancienne. Ces salons sont réservés à `/lfg` : tout autre message d'un membre est supprimé, et le bot lui dit (dans la langue du salon) d'utiliser `/lfg`. Cet avertissement disparaît au bout d'une minute. Les modos peuvent écrire normalement.
 
-**Bienvenue** : à chaque arrivée, une carte en image (avatar, pseudo, numéro de membre) dans 👋・welcome, avec un lien vers le règlement (le salon où `/rules` a été posté) et vers **Salons et rôles** de Discord (ou le salon « roles » s'il existe), plus le salon « map-code » s'il existe.
+**Bienvenue** : à chaque arrivée, une carte en image (avatar, pseudo, numéro de membre) dans 👋・welcome, avec un lien vers le règlement (le salon où `/rules` a été posté) et vers **Salons et rôles** de Discord (ou le salon « roles » s'il existe), plus le salon « map-code » s'il existe, et un bouton **Translate**.
 
 **Règlement** : `/rules` poste le règlement du serveur dans le salon où tu tapes la commande, en Components V2 avec une bannière en haut. En dessous, un bouton **Translate** ouvre un menu (English, Français, Español, العربية) : chacun lit le règlement dans sa langue, en privé. Retaper `/rules` dans le même salon met le message à jour, sans le reposter.
 
@@ -52,7 +55,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 **Profil** : `/profile [player]` affiche une carte avec l'avatar : place au leaderboard, niveau et rôle, Elo des duels, plateformes et région, activité des 30 derniers jours, giveaways et tournois gagnés.
 
-**Code de la map** : un modo l'enregistre avec `/mapcode-set code [link]` (format `1234-5678-9012`). Le bot poste alors dans 🗺️・map-code un panneau avec une bannière, le code en grand, comment jouer, un bouton **Copy the code** (le code seul, facile à copier sur mobile) et le lien vers la page de la map. Relancer `/mapcode-set` met ce panneau à jour au lieu d'en poster un autre. Sans `/mapcode-set`, le bot utilise le code `3462-0061-0008` (réglage `codeMap`), et `/setup` poste ou met à jour le panneau. Sans salon « map-code », le panneau est posté là où la commande est tapée. `/mapcode` donne le code partout, en version courte.
+**Code de la map** : un modo l'enregistre avec `/mapcode-set code [link]` (format `1234-5678-9012`). Le bot poste alors dans 🗺️・map-code un panneau avec une bannière, « 🔍 NBZ », « OR », puis « 🔍 » et le code en grand (la map se trouve aussi en cherchant NBZ), comment jouer, un bouton **Copy the code** (le code seul, facile à copier sur mobile) le lien vers la page de la map et **Translate**. Relancer `/mapcode-set` met ce panneau à jour au lieu d'en poster un autre. Sans `/mapcode-set`, le bot utilise le code `3462-0061-0008` (réglage `codeMap`), et `/setup` poste ou met à jour le panneau. Sans salon « map-code », le panneau est posté là où la commande est tapée. `/mapcode` donne le code partout, en version courte.
 
 **Boosts** : à chaque boost, le bot poste dans 🚀・boosters (sinon dans le salon système du serveur) une carte de remerciement avec l'avatar et le pseudo, le nombre de boosts du serveur, le niveau et les boosts qui manquent pour le niveau suivant.
 
@@ -82,7 +85,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 | `/mapcode` | Tout le monde : code de la map avec bouton Copy. |
 | `/report player reason [proof]` · clic droit → **Report message** | Tout le monde : signaler aux modos. |
 | `/duel opponent [note]` · `/duels` | Tout le monde : défi 1v1, classement Elo. |
-| `/setup` | Modos : poste ou met à jour tous les messages du bot, crée les tags des forums, les rôles de niveau et les compteurs, et dit ce qui manque (salons, rôles, émojis). |
+| `/setup` | Modos : poste ou met à jour tous les messages du bot (épinglés compris), crée les tags des forums, les rôles de niveau et les compteurs, vérifie qui voit chaque langue et dit ce qui manque (salons, rôles, émojis). |
 | `/rules` | Modos : poste (ou met à jour) le règlement dans ce salon. |
 | `/mapcode-set code [link]` | Modos : enregistre le code de la map et poste (ou met à jour) le panneau dans #map-code. |
 | `/tournament create` · `start` · `remove` · `cancel` | Modos. |
@@ -138,7 +141,7 @@ Copie `config.exemple.json` en `config.json` et modifie ce que tu veux :
 - `taille` : nombre de joueurs affichés dans le classement.
 - `codeMap` : code de la map utilisé tant que `/mapcode-set` n'a pas été fait.
 - `salons`, `roleModo`, `vocaux` : noms des salons, du rôle de modération et des salons « ➕ », si tu les renommes. Un identifiant marche aussi.
-- `salonsLangue` : noms des salons qui existent dans chaque langue (annonces, patch, avenir, socials, clips, suggestions, bugs, mates).
+- `salonsLangue` : noms des salons qui existent dans chaque langue (annonces, patch, avenir, socials, clips, suggestions, bugs, mates, questions, media).
 - `pings` : rôles proposés par `/announce`, `/giveaway` et les vidéos YouTube.
 - `plateformes` (rôle → émoji du serveur) et `regions` : pour `/lfg` et `/top`.
 - `bilan` : jour (`0` = lundi) et heure UTC du bilan de la semaine.

@@ -18,24 +18,27 @@ from stormclutch.classement import BoutonAvis, Classement, VueClassement, signal
 from stormclutch.commandes import creer_commandes
 from stormclutch.config import charger
 from stormclutch.forums import Forums
+from stormclutch.fortnite import Fortnite
 from stormclutch.giveaways import Giveaways, VueGiveaway
 from stormclutch.hebdo import Hebdo
 from stormclutch.lfg import Lfg, VueLfg
 from stormclutch.outils import trouver_salon
 from stormclutch.reglement import Reglement
 from stormclutch.duels import Duels, VueDuel
+from stormclutch.epingles import Epingles
 from stormclutch import emojis
 from stormclutch.niveaux import Niveaux
 from stormclutch.profil import VueMapcode, publier_mapcode
 from stormclutch.signalements import Signalements, VueSignalement
 from stormclutch.tournois import Tournois, VueInscription, VueTableau
+from stormclutch.traductions import VueTraductions
 from stormclutch.stats import Stats
 from stormclutch.stockage import Stockage
 from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.9'  # 2.9 : émoji maison sc_copy sur le bouton Copy ; 2.8 : consignes de Noblaze (panneau Statistiques), code de la map par défaut, panneau map code dans /setup ; 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '3.0'  # 3.0 : bouton Translate sur les messages publics, guide fusionné dans #submit-rank, NBZ dans le panneau map code, messages épinglés en 4 langues, compteur 🎮 In game (API Fortnite), contrôle de la visibilité des langues ; 2.9 : émoji maison sc_copy sur le bouton Copy ; 2.8 : consignes de Noblaze (panneau Statistiques), code de la map par défaut, panneau map code dans /setup ; 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -65,6 +68,8 @@ class StormClutch(discord.Client):
         self.lfg = Lfg(self)
         self.bienvenue = Bienvenue(self)
         self.boosts = Boosts(self)
+        self.epingles = Epingles(self)
+        self.fortnite = Fortnite(self)
         self.candidatures = Candidatures(self)
         self.youtube = Youtube(self)
         self.hebdo = Hebdo(self)
@@ -88,7 +93,8 @@ class StormClutch(discord.Client):
         self.add_view(VuePostuler(self))
         for vue in self.forums.vues() + self.reglement.vues():
             self.add_view(vue)
-        for vue in (VueDuel(self), VueSignalement(self), VueInscription(self), VueTableau(self), VueMapcode()):
+        for vue in (VueDuel(self), VueSignalement(self), VueInscription(self), VueTableau(self), VueMapcode(),
+                    VueTraductions()):
             self.add_view(vue)
         self.add_dynamic_items(BoutonAvis, BoutonCandidature)
         creer_commandes(self)
@@ -196,6 +202,7 @@ class StormClutch(discord.Client):
         if self.stock.sale:
             self.stock.sauver()
         await self.youtube.fermer()
+        await self.fortnite.fermer()
         await super().close()
 
     # ---------- Évènements ----------
@@ -208,6 +215,13 @@ class StormClutch(discord.Client):
         self.vocaux.salon_supprime(salon)
 
     async def on_message(self, message):
+        if message.type == discord.MessageType.pins_add and self.user and message.author.id == self.user.id:
+            # « Storm Clutch a épinglé un message » : inutile, le message est déjà dans les épinglés
+            try:
+                await message.delete()
+            except discord.HTTPException:
+                pass
+            return
         await self.boosts.message(message)
         if await self.lfg.filtrer(message):
             return

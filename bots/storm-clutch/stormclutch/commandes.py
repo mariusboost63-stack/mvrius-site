@@ -12,6 +12,7 @@ from discord import app_commands
 from .aide import aide
 from .profil import fixer_mapcode, installer_mapcode, mapcode, profil
 from .tournois import FORMATS
+from . import visibilite
 from .classement import ModalSoumission
 from .outils import attente, echapper, emoji, est_modo, salons_langue, trouver_role, trouver_salon
 
@@ -181,7 +182,8 @@ def creer_commandes(bot):
         guild = i.guild
         lignes = []
         for nom, etape in (('Leaderboard', cl.installer), ('Applications', bot.candidatures.installer), ('Forums', bot.forums.installer),
-                           ('Map code', lambda g: installer_mapcode(bot, g)), ('Level roles', bot.niveaux.installer), ('Stat counters', bot.stats.installer)):
+                           ('Map code', lambda g: installer_mapcode(bot, g)), ('Pinned guides', bot.epingles.installer),
+                           ('Level roles', bot.niveaux.installer), ('Stat counters', bot.stats.installer)):
             try:
                 resultat = await etape(guild)
             except discord.RateLimited as limite:
@@ -191,9 +193,16 @@ def creer_commandes(bot):
                 resultat = f"{emoji(guild, 'attention')} {nom}: error (see the bot console)"
             lignes += resultat if isinstance(resultat, list) else [resultat]
         lignes += verifications(guild)
-        texte = '\n'.join(lignes)
-        embed = discord.Embed(title=f"{emoji(guild, 'eclair')} Setup", description=texte[:4000], color=config['couleur'])
-        await i.followup.send(embed=embed, ephemeral=True)
+        # Plusieurs embeds si le compte rendu est long (4 000 caractères par embed)
+        blocs = ['']
+        for ligne in lignes:
+            ligne = ligne[:3900]
+            if len(blocs[-1]) + len(ligne) + 1 > 3900:
+                blocs.append('')
+            blocs[-1] += ('\n' if blocs[-1] else '') + ligne
+        embeds = [discord.Embed(description=b, color=config['couleur']) for b in blocs[:10]]
+        embeds[0].title = f"{emoji(guild, 'eclair')} Setup"
+        await i.followup.send(embeds=embeds, ephemeral=True)
 
     def verifications(guild):
         lignes = []
@@ -211,6 +220,7 @@ def creer_commandes(bot):
         if not bot.intents.members:
             lignes.append(f"{emoji(guild, 'attention')} **Server Members Intent** is off (Developer Portal → Bot): "
                           "no welcome card, no join stats.")
+        lignes += visibilite.verifier(guild, config)
         lignes.append(f"{emoji(guild, 'acceptee')} Done.")
         return lignes
 

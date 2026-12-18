@@ -7,6 +7,7 @@ import discord
 
 from .classement import ModalBase, VueBase, signaler
 from .outils import echapper, emoji, emoji_bouton, est_modo, nouvel_id, trouver_role, trouver_salon
+from .traductions import BoutonTraduire, rendu
 
 log = logging.getLogger('stormclutch')
 VERT, ROUGE = 0x3DDC84, 0xF04747
@@ -19,18 +20,11 @@ QUESTIONS = [
 ]
 
 
-def panneau(guild, config):
-    embed = discord.Embed(
-        title=f"{emoji(guild, 'modo')} Devenir modérateur",
-        color=config['couleur'],
-        description=(
-            f"Tu veux aider à faire vivre **{config['nom']}** ? L'équipe de modération recrute.\n\n"
-            f"{emoji(guild, 'puce')} Être actif et connaître le serveur\n"
-            f"{emoji(guild, 'puce')} Rester calme, juste et respectueux avec tout le monde\n"
-            f"{emoji(guild, 'puce')} Connaître le règlement par cœur\n\n"
-            f"{emoji(guild, 'fleche')} Clique sur **Postuler** et réponds au formulaire. "
-            f"Tu recevras la réponse en message privé (garde-les ouverts)."))
-    embed.set_footer(text='Une seule candidature à la fois · les réponses restent entre toi et le staff')
+def panneau(bot, guild):
+    titre, texte = rendu(bot, guild, 'candidature', 'fr')
+    texte, _, pied = texte.rpartition('\n-# ')
+    embed = discord.Embed(title=titre, color=bot.config['couleur'], description=texte)
+    embed.set_footer(text=pied)
     return embed
 
 
@@ -39,6 +33,7 @@ class VuePostuler(VueBase):
         super().__init__(timeout=None)
         self.bot = bot
         self.postuler.emoji = emoji_bouton(guild, 'modo')
+        self.add_item(BoutonTraduire('candidature'))
 
     @discord.ui.button(label='Postuler', style=discord.ButtonStyle.primary, custom_id='mod:postuler')
     async def postuler(self, interaction, bouton):
@@ -217,5 +212,5 @@ class Candidatures:
             pass
 
     async def installer(self, guild):
-        return await self.bot.classement.publier(guild, 'candidatures', 'candidatures', embed=panneau(guild, self.config),
+        return await self.bot.classement.publier(guild, 'candidatures', 'candidatures', embed=panneau(self.bot, guild),
                                                  view=VuePostuler(self.bot, guild))

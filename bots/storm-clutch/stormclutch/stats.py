@@ -5,10 +5,12 @@ from datetime import datetime, timedelta, timezone
 
 import discord
 
+from .fortnite import texte_joueurs
 from .outils import attente, echapper, emoji, nombre, trouver_salon
 
 log = logging.getLogger('stormclutch')
 JOURS_GARDES = 70
+COMPTEURS = ('membres', 'classes', 'joueurs')  # 👥 membres, 🏆 joueurs classés, 🎮 joueurs en jeu sur la map
 NOM_CATEGORIE = '📊 Server stats'
 
 
@@ -171,12 +173,14 @@ class Stats:
     def noms_compteurs(self, guild):
         return {
             'membres': f"👥 Members: {nombre(guild.member_count or 0)}",
-            'classes': f"🏆 Ranked: {nombre(len(self.stock.d['classement']))}",
+            'classes': f"🏆 Ranked players: {nombre(len(self.stock.d['classement']))}",
+            'joueurs': f"🎮 In game: {texte_joueurs(self.bot.fortnite.joueurs)}",
         }
 
     async def installer(self, guild):
         ids = self.d['compteurs']
-        if ids and all(guild.get_channel(ids.get(k) or 0) for k in ('membres', 'classes')):
+        await self.bot.fortnite.maj()
+        if ids and all(guild.get_channel(ids.get(k) or 0) for k in COMPTEURS):
             await self.compteurs(guild)
             return f"{emoji(guild, 'accepter')} Stat counters: already there"
         lecture = {guild.default_role: discord.PermissionOverwrite(view_channel=True, connect=False),
@@ -189,11 +193,11 @@ class Stats:
                 categorie = await guild.create_category(NOM_CATEGORIE, overwrites=lecture, position=0, reason='Stat counters')
             ids['categorie'] = categorie.id
             self.stock.sauver()
-            for cle in ('membres', 'classes'):
+            for cle in COMPTEURS:
                 if guild.get_channel(ids.get(cle) or 0) is not None:
                     continue
-                debut_nom = noms[cle].split(':')[0]
-                salon = next((x for x in categorie.voice_channels if x.name.startswith(debut_nom)), None)
+                # Reprend un compteur existant d'après son émoji (« 🏆 Ranked: 3 » d'avant la v3.0 compris)
+                salon = next((x for x in categorie.voice_channels if x.name.startswith(noms[cle].split(' ')[0])), None)
                 if salon is None:
                     salon = await guild.create_voice_channel(noms[cle], category=categorie, overwrites=lecture, reason='Stat counters')
                 ids[cle] = salon.id
@@ -208,8 +212,11 @@ class Stats:
 
     async def compteurs(self, guild):
         ids = self.d['compteurs']
+        await self.bot.fortnite.maj()
         for cle, nom in self.noms_compteurs(guild).items():
             salon = guild.get_channel(ids.get(cle) or 0)
+            if cle == 'joueurs' and self.bot.fortnite.joueurs is None:
+                continue  # l'API Fortnite n'a encore rien donné : on garde l'ancien chiffre
             if salon is not None and salon.name != nom:
                 try:
                     await salon.edit(name=nom, reason='Stat counter')

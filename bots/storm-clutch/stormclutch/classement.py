@@ -8,7 +8,8 @@ import discord
 
 from . import textes
 from .emojis import fournis
-from .outils import (code_map, echapper, emoji, emoji_bouton, emoji_rang, emojis_manquants, est_modo, mention_salon, nombre,
+from .traductions import BoutonTraduire, vue as vue_traduire
+from .outils import (echapper, emoji, emoji_bouton, emoji_rang, emojis_manquants, est_modo, mention_salon, nombre,
                      nouvel_id, trouver_role, trouver_salon)
 
 log = logging.getLogger('stormclutch')
@@ -43,13 +44,15 @@ class ModalBase(discord.ui.Modal):
 class VueClassement(VueBase):
     """Boutons « Submit my rank » et « My position » (les clics marchent même après un redémarrage)."""
 
-    def __init__(self, bot, guild=None, position=True):
+    def __init__(self, bot, guild=None, position=True, traduire=None):
         super().__init__(timeout=None)
         self.bot = bot
         self.envoyer.emoji = emoji_bouton(guild, 'soumettre')
         self.position.emoji = emoji_bouton(guild, 'position')
         if not position:
             self.remove_item(self.position)
+        if traduire:
+            self.add_item(BoutonTraduire(traduire))
 
     @discord.ui.button(label='Submit my rank', style=discord.ButtonStyle.primary, custom_id='sc:envoyer')
     async def envoyer(self, interaction, bouton):
@@ -190,6 +193,22 @@ class Classement:
         self.d['messages'][cle] = {'salon': salon.id, 'message': message.id}
         self.stock.sauver()
         return f"{emoji(guild, 'accepter')} {salon.mention}: posted"
+
+    async def retirer_guide(self, guild):
+        """L'ancien message de #how-to-submit (avant la v3.0) : son contenu est maintenant dans #submit-rank."""
+        m = self.d['messages'].pop('guide', None)
+        if not m:
+            return None
+        self.stock.sauver()
+        salon = guild.get_channel(m['salon'])
+        if salon is None:
+            return None
+        try:
+            await salon.get_partial_message(m['message']).delete()
+        except discord.HTTPException:
+            pass
+        return (f"{emoji(guild, 'remplacee')} {salon.mention}: old guide removed, it's now in "
+                f"{mention_salon(guild, self.config['salons']['soumissions'])} (you can delete {salon.mention})")
 
     def embed_classement(self, guild):
         liste = self.tries()
@@ -440,15 +459,19 @@ class Classement:
         await i.response.send_message(texte, ephemeral=True)
 
     async def installer(self, guild):
-        """Messages du leaderboard (règles, guide, panneau, classement, hall of fame) et vérifications : lignes du compte rendu."""
+        """Messages du leaderboard (règles, envoi du rang, classement, hall of fame) et vérifications : lignes du compte rendu."""
         c = self.config
+        b = self.bot
         lignes = [
-            await self.publier(guild, 'regles', 'regles', embed=textes.regles(guild, c)),
-            await self.publier(guild, 'guide', 'guide', embed=textes.guide(guild, c, code_map(self.bot)), view=VueClassement(self.bot, guild, position=False)),
-            await self.publier(guild, 'panneau', 'soumissions', embed=textes.panneau_soumissions(guild, c), view=VueClassement(self.bot, guild)),
+            await self.publier(guild, 'regles', 'regles', embed=textes.regles(b, guild), view=vue_traduire('concours')),
+            await self.publier(guild, 'panneau', 'soumissions', embed=textes.panneau_soumissions(b, guild),
+                               view=VueClassement(b, guild, traduire='soumettre')),
             await self.maj_classement(guild, annoncer=False),
-            await self.publier(guild, 'pantheon', 'pantheon', embed=textes.pantheon(guild, c)),
+            await self.publier(guild, 'pantheon', 'pantheon', embed=textes.pantheon(b, guild), view=vue_traduire('pantheon')),
         ]
+        ancien = await self.retirer_guide(guild)
+        if ancien:
+            lignes.insert(1, ancien)
         createurs = self.bot.vocaux.createurs(guild)
         if createurs:
             lignes.append(f"{emoji(guild, 'micro')} Voice creators: " + ', '.join(x.mention for x in createurs))

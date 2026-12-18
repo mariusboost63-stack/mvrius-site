@@ -7,6 +7,7 @@ from pathlib import Path
 import discord
 
 from .outils import emoji, nombre, trouver_salon
+from .traductions import rendu, vue as vue_traduire
 
 log = logging.getLogger('stormclutch')
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
@@ -77,22 +78,8 @@ class Bienvenue:
         self.config = bot.config
 
     def texte(self, membre):
-        guild = membre.guild
-        salons = self.config['salons']
-        lignes = [f"{emoji(guild, 'etincelles')} Welcome {membre.mention} to **{self.config['nom']}**!"]
-        # Le salon où /rules a été posté, sinon celui qui s'appelle exactement « rules »
-        place = self.bot.stock.d['messages'].get('reglement')
-        regles = guild.get_channel(place['salon']) if place else None
-        regles = regles or trouver_salon(guild, salons['reglement'], exact=True)
-        if regles:
-            lignes.append(f"{emoji(guild, 'regles')} Read the rules in {regles.mention}")
-        # Pas de salon « roles » : la page Salons et rôles de Discord (questions d'arrivée)
-        roles = trouver_salon(guild, salons['roles'], exact=True)
-        lignes.append(f"{emoji(guild, 'roles')} Pick your platform, region and notifications in {roles.mention if roles else '<id:customize>'}")
-        code = trouver_salon(guild, salons.get('mapcode'), exact=True)
-        if code:
-            lignes.append(f"{emoji(guild, 'carte')} Copy the map code in {code.mention}")
-        return '\n'.join(lignes)
+        _, lignes = rendu(self.bot, membre.guild, 'bienvenue', 'en')
+        return f"{emoji(membre.guild, 'etincelles')} Welcome {membre.mention} to **{self.config['nom']}**!\n{lignes}"
 
     async def arrivee(self, membre):
         if membre.bot or membre.guild.id != self.bot.serveur_id:
@@ -115,6 +102,7 @@ class Bienvenue:
             except Exception:  # noqa: BLE001
                 log.exception('Bienvenue : image impossible')
         try:
-            await salon.send(texte, file=fichier or discord.utils.MISSING, allowed_mentions=discord.AllowedMentions(users=True))
+            await salon.send(texte, file=fichier or discord.utils.MISSING, view=vue_traduire('bienvenue'),
+                            allowed_mentions=discord.AllowedMentions(users=True))
         except discord.HTTPException:
             log.exception('Bienvenue : message impossible')

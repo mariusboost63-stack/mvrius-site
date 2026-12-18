@@ -9,6 +9,7 @@ from .classement import signaler
 from .niveaux import barre, niveau_de
 from .outils import code_map, echapper, emoji, emoji_bouton, emoji_libre, nombre, trouver_salon
 from .stats import heures
+from .traductions import BoutonTraduire, rendu
 
 CODE = re.compile(r'^\d{4}-\d{4}-\d{4}$')
 BANNIERE = Path(__file__).resolve().parent.parent / 'assets' / 'mapcode.png'
@@ -89,12 +90,13 @@ class VueMapcode(discord.ui.LayoutView):
         boutons = [BoutonCopier(guild)]
         if bot is not None:
             code = code_map(bot)
+            ch = emoji(guild, 'chercher')
             self.add_item(discord.ui.Container(
                 discord.ui.TextDisplay(f"# {emoji(guild, 'carte')} {bot.config['nom']}\n"
-                                       f"The Fortnite map by **Noblaze**. Map code:\n## `{code}`"),
+                                       f"The Fortnite map by **Noblaze**. Search:\n## {ch} `NBZ`\n**OR**\n## {ch} `{code}`"),
                 discord.ui.Separator(),
                 discord.ui.TextDisplay(f"{emoji(guild, 'puce')} **How to play:** in Fortnite, open **Discover**, click the search icon "
-                                       f"and paste the code.\n{emoji(guild, 'puce')} Then show off your rank with `/submit`!"),
+                                       f"and type `NBZ` or paste the code.\n{emoji(guild, 'puce')} Then show off your rank with `/submit`!"),
                 accent_colour=bot.config['couleur']))
             if bot.stock.d['map'].get('lien'):
                 boutons.append(discord.ui.Button(label='Open on fortnite.com', url=bot.stock.d['map']['lien'], emoji='🔗'))
@@ -106,33 +108,22 @@ def boutons_mapcode(bot, guild):
     lien = bot.stock.d['map'].get('lien')
     if lien:
         boutons.append(discord.ui.Button(label='Open on fortnite.com', url=lien, emoji='🔗'))
+    boutons.append(BoutonTraduire('mapcode'))
     return discord.ui.ActionRow(*boutons)
 
 
 class PanneauMapcode(discord.ui.LayoutView):
-    """Le message du salon #map-code : bannière, code en grand, comment jouer, Copy et lien."""
+    """Le message du salon #map-code : bannière, NBZ ou code en grand, comment jouer, Copy, lien et Translate."""
     def __init__(self, bot, guild):
         super().__init__(timeout=None)
-        c = bot.config
-        code = code_map(bot)
-        soumettre = trouver_salon(guild, c['salons']['soumissions'])
-        envoi = f"in {soumettre.mention} (`/submit`)" if soumettre else 'with `/submit`'
+        titre, texte = rendu(bot, guild, 'mapcode', 'en')
+        intro, *parties = texte.split('\n\n')
         elements = [discord.ui.MediaGallery(discord.MediaGalleryItem('attachment://mapcode.png'))] if BANNIERE.exists() else []
-        elements += [
-            discord.ui.TextDisplay(f"# {emoji(guild, 'carte')} {c['nom']}\n"
-                                   'The Fortnite map by **Noblaze**. Jump in, clutch up and climb the leaderboard!'),
-            discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
-            discord.ui.TextDisplay(f"### {emoji(guild, 'eclair')} Map code\n# `{code}`"),
-            discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
-            discord.ui.TextDisplay(f"### {emoji(guild, 'fleche')} How to play\n"
-                                   f"`1` Launch **Fortnite** and open **Discover**.\n"
-                                   f"`2` Click the 🔍 search icon and paste the code.\n"
-                                   f"`3` Press **Play**, take a screenshot in front of the **Statistics** panel (your username visible) "
-                                   f"and send it {envoi}.\n"
-                                   f"-# {emoji(guild, 'puce')} **Copy the code** sends you the code alone, easy to copy on mobile."),
-            boutons_mapcode(bot, guild),
-        ]
-        self.add_item(discord.ui.Container(*elements, accent_colour=c['couleur']))
+        elements.append(discord.ui.TextDisplay(f"# {titre}\n{intro}"))
+        for partie in parties:
+            elements += [discord.ui.Separator(spacing=discord.SeparatorSpacing.large), discord.ui.TextDisplay(partie)]
+        elements.append(boutons_mapcode(bot, guild))
+        self.add_item(discord.ui.Container(*elements, accent_colour=bot.config['couleur']))
 
 
 async def publier_mapcode(bot, guild, salon_defaut):
