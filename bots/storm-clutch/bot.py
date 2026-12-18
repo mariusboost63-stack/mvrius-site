@@ -21,13 +21,14 @@ from stormclutch.giveaways import Giveaways, VueGiveaway
 from stormclutch.hebdo import Hebdo
 from stormclutch.lfg import Lfg, VueLfg
 from stormclutch.outils import trouver_salon
+from stormclutch.reglement import Reglement
 from stormclutch.stats import Stats
 from stormclutch.stockage import Stockage
 from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.1'  # 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.2'  # 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -59,6 +60,8 @@ class StormClutch(discord.Client):
         self.candidatures = Candidatures(self)
         self.youtube = Youtube(self)
         self.hebdo = Hebdo(self)
+        self.reglement = Reglement(self)
+        self.ids_commandes = {}  # nom → id, pour les commandes cliquables de /help
         self.serveur_id = None
         self.commandes_envoyees = False
         self.boucle_lancee = False
@@ -71,7 +74,7 @@ class StormClutch(discord.Client):
         self.add_view(VueGiveaway(self))
         self.add_view(VueLfg(self))
         self.add_view(VuePostuler(self))
-        for vue in self.forums.vues():
+        for vue in self.forums.vues() + self.reglement.vues():
             self.add_view(vue)
         self.add_dynamic_items(BoutonAvis, BoutonCandidature)
         creer_commandes(self)
@@ -99,6 +102,7 @@ class StormClutch(discord.Client):
             try:
                 envoyees = await self.tree.sync(guild=guild)
                 self.commandes_envoyees = True
+                self.ids_commandes = {c.name: c.id for c in envoyees}
                 log.info('Commandes slash à jour : %s', ' '.join('/' + c.name for c in envoyees))
             except discord.HTTPException as erreur:
                 log.error('Discord refuse les commandes slash (%s %s) : %s', erreur.status, erreur.code, erreur.text)

@@ -140,18 +140,22 @@ def est_salon_de(salon, cle, config):
     return salon is not None and nom_pur(salon.name) in {nom_pur(n) for n in config['salonsLangue'].get(cle, [])}
 
 
-def _trouver(elements, cle):
+def _trouver(elements, cle, exact=False):
+    """Par identifiant, par nom exact (sans l'émoji du début), puis (sauf exact=True) par nom qui le contient."""
     if not cle:
         return None
     cle = str(cle)
     if cle.isdigit():
         return discord.utils.get(elements, id=int(cle))
     voulu = nom_pur(cle)
-    return next((x for x in elements if nom_pur(x.name) == voulu), None) or next((x for x in elements if voulu in nom_pur(x.name)), None)
+    trouve = next((x for x in elements if nom_pur(x.name) == voulu), None)
+    if trouve is None and not exact:
+        trouve = next((x for x in elements if voulu in nom_pur(x.name)), None)
+    return trouve
 
 
-def trouver_salon(guild, cle):
-    return _trouver(guild.text_channels, cle)
+def trouver_salon(guild, cle, exact=False):
+    return _trouver(guild.text_channels, cle, exact)
 
 
 def trouver_role(guild, cle):

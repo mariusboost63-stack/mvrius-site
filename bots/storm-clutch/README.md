@@ -44,7 +44,11 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 **Cherche-mate** : `/lfg players note` dans 🎮 cherche-mate / find-mates. La carte affiche la plateforme (émojis du serveur), la région, le rang du leaderboard et le vocal où tu es, avec un bouton pour le rejoindre. Les autres cliquent **Join**. Quand l'équipe est complète, le bot les mentionne tous. La recherche expire au bout d'une heure, et en lancer une nouvelle ferme l'ancienne.
 
-**Bienvenue** : à chaque arrivée, une carte en image (avatar, pseudo, numéro de membre) dans 👋・welcome, avec les liens vers 📜・rules et 🎭・roles.
+**Bienvenue** : à chaque arrivée, une carte en image (avatar, pseudo, numéro de membre) dans 👋・welcome, avec un lien vers le règlement (le salon où `/rules` a été posté) et vers **Salons et rôles** de Discord (ou le salon « roles » s'il existe), plus le salon « map-code » s'il existe.
+
+**Règlement** : `/rules` poste le règlement du serveur dans le salon où tu tapes la commande, en Components V2 avec une bannière en haut. En dessous, un bouton **Translate** ouvre un menu (English, Français, Español, العربية) : chacun lit le règlement dans sa langue, en privé. Retaper `/rules` dans le même salon met le message à jour, sans le reposter.
+
+**Aide** : `/help` montre à chacun, en privé, ce qu'il peut faire avec le bot (commandes cliquables). Les modos voient aussi les commandes du staff.
 
 **Candidatures modo** : un panneau « Devenir modérateur » dans 🛡️・devenir-modo, avec un bouton **Postuler** qui ouvre un formulaire de 5 questions. La candidature arrive dans 🛡️・mods avec **Accepter** et **Refuser** (avec une raison), et le candidat reçoit la réponse en message privé. Une seule candidature en cours par personne. Le rôle Moderator n'est pas donné automatiquement : c'est à vous de le donner.
 
@@ -54,12 +58,14 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 | Commande | Pour qui |
 | --- | --- |
+| `/help` | Tout le monde : ce que fait le bot. |
 | `/submit` | Tout le monde : ouvre le formulaire (ou `/submit screenshot rank score`). |
 | `/rank [player]` | Tout le monde : place dans le classement. |
 | `/top [platform] [region]` | Tout le monde : classement filtré. |
 | `/lfg players [note]` | Tout le monde, dans les salons cherche-mate. |
 | `/stats` | Tout le monde : activité des 7 derniers jours. |
 | `/setup` | Modos : poste ou met à jour tous les messages du bot, crée les tags des forums et les compteurs, et dit ce qui manque (salons, rôles, émojis). |
+| `/rules` | Modos : poste (ou met à jour) le règlement dans ce salon. |
 | `/lb set` · `/lb remove` | Modos : placer ou retirer un joueur à la main. |
 | `/lb season-end` | Modos : podium dans le hall of fame, puis classement vidé (les rôles restent). |
 | `/announce type [ping] [image]` | Modos : annonce dans les 4 langues. |
@@ -80,7 +86,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
      🎮 /lfg to find mates · 🎁 giveaways · 📊 /stats
      🌟 New #1s, the clip of the week and season podiums in the hall of fame.
 
-     /submit · /rank · /top · /lfg
+     /help · /submit · /rank · /lfg
      ```
 2. **Invitation.** Ouvre cette adresse, en remplaçant `ID` par l'Application ID (General Information) :
    `https://discord.com/oauth2/authorize?client_id=ID&scope=bot%20applications.commands&permissions=8`
@@ -93,7 +99,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
    ```bash
    python bot.py
    ```
-4. **Sur Discord**, un modo tape `/setup`. Le bot poste les messages, crée les tags et les compteurs, et dit ce qui manque. Relance `/setup` après avoir renommé ou ajouté des salons.
+4. **Sur Discord**, un modo tape `/rules` dans le salon du règlement, puis `/setup`. Le bot poste les messages, crée les tags et les compteurs, et dit ce qui manque. Relance `/setup` après avoir renommé ou ajouté des salons.
 
 ## Hébergement
 

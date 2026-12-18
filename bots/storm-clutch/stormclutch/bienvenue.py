@@ -6,7 +6,7 @@ from pathlib import Path
 
 import discord
 
-from .outils import emoji, mention_salon, nombre, trouver_salon
+from .outils import emoji, nombre, trouver_salon
 
 log = logging.getLogger('stormclutch')
 ASSETS = Path(__file__).resolve().parent.parent / 'assets'
@@ -69,6 +69,24 @@ class Bienvenue:
         self.bot = bot
         self.config = bot.config
 
+    def texte(self, membre):
+        guild = membre.guild
+        salons = self.config['salons']
+        lignes = [f"{emoji(guild, 'etincelles')} Welcome {membre.mention} to **{self.config['nom']}**!"]
+        # Le salon où /rules a été posté, sinon celui qui s'appelle exactement « rules »
+        place = self.bot.stock.d['messages'].get('reglement')
+        regles = guild.get_channel(place['salon']) if place else None
+        regles = regles or trouver_salon(guild, salons['reglement'], exact=True)
+        if regles:
+            lignes.append(f"{emoji(guild, 'regles')} Read the rules in {regles.mention}")
+        # Pas de salon « roles » : la page Salons et rôles de Discord (questions d'arrivée)
+        roles = trouver_salon(guild, salons['roles'], exact=True)
+        lignes.append(f"{emoji(guild, 'roles')} Pick your platform, region and notifications in {roles.mention if roles else '<id:customize>'}")
+        code = trouver_salon(guild, salons.get('mapcode'), exact=True)
+        if code:
+            lignes.append(f"{emoji(guild, 'carte')} Copy the map code in {code.mention}")
+        return '\n'.join(lignes)
+
     async def arrivee(self, membre):
         if membre.bot or membre.guild.id != self.bot.serveur_id:
             return
@@ -76,9 +94,7 @@ class Bienvenue:
         salon = trouver_salon(guild, self.config['salons']['bienvenue'])
         if salon is None:
             return
-        texte = (f"{emoji(guild, 'etincelles')} Welcome {membre.mention} to **{self.config['nom']}**!\n"
-                 f"{emoji(guild, 'regles')} Read {mention_salon(guild, self.config['salons']['reglement'])} · "
-                 f"{emoji(guild, 'roles')} pick your roles in {mention_salon(guild, self.config['salons']['roles'])}")
+        texte = self.texte(membre)
         fichier = None
         if Image is not None:
             try:

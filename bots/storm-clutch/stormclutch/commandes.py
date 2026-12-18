@@ -1,7 +1,7 @@
 """Commandes slash.
 
-Pour tous : /submit, /rank, /top, /lfg, /stats.
-Modos : /setup, /lb (set, remove, season-end), /announce, /giveaway (start, end, reroll), /youtube (add, remove, list).
+Pour tous : /help, /submit, /rank, /top, /lfg, /stats.
+Modos : /setup, /rules, /lb (set, remove, season-end), /announce, /giveaway (start, end, reroll), /youtube (add, remove, list).
 """
 import logging
 from typing import Optional
@@ -9,6 +9,7 @@ from typing import Optional
 import discord
 from discord import app_commands
 
+from .aide import aide
 from .classement import ModalSoumission
 from .outils import attente, echapper, emoji, est_modo, salons_langue, trouver_role, trouver_salon
 
@@ -69,7 +70,19 @@ def creer_commandes(bot):
     async def stats(i: discord.Interaction):
         await bot.stats.commande(i)
 
+    @app_commands.command(name='help', description='What the bot can do for you')
+    @app_commands.guild_only()
+    async def help_(i: discord.Interaction):
+        await aide(bot, i)
+
     # ---------- Modos ----------
+    @app_commands.command(name='rules', description='Post the server rules in this channel, with a Translate button (moderators)')
+    @app_commands.guild_only()
+    @app_commands.default_permissions(manage_roles=True)
+    async def rules(i: discord.Interaction):
+        if not await refuser_non_modo(i):
+            await bot.reglement.publier(i)
+
     @app_commands.command(name='setup', description='Post or refresh every bot message and check the server (moderators)')
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_roles=True)
@@ -213,6 +226,6 @@ def creer_commandes(bot):
         lignes = [f"{emoji(i.guild, 'live')} [{echapper(x['nom'])}](https://www.youtube.com/channel/{cid})" for cid, x in bot.youtube.d.items()]
         await i.response.send_message('\n'.join(lignes) or 'No channel followed yet: `/youtube add`.', ephemeral=True, suppress_embeds=True)
 
-    for commande in (submit, rank, top, lfg, stats, setup, lb, announce, giveaway, youtube):
+    for commande in (help_, submit, rank, top, lfg, stats, setup, rules, lb, announce, giveaway, youtube):
         bot.tree.add_command(commande)
 
