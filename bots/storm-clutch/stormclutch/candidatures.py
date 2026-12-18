@@ -33,7 +33,7 @@ class VuePostuler(VueBase):
         super().__init__(timeout=None)
         self.bot = bot
         self.postuler.emoji = emoji_bouton(guild, 'modo')
-        self.add_item(BoutonTraduire('candidature'))
+        self.add_item(BoutonTraduire('candidature', guild))
 
     @discord.ui.button(label='Postuler', style=discord.ButtonStyle.primary, custom_id='mod:postuler')
     async def postuler(self, interaction, bouton):

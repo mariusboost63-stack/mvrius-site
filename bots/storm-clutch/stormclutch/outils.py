@@ -68,6 +68,7 @@ EMOJIS = {
     'carte': ('sc_map', '🗺️'),
     'copier': ('sc_copy', '📋'),
     'chercher': ('sc_search', '🔍'),
+    'traduire': ('sc_translate', '🌍'),
     'roles': ('sc_roles', '🎭'),
     'gg_fixe': ('sc_gg', '🎉'),
 }

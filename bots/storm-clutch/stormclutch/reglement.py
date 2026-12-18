@@ -5,7 +5,7 @@ from pathlib import Path
 import discord
 
 from .classement import signaler
-from .outils import emoji
+from .outils import emoji, emoji_bouton
 
 BANNIERE = Path(__file__).resolve().parent.parent / 'assets' / 'regles.png'
 
@@ -144,7 +144,7 @@ def bloc(guild, config, langue, date, banniere=False):
 
 class BoutonTraduire(discord.ui.Button):
     def __init__(self, guild=None):
-        super().__init__(label='Translate', style=discord.ButtonStyle.secondary, emoji='🌍', custom_id='regle:traduire')
+        super().__init__(label='Translate', style=discord.ButtonStyle.secondary, emoji=emoji_bouton(guild, 'traduire'), custom_id='regle:traduire')
 
     async def callback(self, interaction):
         try:
@@ -225,6 +225,17 @@ class Reglement:
         self.stock.d['messages']['reglement'] = {'salon': message.channel.id, 'message': message.id, 'date': date}
         self.stock.sauver()
         await i.followup.send(f"{emoji(guild, 'accepter')} Rules {quoi}: {message.jump_url}", ephemeral=True)
+
+    async def rafraichir(self, guild):
+        """Remet à jour le règlement déjà posté (le bouton Translate prend l'émoji du serveur)."""
+        place = self.emplacement
+        salon = guild.get_channel(place['salon']) if place else None
+        if salon is None:
+            return
+        try:
+            await salon.get_partial_message(place['message']).edit(view=VueReglement(guild, self.config, self.date()))
+        except discord.NotFound:
+            pass
 
     async def choisir(self, i):
         await i.response.send_message(view=VueTraduction(i.guild, self.config), ephemeral=True)

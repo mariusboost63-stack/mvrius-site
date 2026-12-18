@@ -52,7 +52,7 @@ class VueClassement(VueBase):
         if not position:
             self.remove_item(self.position)
         if traduire:
-            self.add_item(BoutonTraduire(traduire))
+            self.add_item(BoutonTraduire(traduire, guild))
 
     @discord.ui.button(label='Submit my rank', style=discord.ButtonStyle.primary, custom_id='sc:envoyer')
     async def envoyer(self, interaction, bouton):
@@ -193,6 +193,16 @@ class Classement:
         self.d['messages'][cle] = {'salon': salon.id, 'message': message.id}
         self.stock.sauver()
         return f"{emoji(guild, 'accepter')} {salon.mention}: posted"
+
+    async def rafraichir(self, guild):
+        """Remet à jour les messages fixes déjà postés (émojis des boutons ajoutés au serveur), sans rien poster de nouveau."""
+        b = self.bot
+        for cle, salon_cle, contenu in (
+                ('regles', 'regles', lambda: {'embed': textes.regles(b, guild), 'view': vue_traduire(guild, 'concours')}),
+                ('panneau', 'soumissions', lambda: {'embed': textes.panneau_soumissions(b, guild), 'view': VueClassement(b, guild, traduire='soumettre')}),
+                ('pantheon', 'pantheon', lambda: {'embed': textes.pantheon(b, guild), 'view': vue_traduire(guild, 'pantheon')})):
+            if self.d['messages'].get(cle):
+                await self.publier(guild, cle, salon_cle, **contenu())
 
     async def retirer_guide(self, guild):
         """L'ancien message de #how-to-submit (avant la v3.0) : son contenu est maintenant dans #submit-rank."""
@@ -463,11 +473,11 @@ class Classement:
         c = self.config
         b = self.bot
         lignes = [
-            await self.publier(guild, 'regles', 'regles', embed=textes.regles(b, guild), view=vue_traduire('concours')),
+            await self.publier(guild, 'regles', 'regles', embed=textes.regles(b, guild), view=vue_traduire(guild, 'concours')),
             await self.publier(guild, 'panneau', 'soumissions', embed=textes.panneau_soumissions(b, guild),
                                view=VueClassement(b, guild, traduire='soumettre')),
             await self.maj_classement(guild, annoncer=False),
-            await self.publier(guild, 'pantheon', 'pantheon', embed=textes.pantheon(b, guild), view=vue_traduire('pantheon')),
+            await self.publier(guild, 'pantheon', 'pantheon', embed=textes.pantheon(b, guild), view=vue_traduire(guild, 'pantheon')),
         ]
         ancien = await self.retirer_guide(guild)
         if ancien:

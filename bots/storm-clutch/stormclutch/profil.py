@@ -108,7 +108,7 @@ def boutons_mapcode(bot, guild):
     lien = bot.stock.d['map'].get('lien')
     if lien:
         boutons.append(discord.ui.Button(label='Open on fortnite.com', url=lien, emoji='🔗'))
-    boutons.append(BoutonTraduire('mapcode'))
+    boutons.append(BoutonTraduire('mapcode', guild))
     return discord.ui.ActionRow(*boutons)
 
 

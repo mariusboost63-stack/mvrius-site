@@ -102,7 +102,7 @@ class Bienvenue:
             except Exception:  # noqa: BLE001
                 log.exception('Bienvenue : image impossible')
         try:
-            await salon.send(texte, file=fichier or discord.utils.MISSING, view=vue_traduire('bienvenue'),
+            await salon.send(texte, file=fichier or discord.utils.MISSING, view=vue_traduire(guild, 'bienvenue'),
                             allowed_mentions=discord.AllowedMentions(users=True))
         except discord.HTTPException:
             log.exception('Bienvenue : message impossible')

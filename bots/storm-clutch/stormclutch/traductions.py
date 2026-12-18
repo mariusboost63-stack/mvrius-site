@@ -6,7 +6,7 @@ Le message posté dans le salon utilise le même texte, en anglais (en français
 """
 import discord
 
-from .outils import code_map, emoji, emoji_rang, mention_salon, trouver_salon
+from .outils import code_map, emoji, emoji_bouton, emoji_rang, mention_salon, trouver_salon
 
 NOMS = {'en': ('🇬🇧', 'English'), 'fr': ('🇫🇷', 'Français'), 'es': ('🇪🇸', 'Español'), 'ar': ('🇦🇪', 'العربية')}
 CHOISIR = '🌍 Choose your language · Choisis ta langue · Elige tu idioma · اختر لغتك'
@@ -234,8 +234,8 @@ def langue_defaut(cle):
 
 # ---------- Bouton Translate et menu des langues ----------
 class BoutonTraduire(discord.ui.Button):
-    def __init__(self, cle):
-        super().__init__(label='Translate', style=discord.ButtonStyle.secondary, emoji='🌍', custom_id=f'tr:{cle}')
+    def __init__(self, cle, guild=None):
+        super().__init__(label='Translate', style=discord.ButtonStyle.secondary, emoji=emoji_bouton(guild, 'traduire'), custom_id=f'tr:{cle}')
         self.cle = cle
 
     async def callback(self, interaction):
@@ -289,10 +289,8 @@ class VueTraductions(discord.ui.View):
         self.add_item(ChoixLangue())
 
 
-def vue(cle, *autres):
-    """Vue simple : les boutons donnés puis Translate."""
+def vue(guild, cle):
+    """Vue avec le seul bouton Translate."""
     v = discord.ui.View(timeout=None)
-    for bouton in autres:
-        v.add_item(bouton)
-    v.add_item(BoutonTraduire(cle))
+    v.add_item(BoutonTraduire(cle, guild))
     return v
