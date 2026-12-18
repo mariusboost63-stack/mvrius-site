@@ -9,7 +9,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 | Salon | Rôle du bot |
 | --- | --- |
 | 📋・contest-rules | Règles du concours (posté par `/setup`), bouton **Translate**. |
-| 📤・submit-rank | Mode d'emploi en 5 étapes (jouer à la map en cherchant `NBZ` ou son code, capture devant le panneau **Statistics** avec le pseudo visible, envoi, vérification, leaderboard), boutons **Submit my rank**, **My position** et **Translate**. **Submit my rank** ouvre un formulaire : rang, score et capture d'écran. Chaque soumission devient une fiche avec la capture, et les modos ont les boutons **Approve** et **Reject** (avec une raison). |
+| 📤・submit-rank | Mode d'emploi en 5 étapes (jouer à la map en cherchant `NBZ` ou son code, capture devant le panneau **Statistics** avec le pseudo visible, envoi, vérification, leaderboard), boutons **Submit my rank**, **My position** et **Translate**. **Submit my rank** ouvre un formulaire : pseudo Fortnite (pré-rempli la fois suivante), rang, score et capture d'écran. Chaque soumission devient une fiche avec la capture, envoyée dans le salon staff 🛡️・mods (réglage `salons.verification`, sinon 🗂️・logs) et jamais dans un salon public. Les modos ont les boutons **Approve** et **Reject** (avec une raison). |
 | 🏆・leaderboard | Classement tenu à jour automatiquement : rang, puis score. Boutons **Submit my rank** et **My position**. |
 | 🌟・hall-of-fame | Chaque nouveau n° 1, le podium de fin de saison et, chaque semaine, le clip de la semaine et le récap du leaderboard (plus grosses montées, nouveaux venus). |
 
@@ -76,7 +76,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 | Commande | Pour qui |
 | --- | --- |
 | `/help` | Tout le monde : ce que fait le bot. |
-| `/submit` | Tout le monde : ouvre le formulaire (ou `/submit screenshot rank score`). |
+| `/submit` | Tout le monde : ouvre le formulaire (ou `/submit screenshot rank username score`). |
 | `/rank [player]` | Tout le monde : place dans le classement. |
 | `/top [platform] [region]` | Tout le monde : classement filtré. |
 | `/lfg players [note]` | Tout le monde, dans les salons cherche-mate. |

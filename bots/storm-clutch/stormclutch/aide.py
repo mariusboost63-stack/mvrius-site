@@ -18,7 +18,7 @@ def contenu(bot, guild, modo):
     blocs = [
         f"# {e('eclair')} {config['nom']} bot\nEverything you can do on the server. Click a command to use it.",
         f"### {e('trophee')} Leaderboard\n"
-        f"{c('submit')} · send your rank with a screenshot of the map's Statistics panel, a mod checks it\n"
+        f"{c('submit')} · send your rank, your Fortnite username and a screenshot of the map's Statistics panel, a mod checks it\n"
         f"{c('rank')} · your place (or someone else's)\n"
         f"{c('top')} · the leaderboard by platform or region\n"
         f"-# Unreal and Prestige players get their role and can open their private voice.",

@@ -59,29 +59,29 @@ TEXTES = {
         'en': ('{soumettre} Submit your rank',
                "**1.** {carte} Play **{nom}**: search {chercher} `NBZ` or the code `{code}`.\n"
                "**2.** {clip} Take a screenshot in front of the map's **Statistics** panel, with your username visible.\n"
-               "**3.** {soumettre} Click **Submit my rank** below (or type `/submit`), pick your rank, add your {score} and attach the screenshot.\n"
-               "**4.** {modo} A moderator checks it. Your submission shows up here during the review, and you get a DM with the result.\n"
+               "**3.** {soumettre} Click **Submit my rank** below (or type `/submit`): enter your Fortnite username, pick your rank, add your {score} and attach the screenshot.\n"
+               "**4.** {modo} A moderator checks it privately. You get a DM with the result.\n"
                "**5.** {acceptee} Once approved, you show up in {classement}{role}.\n\n"
                "{idee} Check your place anytime with **My position** or `/rank`. Read {regles_concours} first {fleche}"),
         'fr': ('{soumettre} Envoie ton rang',
                "**1.** {carte} Joue à **{nom}** : cherche {chercher} `NBZ` ou le code `{code}`.\n"
                "**2.** {clip} Prends une capture d'écran devant le panneau **Statistiques** de la map, avec ton pseudo visible.\n"
-               "**3.** {soumettre} Clique sur **Submit my rank** ci-dessous (ou tape `/submit`), choisis ton rang, ajoute ton score et joins la capture.\n"
-               "**4.** {modo} Un modérateur la vérifie. Ton envoi s'affiche ici pendant la vérification, et tu reçois le résultat en message privé.\n"
+               "**3.** {soumettre} Clique sur **Submit my rank** ci-dessous (ou tape `/submit`) : écris ton pseudo Fortnite, choisis ton rang, ajoute ton score et joins la capture.\n"
+               "**4.** {modo} Un modérateur la vérifie en privé. Tu reçois le résultat en message privé.\n"
                "**5.** {acceptee} Une fois validé, tu apparais dans {classement}{role}.\n\n"
                "{idee} Vois ta place à tout moment avec **My position** ou `/rank`. Lis d'abord {regles_concours} {fleche}"),
         'es': ('{soumettre} Envía tu rango',
                "**1.** {carte} Juega a **{nom}**: busca {chercher} `NBZ` o el código `{code}`.\n"
                "**2.** {clip} Haz una captura de pantalla frente al panel de **Estadísticas** del mapa, con tu nombre de usuario visible.\n"
-               "**3.** {soumettre} Pulsa **Submit my rank** aquí abajo (o escribe `/submit`), elige tu rango, añade tu puntuación y adjunta la captura.\n"
-               "**4.** {modo} Un moderador la revisa. Tu envío aparece aquí durante la revisión y recibes el resultado por mensaje privado.\n"
+               "**3.** {soumettre} Pulsa **Submit my rank** aquí abajo (o escribe `/submit`): escribe tu nombre de usuario de Fortnite, elige tu rango, añade tu puntuación y adjunta la captura.\n"
+               "**4.** {modo} Un moderador la revisa en privado. Recibes el resultado por mensaje privado.\n"
                "**5.** {acceptee} Una vez aprobado, apareces en {classement}{role}.\n\n"
                "{idee} Consulta tu puesto cuando quieras con **My position** o `/rank`. Lee primero {regles_concours} {fleche}"),
         'ar': ('{soumettre} أرسل رتبتك',
                "**1.** {carte} العب **{nom}**: ابحث عن {chercher} `NBZ` أو الكود `{code}`.\n"
                "**2.** {clip} التقط صورة للشاشة أمام لوحة **الإحصائيات** في الماب، بحيث يظهر اسم المستخدم الخاص بك.\n"
-               "**3.** {soumettre} اضغط على **Submit my rank** في الأسفل (أو اكتب `/submit`)، واختر رتبتك، وأضف نقاطك، ثم أرفق الصورة.\n"
-               "**4.** {modo} يراجعها أحد المشرفين. تظهر مشاركتك هنا أثناء المراجعة، وتصلك النتيجة في رسالة خاصة.\n"
+               "**3.** {soumettre} اضغط على **Submit my rank** في الأسفل (أو اكتب `/submit`): اكتب اسمك في فورتنايت، واختر رتبتك، وأضف نقاطك، ثم أرفق الصورة.\n"
+               "**4.** {modo} يراجعها أحد المشرفين بشكل خاص، وتصلك النتيجة في رسالة خاصة.\n"
                "**5.** {acceptee} بعد الموافقة، يظهر اسمك في {classement}{role}.\n\n"
                "{idee} اعرف مركزك في أي وقت عبر **My position** أو `/rank`. اقرأ {regles_concours} أولاً {fleche}"),
     },

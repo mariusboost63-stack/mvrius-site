@@ -38,16 +38,18 @@ def creer_commandes(bot):
     # ---------- Pour tous ----------
     @app_commands.command(name='submit', description='Submit your rank for the leaderboard')
     @app_commands.describe(screenshot='Screenshot of your rank (leave everything empty to open the form)', rank='Your rank',
-                           score=f'Your {nom_score.lower()}')
+                           username='Your Fortnite username, as on your screenshot', score=f'Your {nom_score.lower()}')
     @app_commands.choices(rank=choix_rangs)
     @app_commands.guild_only()
     async def submit(i: discord.Interaction, screenshot: Optional[discord.Attachment] = None,
-                     rank: Optional[app_commands.Choice[str]] = None, score: Optional[app_commands.Range[int, 0, SCORE_MAX]] = None):
-        if screenshot is None and rank is None:
-            return await i.response.send_modal(ModalSoumission(cl, i.guild))
-        if screenshot is None or rank is None:
-            return await i.response.send_message('Add your **screenshot** and your **rank**, or type `/submit` alone to open the form.', ephemeral=True)
-        await cl.soumettre(i, rank.value, '' if score is None else str(score), screenshot)
+                     rank: Optional[app_commands.Choice[str]] = None, username: Optional[app_commands.Range[str, 2, 32]] = None,
+                     score: Optional[app_commands.Range[int, 0, SCORE_MAX]] = None):
+        if screenshot is None and rank is None and username is None:
+            return await i.response.send_modal(ModalSoumission(cl, i.guild, i.user))
+        if screenshot is None or rank is None or username is None:
+            return await i.response.send_message('Add your **screenshot**, your **rank** and your **username**, or type `/submit` alone to open the form.',
+                                                 ephemeral=True)
+        await cl.soumettre(i, rank.value, '' if score is None else str(score), screenshot, username)
 
     @app_commands.command(name='rank', description='See your place on the leaderboard (or someone else’s)')
     @app_commands.describe(player='Player to look up (you by default)')

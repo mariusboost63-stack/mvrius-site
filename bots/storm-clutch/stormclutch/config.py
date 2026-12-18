@@ -13,6 +13,7 @@ DEFAUT = {
     'salons': {
         'regles': 'contest-rules',
         'soumissions': 'submit-rank',
+        'verification': 'mods',  # salon staff où arrivent les fiches à vérifier (Approve / Reject)
         'classement': 'leaderboard',
         'pantheon': 'hall-of-fame',
         'logs': 'logs',

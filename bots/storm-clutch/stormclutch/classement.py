@@ -16,6 +16,7 @@ log = logging.getLogger('stormclutch')
 
 TAILLE_MAX = 10 * 1024 * 1024  # 10 Mo : au-delà, le bot ne peut pas renvoyer l'image
 ATTENTE_ENTRE_DEUX = 30  # secondes entre deux soumissions d'un même membre
+PSEUDO_MIN, PSEUDO_MAX = 2, 32  # pseudo Fortnite (Epic) demandé dans le formulaire
 VERT, ROUGE, GRIS, OR = 0x3DDC84, 0xF04747, 0x747F8D, 0xFFD166
 
 
@@ -56,7 +57,7 @@ class VueClassement(VueBase):
 
     @discord.ui.button(label='Submit my rank', style=discord.ButtonStyle.primary, custom_id='sc:envoyer')
     async def envoyer(self, interaction, bouton):
-        await interaction.response.send_modal(ModalSoumission(self.bot.classement, interaction.guild))
+        await interaction.response.send_modal(ModalSoumission(self.bot.classement, interaction.guild, interaction.user))
 
     @discord.ui.button(label='My position', style=discord.ButtonStyle.secondary, custom_id='sc:position')
     async def position(self, interaction, bouton):
@@ -91,7 +92,7 @@ class BoutonAvis(discord.ui.DynamicItem[discord.ui.Button], template=r'sc:(?P<ac
 
 
 class ModalSoumission(ModalBase):
-    def __init__(self, cl, guild):
+    def __init__(self, cl, guild, membre=None):
         super().__init__(title='Submit your rank', custom_id='sc:soumission', timeout=1800)
         self.cl = cl
         score = cl.config['score']
@@ -100,12 +101,45 @@ class ModalSoumission(ModalBase):
         self.rang = discord.ui.Select(placeholder='Pick your rank', options=options, min_values=1, max_values=1)
         self.score = discord.ui.TextInput(placeholder='e.g. 1250', required=bool(score['obligatoire']), max_length=13)
         self.preuve = discord.ui.FileUpload(required=True, min_values=1, max_values=1)
+        self.pseudo = discord.ui.TextInput(placeholder='e.g. Noblaze', min_length=PSEUDO_MIN, max_length=PSEUDO_MAX,
+                                           default=cl.dernier_pseudo(membre.id) if membre else None)
+        self.add_item(discord.ui.Label(text='Fortnite username', description='Exactly as on your screenshot', component=self.pseudo))
         self.add_item(discord.ui.Label(text='Your rank', component=self.rang))
         self.add_item(discord.ui.Label(text=score['nom'], description='Whole number' + ('' if score['obligatoire'] else ' (optional)'), component=self.score))
         self.add_item(discord.ui.Label(text='Screenshot', description='In front of the Statistics panel, with your username visible', component=self.preuve))
 
     async def on_submit(self, interaction):
-        await self.cl.soumettre(interaction, self.rang.values[0], self.score.value, self.preuve.values[0])
+        rang = self.rang.values[0] if self.rang.values else None
+        fichier = self.preuve.values[0] if self.preuve.values else capture_brute(interaction)
+        if rang is None or fichier is None:
+            quoi = 'your rank' if rang is None else 'your screenshot'
+            return await interaction.response.send_message(
+                f"{emoji(interaction.guild, 'refusee')} Discord didn't send {quoi}. Please try again, or type `/submit` "
+                f"and fill in the **screenshot** and **rank** options.", ephemeral=True)
+        await self.cl.soumettre(interaction, rang, self.score.value, fichier, self.pseudo.value)
+
+
+def capture_brute(interaction):
+    """La capture lue directement dans les données du formulaire, quand discord.py ne l'a pas trouvée. None si absente."""
+    data = interaction.data or {}
+    jointes = (data.get('resolved') or {}).get('attachments') or {}
+    ids = []
+
+    def parcourir(composants):
+        for c in composants or []:
+            if c.get('type') == 19:
+                ids.extend(str(v) for v in c.get('values') or [])
+            parcourir(c.get('components'))
+            if c.get('component'):
+                parcourir([c['component']])
+
+    parcourir(data.get('components'))
+    choix = [jointes[k] for k in ids if k in jointes] or (list(jointes.values()) if len(jointes) == 1 else [])
+    if not choix:
+        log.warning('Formulaire Submit : capture absente (ids envoyés : %s, pièces jointes reçues : %s)', ids, list(jointes))
+        return None
+    log.warning('Formulaire Submit : capture retrouvée dans les données brutes (ids %s, pièces jointes %s)', ids, list(jointes))
+    return discord.Attachment(data=choix[0], state=interaction._state)
 
 
 class ModalRefus(ModalBase):
@@ -275,6 +309,8 @@ class Classement:
         embed = discord.Embed(title=f"{emoji(guild, 'soumettre')} Rank submission", color=couleurs[statut],
                               timestamp=discord.utils.utcnow() if statut != 'attente' else None)
         embed.set_author(name=s['nom'], icon_url=s.get('avatar'))
+        if s.get('pseudo'):
+            embed.add_field(name='Fortnite username', value=f"**{echapper(s['pseudo'])}**", inline=True)
         embed.add_field(name='Rank', value=self.texte_rang(guild, s['rang']), inline=True)
         if s.get('score') is not None:
             embed.add_field(name=self.config['score']['nom'], value=f"**{nombre(s['score'])}**", inline=True)
@@ -286,6 +322,10 @@ class Classement:
 
     @staticmethod
     def image_de(message):
+        """L'image de la fiche, à remettre quand on la modifie. attachment://… garde la capture dans la fiche :
+        avec l'adresse du CDN, Discord afficherait aussi la pièce jointe au-dessus."""
+        if message and message.attachments:
+            return f'attachment://{message.attachments[0].filename}'
         if message and message.embeds and message.embeds[0].image:
             return message.embeds[0].image.url
         return None
@@ -304,13 +344,26 @@ class Classement:
             return None, f"Your {self.config['score']['nom'].lower()} must be a whole number, like 1250."
         return int(brut), None
 
-    async def soumettre(self, i, rang, score_texte, fichier):
+    def dernier_pseudo(self, membre_id):
+        """Le pseudo Fortnite donné à la dernière soumission (pour pré-remplir le formulaire)."""
+        siennes = [s for s in self.d['soumissions'].values() if s['membre'] == membre_id and s.get('pseudo')]
+        return max(siennes, key=lambda s: s['cree'])['pseudo'] if siennes else None
+
+    def salon_verification(self, guild):
+        """Le salon staff où arrivent les fiches à vérifier (sinon #logs). Jamais un salon public."""
+        s = self.config['salons']
+        return trouver_salon(guild, s.get('verification')) or trouver_salon(guild, s['logs'])
+
+    async def soumettre(self, i, rang, score_texte, fichier, pseudo=''):
         guild = i.guild
         e = lambda cle: emoji(guild, cle)  # noqa: E731
         refus = None
         score, erreur_score = self.lire_score(score_texte)
+        pseudo = ' '.join((pseudo or '').split())
         if self.rang(rang) is None:
             refus = 'Unknown rank.'
+        elif not PSEUDO_MIN <= len(pseudo) <= PSEUDO_MAX:
+            refus = 'Add your Fortnite username (as on your screenshot).'
         elif erreur_score:
             refus = erreur_score
         elif score is None and self.config['score']['obligatoire']:
@@ -323,9 +376,9 @@ class Classement:
             refus = 'Slow down! Wait a few seconds before submitting again.'
         if refus:
             return await i.response.send_message(f"{e('refusee')} {refus}", ephemeral=True)
-        salon = trouver_salon(guild, self.config['salons']['soumissions'])
+        salon = self.salon_verification(guild)
         if salon is None:
-            return await i.response.send_message(f"{e('attention')} The submissions channel is missing. Please tell a moderator.", ephemeral=True)
+            return await i.response.send_message(f"{e('attention')} The staff channel for submissions is missing. Please tell a moderator.", ephemeral=True)
         self.dernieres[i.user.id] = time.time()
         await i.response.defer(ephemeral=True, thinking=True)
 
@@ -334,7 +387,7 @@ class Classement:
         image = await fichier.to_file(filename=nom_fichier)
         s = {
             'id': nouvel_id(), 'membre': i.user.id, 'nom': i.user.display_name, 'avatar': i.user.display_avatar.url,
-            'rang': rang, 'score': score, 'statut': 'attente', 'cree': int(time.time()),
+            'rang': rang, 'score': score, 'pseudo': pseudo, 'statut': 'attente', 'cree': int(time.time()),
         }
         # Une nouvelle soumission remplace celle qui attend encore
         for ancienne in self.d['soumissions'].values():
@@ -342,12 +395,11 @@ class Classement:
                 ancienne['statut'] = 'remplacee'
                 await self.maj_carte(guild, ancienne)
         message = await salon.send(content=i.user.mention, embed=self.carte(guild, s, f'attachment://{nom_fichier}'), file=image,
-                                   view=self.vue_avis(guild, s['id']))
+                                   view=self.vue_avis(guild, s['id']), allowed_mentions=discord.AllowedMentions.none())
         s['salon'], s['message'] = salon.id, message.id
         self.d['soumissions'][s['id']] = s
         self.stock.sauver()
-        await i.followup.send(f"{e('acceptee')} Submission sent! A moderator will check it in {salon.mention}. You'll get a DM with the result.",
-                              ephemeral=True)
+        await i.followup.send(f"{e('acceptee')} Submission sent! A moderator will check it. You'll get a DM with the result.", ephemeral=True)
 
     async def maj_carte(self, guild, s):
         salon = guild.get_channel(s.get('salon') or 0)
@@ -374,7 +426,7 @@ class Classement:
             return await i.response.send_message(erreur, ephemeral=True)
         s.update(statut='acceptee', moderateur=i.user.id, traitee=int(time.time()))
         self.d['classement'][str(s['membre'])] = {
-            'membre': s['membre'], 'nom': s['nom'], 'avatar': s.get('avatar'), 'rang': s['rang'], 'score': s.get('score'),
+            'membre': s['membre'], 'nom': s['nom'], 'avatar': s.get('avatar'), 'rang': s['rang'], 'score': s.get('score'), 'pseudo': s.get('pseudo'),
             'preuve': i.message.jump_url if i.message else None, 'date': int(time.time()),
         }
         self.stock.sauver()
