@@ -123,7 +123,7 @@ def creer_commandes(bot):
         await bot.duels.classement(i)
 
     # ---------- Modos ----------
-    @app_commands.command(name='mapcode-set', description='Save the map code shown by /mapcode (moderators)')
+    @app_commands.command(name='mapcode-set', description='Save the map code and post it in #map-code (moderators)')
     @app_commands.describe(code='Island code, like 1234-5678-9012', link='Page of the map on fortnite.com (optional)')
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_roles=True)

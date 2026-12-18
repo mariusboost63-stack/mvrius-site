@@ -52,7 +52,9 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 
 **Profil** : `/profile [player]` affiche une carte avec l'avatar : place au leaderboard, niveau et rôle, Elo des duels, plateformes et région, activité des 30 derniers jours, giveaways et tournois gagnés.
 
-**Code de la map** : un modo l'enregistre avec `/mapcode-set code [link]` (format `1234-5678-9012`). `/mapcode` le poste avec le mode d'emploi, un bouton **Copy** (le code seul, facile à copier sur mobile) et le lien vers la page de la map.
+**Code de la map** : un modo l'enregistre avec `/mapcode-set code [link]` (format `1234-5678-9012`). Le bot poste alors dans 🗺️・map-code un panneau avec une bannière, le code en grand, comment jouer, un bouton **Copy the code** (le code seul, facile à copier sur mobile) et le lien vers la page de la map. Relancer `/mapcode-set` met ce panneau à jour au lieu d'en poster un autre. Sans salon « map-code », le panneau est posté là où la commande est tapée. `/mapcode` donne le code partout, en version courte.
+
+**Boosts** : à chaque boost, le bot poste dans 🚀・boosters (sinon dans le salon système du serveur) une carte de remerciement avec l'avatar et le pseudo, le nombre de boosts du serveur, le niveau et les boosts qui manquent pour le niveau suivant.
 
 **Signalements** : `/report player reason [proof]`, ou clic droit sur un message → Applications → **Report message**. Le signalement arrive dans 🛡️・mods (avec l'extrait et le lien du message), avec **Handled** et **Dismiss**. La personne qui a signalé reçoit la réponse en message privé. Un signalement par minute et par personne.
 
@@ -82,7 +84,7 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 | `/duel opponent [note]` · `/duels` | Tout le monde : défi 1v1, classement Elo. |
 | `/setup` | Modos : poste ou met à jour tous les messages du bot, crée les tags des forums, les rôles de niveau et les compteurs, et dit ce qui manque (salons, rôles, émojis). |
 | `/rules` | Modos : poste (ou met à jour) le règlement dans ce salon. |
-| `/mapcode-set code [link]` | Modos : enregistre le code de la map. |
+| `/mapcode-set code [link]` | Modos : enregistre le code de la map et poste (ou met à jour) le panneau dans #map-code. |
 | `/tournament create` · `start` · `remove` · `cancel` | Modos. |
 | `/lb set` · `/lb remove` | Modos : placer ou retirer un joueur à la main. |
 | `/lb season-end` | Modos : podium dans le hall of fame, puis classement vidé (les rôles restent). |
@@ -125,7 +127,7 @@ Pour que les vocaux, les giveaways et les vidéos YouTube marchent, le bot doit 
 
 - Si ton hébergeur a une page de variables d'environnement, mets-y `DISCORD_TOKEN` au lieu d'un fichier `.env`.
 - Les données (soumissions, classement, vocaux, stats, giveaways, candidatures, chaînes YouTube, niveaux, duels, tournois, signalements) sont dans `data/donnees.json`. Garde ce fichier d'un redémarrage à l'autre, et fais-en une copie de temps en temps.
-- Le dossier `assets/` (carte de bienvenue, bannière du règlement, émojis des rangs) doit être envoyé avec le reste.
+- Le dossier `assets/` (cartes de bienvenue et de boost, bannières du règlement et du code de la map, émojis des rangs) doit être envoyé avec le reste.
 
 ## Réglages (facultatif)
 

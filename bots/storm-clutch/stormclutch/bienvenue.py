@@ -43,7 +43,13 @@ def ecrire(dessin, xy, texte, f, couleur, ombre=(11, 6, 32), contour=6):
 
 
 def carte(avatar_octets, nom, rang):
-    fond = Image.open(ASSETS / 'bienvenue.png').convert('RGBA')
+    """Carte de bienvenue : WELCOME, pseudo, n° de membre."""
+    return carte_image('bienvenue.png', avatar_octets, 'WELCOME', nom, f'Member #{nombre(rang)}', (255, 209, 102), (196, 181, 253))
+
+
+def carte_image(fichier, avatar_octets, titre, nom, sous_titre, couleur_nom, couleur_sous_titre):
+    """Avatar dans l'anneau du fond, puis titre, pseudo et sous-titre (même mise en page pour bienvenue et boost)."""
+    fond = Image.open(ASSETS / fichier).convert('RGBA')
     x, y, d = AVATAR
     if avatar_octets:
         try:
@@ -55,10 +61,11 @@ def carte(avatar_octets, nom, rang):
         except Exception:  # noqa: BLE001 — avatar illisible : l'anneau reste vide
             log.warning('Bienvenue : avatar illisible')
     dessin = ImageDraw.Draw(fond)
-    ecrire(dessin, (TEXTE_X, 92), 'WELCOME', police('LuckiestGuy-Regular.ttf', 84), (244, 240, 255), contour=8)
+    ecrire(dessin, (TEXTE_X, 92), titre, ajuster(dessin, titre, 'LuckiestGuy-Regular.ttf', 84, TEXTE_LARGEUR), (244, 240, 255), contour=8)
     f = ajuster(dessin, nom, 'LilitaOne-Regular.ttf', 72, TEXTE_LARGEUR)
-    ecrire(dessin, (TEXTE_X, 196 + (72 - f.size) // 2), nom, f, (255, 209, 102))
-    ecrire(dessin, (TEXTE_X + 136, 284), f'Member #{nombre(rang)}', police('LilitaOne-Regular.ttf', 34), (196, 181, 253), contour=4)
+    ecrire(dessin, (TEXTE_X, 196 + (72 - f.size) // 2), nom, f, couleur_nom)
+    ecrire(dessin, (TEXTE_X + 136, 284), sous_titre, ajuster(dessin, sous_titre, 'LilitaOne-Regular.ttf', 34, TEXTE_LARGEUR - 136, 20),
+           couleur_sous_titre, contour=4)
     sortie = io.BytesIO()
     fond.convert('RGB').save(sortie, 'PNG', optimize=True)
     return sortie.getvalue()

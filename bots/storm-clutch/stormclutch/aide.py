@@ -43,7 +43,7 @@ def contenu(bot, guild, modo):
         blocs.append(
             f"### {e('modo')} Staff\n"
             f"{c('setup')} · post or refresh every bot message, check the server\n"
-            f"{c('rules')} · post the rules here (with the Translate button) · {c('mapcode-set')} · save the map code\n"
+            f"{c('rules')} · post the rules here (with the Translate button) · {c('mapcode-set')} · save the map code and post it in #map-code\n"
             f"{c('tournament create')} · {c('tournament start')} · {c('tournament remove')} · {c('tournament cancel')}\n"
             f"{c('announce')} · announcement in every language\n"
             f"{c('giveaway start')} · {c('giveaway end')} · {c('giveaway reroll')}\n"

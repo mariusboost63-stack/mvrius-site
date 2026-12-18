@@ -12,6 +12,7 @@ from discord import app_commands
 
 from stormclutch.annonces import Annonces
 from stormclutch.bienvenue import Bienvenue
+from stormclutch.boosts import Boosts
 from stormclutch.candidatures import BoutonCandidature, Candidatures, VuePostuler
 from stormclutch.classement import BoutonAvis, Classement, VueClassement, signaler
 from stormclutch.commandes import creer_commandes
@@ -34,7 +35,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '2.6'  # 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '2.7'  # 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -63,6 +64,7 @@ class StormClutch(discord.Client):
         self.giveaways = Giveaways(self)
         self.lfg = Lfg(self)
         self.bienvenue = Bienvenue(self)
+        self.boosts = Boosts(self)
         self.candidatures = Candidatures(self)
         self.youtube = Youtube(self)
         self.hebdo = Hebdo(self)
@@ -204,10 +206,14 @@ class StormClutch(discord.Client):
         self.vocaux.salon_supprime(salon)
 
     async def on_message(self, message):
+        await self.boosts.message(message)
         if await self.lfg.filtrer(message):
             return
         self.stats.message(message)
         await self.niveaux.message(message)
+
+    async def on_member_update(self, avant, apres):
+        await self.boosts.membre_maj(avant, apres)
 
     async def on_member_join(self, membre):
         if membre.guild.id == self.serveur_id:

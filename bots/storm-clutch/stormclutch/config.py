@@ -24,6 +24,7 @@ DEFAUT = {
         'mods': 'mods',
         'candidatures': 'devenir-modo',
         'mapcode': 'map-code',
+        'boosts': 'boosters',  # remerciements des boosts (sinon le salon système du serveur)
     },
     # Salons qui existent dans chaque langue : la langue est lue à la fin du nom de leur catégorie (« Storm Clutch · FR »)
     'langues': {'fr': '🇫🇷 Français', 'en': '🇬🇧 English', 'es': '🇪🇸 Español', 'ar': '🇦🇪 العربية'},

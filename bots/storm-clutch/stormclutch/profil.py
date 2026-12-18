@@ -1,15 +1,17 @@
 """/profile (carte du joueur : leaderboard, niveau, duels, plateforme, activité, victoires) et /mapcode (code de la map à copier)."""
 import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import discord
 
 from .classement import signaler
 from .niveaux import barre, niveau_de
-from .outils import echapper, emoji, emoji_libre, nombre
+from .outils import echapper, emoji, emoji_libre, nombre, trouver_salon
 from .stats import heures
 
 CODE = re.compile(r'^\d{4}-\d{4}-\d{4}$')
+BANNIERE = Path(__file__).resolve().parent.parent / 'assets' / 'mapcode.png'
 
 
 class VueProfil(discord.ui.LayoutView):
@@ -99,6 +101,58 @@ class VueMapcode(discord.ui.LayoutView):
         self.add_item(discord.ui.ActionRow(*boutons))
 
 
+def boutons_mapcode(bot, guild):
+    boutons = [BoutonCopier(guild)]
+    lien = bot.stock.d['map'].get('lien')
+    if lien:
+        boutons.append(discord.ui.Button(label='Open on fortnite.com', url=lien, emoji='🔗'))
+    return discord.ui.ActionRow(*boutons)
+
+
+class PanneauMapcode(discord.ui.LayoutView):
+    """Le message du salon #map-code : bannière, code en grand, comment jouer, Copy et lien."""
+    def __init__(self, bot, guild):
+        super().__init__(timeout=None)
+        c = bot.config
+        code = bot.stock.d['map']['code']
+        soumettre = trouver_salon(guild, c['salons']['soumissions'])
+        envoi = f"with `/submit` in {soumettre.mention}" if soumettre else 'with `/submit`'
+        elements = [discord.ui.MediaGallery(discord.MediaGalleryItem('attachment://mapcode.png'))] if BANNIERE.exists() else []
+        elements += [
+            discord.ui.TextDisplay(f"# {emoji(guild, 'carte')} {c['nom']}\n"
+                                   'The Fortnite map by **Noblaze**. Jump in, clutch up and climb the leaderboard!'),
+            discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
+            discord.ui.TextDisplay(f"### {emoji(guild, 'eclair')} Map code\n# `{code}`"),
+            discord.ui.Separator(spacing=discord.SeparatorSpacing.large),
+            discord.ui.TextDisplay(f"### {emoji(guild, 'fleche')} How to play\n"
+                                   f"`1` Launch **Fortnite** and open **Discover**.\n"
+                                   f"`2` Click the 🔍 search icon and paste the code.\n"
+                                   f"`3` Press **Play**, then show off your rank {envoi}.\n"
+                                   f"-# {emoji(guild, 'puce')} **Copy the code** sends you the code alone, easy to copy on mobile."),
+            boutons_mapcode(bot, guild),
+        ]
+        self.add_item(discord.ui.Container(*elements, accent_colour=c['couleur']))
+
+
+async def publier_mapcode(bot, guild, salon_defaut):
+    """Met à jour le panneau déjà posté, sinon le poste dans #map-code (ou dans le salon de la commande)."""
+    vue = PanneauMapcode(bot, guild)
+    fichiers = lambda: [discord.File(BANNIERE, filename='mapcode.png')] if BANNIERE.exists() else []  # noqa: E731
+    place = bot.stock.d['messages'].get('mapcode')
+    ancien = guild.get_channel(place['salon']) if place else None
+    if ancien is not None:
+        try:
+            message = await ancien.get_partial_message(place['message']).edit(view=vue, attachments=fichiers())
+            return message, 'updated'
+        except discord.NotFound:
+            pass
+    salon = trouver_salon(guild, bot.config['salons']['mapcode'], exact=True) or salon_defaut
+    message = await salon.send(view=vue, files=fichiers())
+    bot.stock.d['messages']['mapcode'] = {'salon': salon.id, 'message': message.id}
+    bot.stock.sauver()
+    return message, 'posted'
+
+
 async def mapcode(bot, i):
     if not bot.stock.d['map'].get('code'):
         return await i.response.send_message(f"{emoji(i.guild, 'sablier')} The map code is not set yet. Moderators: `/mapcode-set`.", ephemeral=True)
@@ -113,4 +167,11 @@ async def fixer_mapcode(bot, i, code, lien):
         return await i.response.send_message('The link must start with https://', ephemeral=True)
     bot.stock.d['map'] = {'code': code, 'lien': lien or ''}
     bot.stock.sauver()
-    await i.response.send_message(f"{emoji(i.guild, 'acceptee')} Map code saved: `{code}`. Everyone can get it with `/mapcode`.", ephemeral=True)
+    await i.response.defer(ephemeral=True, thinking=True)
+    texte = f"{emoji(i.guild, 'acceptee')} Map code saved: `{code}`. Everyone can get it with `/mapcode`."
+    try:
+        message, quoi = await publier_mapcode(bot, i.guild, i.channel)
+        texte += f"\n{emoji(i.guild, 'carte')} Map code panel {quoi}: {message.jump_url}"
+    except discord.HTTPException as erreur:
+        texte += f"\n{emoji(i.guild, 'attention')} I couldn't post the map code panel ({erreur.text or erreur.status})."
+    await i.followup.send(texte, ephemeral=True)
