@@ -7,6 +7,8 @@ import unicodedata
 import discord
 
 # Émojis du serveur (dessinés pour Storm Clutch), avec un émoji standard si l'un d'eux manque
+EMOJIS_APP = {}  # émojis de l'application du bot (assets/emojis), remplis au démarrage : nom → Emoji
+
 EMOJIS = {
     # Leaderboard
     'trophee': ('sc_trophy', '🏆'),
@@ -75,10 +77,13 @@ EMOJIS = {
 
 
 def _emoji_serveur(guild, nom):
-    if guild is None or not nom:
+    """Émoji du serveur portant ce nom, sinon celui de l'application du bot (vraies icônes de rang, copier, traduire…)."""
+    if not nom:
         return None
-    e = discord.utils.get(guild.emojis, name=nom)
-    return e if e is not None and e.available else None
+    e = discord.utils.get(guild.emojis, name=nom) if guild is not None else None
+    if e is not None and e.available:
+        return e
+    return EMOJIS_APP.get(nom)
 
 
 def emoji(guild, cle):
@@ -103,7 +108,7 @@ def emoji_libre(guild, nom, secours, bouton=False):
 
 
 def nom_emoji_rang(r):
-    """Émoji du serveur d'un rang : « emojiServeur », sinon sc_rank_<nom> (émojis livrés avec le bot)."""
+    """Émoji d'un rang : « emojiServeur », sinon sc_rank_<nom> (émojis livrés avec le bot)."""
     return r.get('emojiServeur') or 'sc_rank_' + ''.join(c if c.isalnum() else '_' for c in sans_accents(r['nom']))
 
 

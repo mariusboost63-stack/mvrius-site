@@ -172,6 +172,7 @@ class Classement:
         self.stock = bot.stock
         self.verrou = asyncio.Lock()
         self.dernieres = {}  # membre → instant de sa dernière soumission
+        self.migrer_rangs()
 
     @property
     def d(self):
@@ -180,6 +181,24 @@ class Classement:
     # ---------- Rangs ----------
     def index_rang(self, nom):
         return next((k for k, r in enumerate(self.config['rangs']) if r['nom'] == nom), -1)
+
+    def nom_actuel(self, nom):
+        """Rang d'une ancienne version sans division (« Diamond ») → sa première division (« Diamond I »)."""
+        if self.index_rang(nom) >= 0:
+            return nom
+        return next((r['nom'] for r in self.config['rangs'] if r['nom'].startswith(f'{nom} ')), nom)
+
+    def migrer_rangs(self):
+        """Données enregistrées avec les anciens rangs : passées aux rangs actuels (une fois)."""
+        entrees = [*self.d['classement'].values(), *self.d['soumissions'].values(),
+                   *(x for p in self.d['palmares'] for x in p.get('top', []))]
+        change = False
+        for x in entrees:
+            if isinstance(x, dict) and x.get('rang') and self.nom_actuel(x['rang']) != x['rang']:
+                x['rang'] = self.nom_actuel(x['rang'])
+                change = True
+        if change:
+            self.stock.sauver()
 
     def rang(self, nom):
         k = self.index_rang(nom)
@@ -544,7 +563,7 @@ class Classement:
                 lignes.append(f"{emoji(guild, 'attention')} Role « {r['role']} » not found")
         manquants = emojis_manquants(guild, [r.get('emojiServeur') for r in c['rangs']] + fournis() + list(c['plateformes'].values()))
         if manquants:
-            lignes.append(f"{emoji(guild, 'attention')} {len(manquants)} server emoji(s) missing, standard ones used instead: " + ', '.join(manquants[:12]))
+            lignes.append(f"{emoji(guild, 'attention')} {len(manquants)} emoji(s) missing, standard ones used instead: " + ', '.join(manquants[:12]))
         return lignes
 
     # ---------- /top et récap de la semaine ----------

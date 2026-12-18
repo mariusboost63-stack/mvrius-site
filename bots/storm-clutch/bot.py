@@ -38,7 +38,7 @@ from stormclutch.vocaux import Vocaux, VuePanneauVocal
 from stormclutch.youtube import Youtube
 
 log = logging.getLogger('stormclutch')
-VERSION = '3.3'  # 3.3 : fiches de soumission dans le salon staff, pseudo Fortnite dans le formulaire, capture plus en double, formulaire sans capture géré ; 3.2 : Translate en 4 boutons drapeau, langue de la personne détectée ; 3.1 : émoji maison sc_translate sur les boutons Translate ; 3.0 : bouton Translate sur les messages publics, guide fusionné dans #submit-rank, NBZ dans le panneau map code, messages épinglés en 4 langues, compteur 🎮 In game (API Fortnite), contrôle de la visibilité des langues ; 2.9 : émoji maison sc_copy sur le bouton Copy ; 2.8 : consignes de Noblaze (panneau Statistiques), code de la map par défaut, panneau map code dans /setup ; 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
+VERSION = '3.4'  # 3.4 : tous les rangs de Fortnite (Bronze I → Champion III, Unreal) avec leurs vraies icônes, émojis du bot dans l'application (aucune place sur le serveur) ; 3.3 : fiches de soumission dans le salon staff, pseudo Fortnite dans le formulaire, capture plus en double, formulaire sans capture géré ; 3.2 : Translate en 4 boutons drapeau, langue de la personne détectée ; 3.1 : émoji maison sc_translate sur les boutons Translate ; 3.0 : bouton Translate sur les messages publics, guide fusionné dans #submit-rank, NBZ dans le panneau map code, messages épinglés en 4 langues, compteur 🎮 In game (API Fortnite), contrôle de la visibilité des langues ; 2.9 : émoji maison sc_copy sur le bouton Copy ; 2.8 : consignes de Noblaze (panneau Statistiques), code de la map par défaut, panneau map code dans /setup ; 2.7 : panneau du code de la map, remerciement des boosts ; 2.6 : démarrage plus robuste, raison affichée si les rôles de niveau ne sont pas créés ; 2.5 : rôles de niveau créés au démarrage, salons cherche-mate réservés à /lfg ; 2.4 : émojis des rangs ajoutés au serveur ; 2.3 : niveaux, /profile, /mapcode, /report, duels, tournois ; 2.2 : /rules, /help, liens de bienvenue ; 2.1 : limite de création de salons gérée ; 2.0 : annonces, stats, forums, giveaways, mates, bienvenue, candidatures, YouTube, /setup
 
 
 class Arbre(app_commands.CommandTree):
@@ -151,26 +151,24 @@ class StormClutch(discord.Client):
             log.exception('Rôles de niveau : erreur')
 
     async def emojis_rangs(self, guild):
-        """Ajoute les émojis du bot (rangs, copier, loupe, traduire) au serveur s'ils manquent, puis met à jour les messages déjà postés."""
+        """Charge les émojis du bot (vraies icônes de rang, copier, loupe, traduire) comme émojis de l'application, en ajoute
+        ceux qui manquent, retire du serveur les anciens émojis de rang, puis met à jour les messages déjà postés."""
         try:
-            ajoutes = await emojis.installer(guild)
-            if not ajoutes:
+            ajoutes = await emojis.installer(self)
+            retires = await emojis.nettoyer(guild, self.user)
+            if not ajoutes and not retires:
                 return
-            for _ in range(100):  # le serveur confirme les nouveaux émojis par la passerelle
-                if all(discord.utils.get(guild.emojis, name=nom) for nom in ajoutes):
-                    break
-                await asyncio.sleep(0.1)
             if self.stock.d['messages'].get('classement'):
                 await self.classement.maj_classement(guild, annoncer=False)
             if self.stock.d['messages'].get('mapcode'):
                 await publier_mapcode(self, guild, None)
-            # Boutons Translate des messages déjà postés : nouvel émoji sc_translate
+            # Messages avec un menu des rangs ou un bouton Translate
             await self.classement.rafraichir(guild)
             await self.reglement.rafraichir(guild)
             if self.stock.d['messages'].get('candidatures'):
                 await self.candidatures.installer(guild)
         except Exception:
-            log.exception("Émojis des rangs : erreur")
+            log.exception("Émojis du bot : erreur")
 
     # ---------- Boucle : giveaways, mates, compteurs, YouTube, bilan de la semaine ----------
     async def boucle(self):

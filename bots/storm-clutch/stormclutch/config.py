@@ -63,16 +63,13 @@ DEFAUT = {
     'roleModo': 'Moderator',
     'codeMap': '3462-0061-0008',  # code de la map Storm Clutch (remplacé par /mapcode-set)
     # Du plus bas au plus haut. « role » : rôle donné quand une soumission de ce rang est acceptée.
-    # « emojiServeur » : émoji du serveur à utiliser (sinon « emoji »). Les sc_rank_* sont ajoutés au serveur par le bot.
+    # « emojiServeur » : émoji à utiliser (sinon « emoji »). Les sc_rank_* (vraies icônes Fortnite) sont livrés avec le bot.
     'rangs': [
-        {'nom': 'Bronze', 'emoji': '🟫', 'emojiServeur': 'sc_rank_bronze'},
-        {'nom': 'Silver', 'emoji': '⬜', 'emojiServeur': 'sc_rank_silver'},
-        {'nom': 'Gold', 'emoji': '🟨', 'emojiServeur': 'sc_rank_gold'},
-        {'nom': 'Platinum', 'emoji': '💠', 'emojiServeur': 'sc_rank_platinum'},
-        {'nom': 'Diamond', 'emoji': '🔷', 'emojiServeur': 'sc_rank_diamond'},
-        {'nom': 'Elite', 'emoji': '🔥', 'emojiServeur': 'sc_fire'},
-        {'nom': 'Champion', 'emoji': '🏆', 'emojiServeur': 'sc_champion'},
-        {'nom': 'Unreal', 'emoji': '💎', 'emojiServeur': 'sc_unreal', 'role': 'Unreal'},
+        *({'nom': f'{palier} {chiffre}', 'emoji': emoji, 'emojiServeur': f'sc_rank_{palier.lower()}_{n}'}
+          for palier, emoji in (('Bronze', '🟫'), ('Silver', '⬜'), ('Gold', '🟨'), ('Platinum', '💠'), ('Diamond', '🔷'),
+                                ('Elite', '🔥'), ('Champion', '🏆'))
+          for n, chiffre in ((1, 'I'), (2, 'II'), (3, 'III'))),
+        {'nom': 'Unreal', 'emoji': '💎', 'emojiServeur': 'sc_rank_unreal', 'role': 'Unreal'},
         {'nom': 'Prestige', 'emoji': '⭐', 'emojiServeur': 'sc_prestige', 'role': 'Prestige'},
     ],
     # Le score départage les joueurs d'un même rang. « desc » : le plus grand gagne.
@@ -84,6 +81,9 @@ DEFAUT = {
         'createurs': [],  # ou directement leurs identifiants
     },
 }
+
+# Rangs des anciennes versions (sans divisions) : un config.json qui les liste encore passe aux nouveaux rangs.
+ANCIENS_RANGS = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Elite', 'Champion', 'Unreal', 'Prestige']
 
 
 def lire_env():
@@ -117,6 +117,10 @@ def charger():
     if isinstance(config['couleur'], str):
         config['couleur'] = int(config['couleur'].lstrip('#'), 16)
     config['rangs'] = [r for r in config['rangs'] if isinstance(r, dict) and r.get('nom')][:25]
+    if [r['nom'] for r in config['rangs']] == ANCIENS_RANGS:
+        # Ancienne liste sans divisions (copiée de config.exemple.json) : remplacée par les rangs actuels de Fortnite
+        roles = {r['nom']: r['role'] for r in config['rangs'] if r.get('role')}
+        config['rangs'] = [{**r, **({'role': roles[r['nom']]} if r['nom'] in roles else {})} for r in copy.deepcopy(DEFAUT['rangs'])]
     if not config['rangs']:
         raise SystemExit('config.json : la liste « rangs » est vide.')
     config['token'] = os.environ.get('DISCORD_TOKEN', '').strip()
