@@ -12,7 +12,7 @@ from discord import app_commands
 from .aide import aide
 from .profil import fixer_mapcode, installer_mapcode, mapcode, profil
 from .tournois import FORMATS
-from . import visibilite
+from . import bio, visibilite
 from .classement import ModalSoumission
 from .outils import attente, echapper, emoji, est_modo, salons_langue, trouver_role, trouver_salon
 
@@ -185,7 +185,7 @@ def creer_commandes(bot):
         lignes = []
         for nom, etape in (('Leaderboard', cl.installer), ('Applications', bot.candidatures.installer), ('Forums', bot.forums.installer),
                            ('Map code', lambda g: installer_mapcode(bot, g)), ('Pinned guides', bot.epingles.installer),
-                           ('Level roles', bot.niveaux.installer), ('Stat counters', bot.stats.installer)):
+                           ('Level roles', bot.niveaux.installer), ('Stat counters', bot.stats.installer), ('Bot bio', lambda g: bio.maj(bot, g))):
             try:
                 resultat = await etape(guild)
             except discord.RateLimited as limite:
@@ -193,7 +193,8 @@ def creer_commandes(bot):
             except Exception:  # noqa: BLE001 — on continue avec les autres étapes
                 log.exception('/setup : %s', nom)
                 resultat = f"{emoji(guild, 'attention')} {nom}: error (see the bot console)"
-            lignes += resultat if isinstance(resultat, list) else [resultat]
+            if resultat is not None:
+                lignes += resultat if isinstance(resultat, list) else [resultat]
         lignes += verifications(guild)
         # Plusieurs embeds si le compte rendu est long (4 000 caractères par embed)
         blocs = ['']

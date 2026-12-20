@@ -100,16 +100,14 @@ Le bot du serveur Discord Storm Clutch (Python, discord.py). Les messages qu'il 
 1. **Une application à part.** Sur [discord.com/developers/applications](https://discord.com/developers/applications), clique **New Application** et nomme-la « Storm Clutch ». Ne réutilise pas l'application de l'agenda ou de l'atelier : ses clics partent vers le Worker Cloudflare.
    - **Bot** : mets `avatar.png` comme photo et `banniere.png` comme bannière, puis **Reset Token** et copie le token.
    - **Bot → Privileged Gateway Intents** : active **Server Members Intent** (pour la carte de bienvenue et les arrivées). Sans lui, le bot démarre quand même, sans ces deux fonctions. Les deux autres intents privilégiés ne servent pas.
-   - **General Information** : laisse **Interactions Endpoint URL** vide et colle ceci dans **Description** (affiché dans le profil du bot, 400 caractères max) :
+   - **General Information** : laisse **Interactions Endpoint URL** vide. Pas besoin de remplir **Description** : le bot écrit lui-même sa bio (profil) au démarrage et à chaque `/setup`, avec les émojis du serveur (`sc_stormy`, `sc_rocket`, l'icône de rang Unreal, `sc_mic`, `sc_sparkle`). Pour garder une bio écrite à la main, mets `"bio": false` dans `config.json` et colle par exemple :
      ```
-     ⚡ The official Storm Clutch bot.
-
-     🏆 /submit your rank: a mod checks it, you climb the leaderboard and unlock Unreal or Prestige.
-     🎙️ Join ➕ Create a voice to get your own channel.
-     ⚔️ /duel 1v1 with Elo · 🏟️ tournaments · 🎁 giveaways
-     ⚡ Chat and talk to level up and unlock roles.
-
-     /help · /profile · /mapcode · /lfg
+     🌪️ **STORM CLUTCH** · official bot ⚡
+     🔍 Search `NBZ` in Fortnite and jump in
+     🚀 `/submit` your rank · climb the leaderboard 🏆
+     💎 Unlock **Unreal** & **Prestige**
+     🎙️ Your own voice · ⚔️ `/duel` · 🎁 giveaways
+     ✨ Chat to level up · `/help`
      ```
 2. **Invitation.** Ouvre cette adresse, en remplaçant `ID` par l'Application ID (General Information) :
    `https://discord.com/oauth2/authorize?client_id=ID&scope=bot%20applications.commands&permissions=8`
@@ -140,6 +138,7 @@ Copie `config.exemple.json` en `config.json` et modifie ce que tu veux :
 - `score` : `nom` (« Score », « Points »…), `ordre` (`desc` si le plus grand gagne, `asc` sinon) et `obligatoire`.
 - `taille` : nombre de joueurs affichés dans le classement.
 - `codeMap` : code de la map utilisé tant que `/mapcode-set` n'a pas été fait.
+- `bio` : `false` pour que le bot ne touche plus à sa bio (profil) et garde celle du Developer Portal.
 - `salons`, `roleModo`, `vocaux` : noms des salons, du rôle de modération et des salons « ➕ », si tu les renommes. Un identifiant marche aussi.
 - `salonsLangue` : noms des salons qui existent dans chaque langue (annonces, patch, avenir, socials, clips, suggestions, bugs, mates, questions, media).
 - `pings` : rôles proposés par `/announce`, `/giveaway` et les vidéos YouTube.

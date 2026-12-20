@@ -61,6 +61,7 @@ DEFAUT = {
     },
     'roleModo': 'Moderator',
     'codeMap': '3462-0061-0008',  # code de la map Storm Clutch (remplacé par /mapcode-set)
+    'bio': True,  # le bot écrit sa bio (profil) avec les émojis du serveur ; False pour garder celle du Developer Portal
     # Du plus bas au plus haut. « role » : rôle donné quand une soumission de ce rang est acceptée.
     # « emojiServeur » : émoji à utiliser (sinon « emoji »). Les sc_rank_* (vraies icônes Fortnite) sont livrés avec le bot.
     'rangs': [
