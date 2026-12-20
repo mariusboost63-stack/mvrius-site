@@ -36,7 +36,6 @@ def contenu(bot, guild, modo):
         f"{e('idee')} Post in the suggestions and bugs forums, vote with {e('vote_pour')} / {e('vote_contre')}\n"
         f"{e('giveaway')} Giveaways and tournaments: click **Join** or **Register** on the message\n"
         f"{c('report')} · report a member to the staff (or right-click a message → Apps → **Report message**)\n"
-        f"{e('clip')} The clip with the most reactions each week goes to the hall of fame\n"
         f"{e('modo')} Want to help the staff? Apply in {mention_salon(guild, config['salons']['candidatures'])}",
     ]
     if modo:

@@ -1,5 +1,5 @@
 """Tournois : /tournament create (inscriptions en solo ou en équipe), /tournament start (tableau à élimination directe),
-les modos donnent le vainqueur de chaque match dans le menu du tableau, le champion va dans le hall of fame."""
+les modos donnent le vainqueur de chaque match dans le menu du tableau, le champion est annoncé dans le salon du tournoi."""
 import logging
 import random
 import time
@@ -7,7 +7,7 @@ import time
 import discord
 
 from .classement import ModalBase, VueBase
-from .outils import echapper, emoji, emoji_bouton, est_modo, nombre, trouver_salon
+from .outils import echapper, emoji, emoji_bouton, est_modo, nombre
 
 log = logging.getLogger('stormclutch')
 FORMATS = {1: 'Solo', 2: 'Duos', 3: 'Trios', 4: 'Squads'}
@@ -331,7 +331,7 @@ class Tournois:
             p = self.stock.d['profils'].setdefault(str(u), {})
             p['tournois'] = p.get('tournois', 0) + 1
         self.stock.sauver()
-        salon = trouver_salon(guild, self.config['salons']['pantheon']) or self.salon(guild)
+        salon = self.salon(guild)
         if salon is None:
             return
         mentions = ' '.join(f'<@{u}>' for u in equipe['joueurs'])

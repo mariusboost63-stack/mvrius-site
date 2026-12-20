@@ -122,6 +122,30 @@ def emojis_manquants(guild, autres=()):
     return sorted(n for n in noms if _emoji_serveur(guild, n) is None)
 
 
+ARABE = re.compile('[\u0600-\u06FF]')
+LRM, RLM, RLI, PDI = '\u200e', '\u200f', '\u2067', '\u2069'  # marques de direction (invisibles)
+_PREFIXE_MD = re.compile(r'(?:#{1,3}|-#|>{1,3}|[-*]|\d+\.)\s+')
+# Devant une commande, un salon ou une mention (`/submit`, </rank:id>, <#id>, <@id>) : marque gauche-droite, sinon « / » ou « # » passe à la fin
+_LATIN_NEUTRE = re.compile('(?<!\u200e)(?=`[/#@]|<[/#@])')
+
+
+def rtl(texte, langue='ar'):
+    """Texte arabe : chaque ligne isolée de droite à gauche (RLM + RLI … PDI, invisibles), pour qu'un nom latin, un code ou la
+    ponctuation finale restent à leur place même quand Discord affiche le texte de gauche à droite. Les marques Markdown
+    du début de ligne (#, -#, >) restent devant. Les autres langues ne changent pas."""
+    if langue != 'ar' or not texte:
+        return texte
+    lignes = []
+    for ligne in texte.split('\n'):
+        if ARABE.search(ligne) and RLI not in ligne:
+            m = _PREFIXE_MD.match(ligne)
+            debut = m.group(0) if m else ''
+            corps = _LATIN_NEUTRE.sub(LRM, ligne[len(debut):])
+            ligne = f'{debut}{RLM}{RLI}{corps}{PDI}'
+        lignes.append(ligne)
+    return '\n'.join(lignes)
+
+
 def sans_accents(s):
     s = unicodedata.normalize('NFD', str(s or ''))
     return ''.join(c for c in s if not unicodedata.combining(c)).lower()

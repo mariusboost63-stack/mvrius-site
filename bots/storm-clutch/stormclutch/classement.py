@@ -1,4 +1,4 @@
-"""Leaderboard : soumissions de rang (vérifiées par les modos), classement tenu à jour, hall of fame, saisons."""
+"""Leaderboard : soumissions de rang (vérifiées par les modos), classement tenu à jour, saisons."""
 import asyncio
 import logging
 import time
@@ -183,8 +183,8 @@ class Classement:
         return next((k for k, r in enumerate(self.config['rangs']) if r['nom'] == nom), -1)
 
     def nom_actuel(self, nom):
-        """Rang d'une ancienne version : sans division (« Diamond ») → sa première division (« Diamond I ») ;
-        division d'un rang qui n'en a pas (« Elite II ») → le rang seul (« Elite »)."""
+        """Rang d'une ancienne version : sans division (« Elite ») → sa première division (« Elite I ») ;
+        division d'un rang qui n'en a pas → le rang seul."""
         if self.index_rang(nom) >= 0:
             return nom
         base = nom.rsplit(' ', 1)[0] if nom.rsplit(' ', 1)[-1] in ('I', 'II', 'III') else None
@@ -256,8 +256,7 @@ class Classement:
         b = self.bot
         for cle, salon_cle, contenu in (
                 ('regles', 'regles', lambda: {'embed': textes.regles(b, guild), 'view': vue_traduire(guild, 'concours')}),
-                ('panneau', 'soumissions', lambda: {'embed': textes.panneau_soumissions(b, guild), 'view': VueClassement(b, guild, traduire='soumettre')}),
-                ('pantheon', 'pantheon', lambda: {'embed': textes.pantheon(b, guild), 'view': vue_traduire(guild, 'pantheon')})):
+                ('panneau', 'soumissions', lambda: {'embed': textes.panneau_soumissions(b, guild), 'view': VueClassement(b, guild, traduire='soumettre')})):
             if self.d['messages'].get(cle):
                 await self.publier(guild, cle, salon_cle, **contenu())
 
@@ -290,34 +289,9 @@ class Classement:
         embed.set_footer(text=f"{len(liste)} ranked player{'s' if len(liste) != 1 else ''} · Updated")
         return embed
 
-    async def maj_classement(self, guild, annoncer=True):
+    async def maj_classement(self, guild):
         async with self.verrou:
-            ligne = await self.publier(guild, 'classement', 'classement', embed=self.embed_classement(guild), view=VueClassement(self.bot, guild))
-            liste = self.tries()
-            haut = liste[0]['membre'] if liste else None
-            if haut != self.d.get('premier'):
-                self.d['premier'] = haut
-                self.stock.sauver()
-                if haut and annoncer:
-                    await self.annoncer_premier(guild, liste[0])
-            return ligne
-
-    async def annoncer_premier(self, guild, x):
-        salon = trouver_salon(guild, self.config['salons']['pantheon'])
-        if salon is None:
-            return
-        embed = discord.Embed(
-            title=f"{emoji(guild, 'roi')} New #1 on the leaderboard!",
-            description=f"**{echapper(x['nom'])}** takes the top spot · {self.texte_rang(guild, x['rang'])}{self.texte_score(x.get('score'))}",
-            color=OR, timestamp=discord.utils.utcnow())
-        embed.set_footer(text=f"Season {self.d['saison']}")
-        if x.get('avatar'):
-            embed.set_thumbnail(url=x['avatar'])
-        try:
-            await salon.send(content=f"{emoji(guild, 'etincelles')} <@{x['membre']}>", embed=embed,
-                             allowed_mentions=discord.AllowedMentions(users=True))
-        except discord.HTTPException:
-            log.exception('Hall of fame : message impossible')
+            return await self.publier(guild, 'classement', 'classement', embed=self.embed_classement(guild), view=VueClassement(self.bot, guild))
 
     # ---------- Soumissions ----------
     def carte(self, guild, s, image):
@@ -515,11 +489,11 @@ class Classement:
         except discord.HTTPException:
             pass  # messages privés fermés
 
-    async def journal(self, guild, texte):
+    async def journal(self, guild, texte, embed=None):
         salon = trouver_salon(guild, self.config['salons'].get('logs'))
         if salon:
             try:
-                await salon.send(texte)
+                await salon.send(texte, embed=embed)
             except discord.HTTPException:
                 pass
 
@@ -544,16 +518,17 @@ class Classement:
         await i.response.send_message(texte, ephemeral=True)
 
     async def installer(self, guild):
-        """Messages du leaderboard (règles, envoi du rang, classement, hall of fame) et vérifications : lignes du compte rendu."""
+        """Messages du leaderboard (règles, envoi du rang, classement) et vérifications : lignes du compte rendu."""
         c = self.config
         b = self.bot
         lignes = [
             await self.publier(guild, 'regles', 'regles', embed=textes.regles(b, guild), view=vue_traduire(guild, 'concours')),
             await self.publier(guild, 'panneau', 'soumissions', embed=textes.panneau_soumissions(b, guild),
                                view=VueClassement(b, guild, traduire='soumettre')),
-            await self.maj_classement(guild, annoncer=False),
-            await self.publier(guild, 'pantheon', 'pantheon', embed=textes.pantheon(b, guild), view=vue_traduire(guild, 'pantheon')),
+            await self.maj_classement(guild),
         ]
+        if self.d['messages'].pop('pantheon', None):  # ancien message du hall of fame (salon supprimé)
+            self.stock.sauver()
         ancien = await self.retirer_guide(guild)
         if ancien:
             lignes.insert(1, ancien)
@@ -612,39 +587,6 @@ class Classement:
         embed.set_footer(text=f"Season {self.d['saison']} · {len(liste)} player{'s' if len(liste) != 1 else ''}")
         await i.followup.send(embed=embed, ephemeral=True)
 
-    def instantane(self):
-        return {str(x['membre']): k + 1 for k, x in enumerate(self.tries())}
-
-    async def recap(self, guild):
-        """Bilan de la semaine : qui est monté, qui est arrivé dans le leaderboard (posté dans le hall of fame)."""
-        avant = self.d.get('semaine') or {}
-        apres = self.instantane()
-        self.d['semaine'] = apres
-        self.stock.sauver()
-        salon = trouver_salon(guild, self.config['salons']['pantheon'])
-        if not avant or not apres or salon is None:
-            return
-        par_id = {str(x['membre']): x for x in self.tries()}
-        montees = sorted(((avant[u] - p, p, u) for u, p in apres.items() if u in avant and avant[u] > p), key=lambda m: (-m[0], m[1]))[:5]
-        nouveaux = sorted((p, u) for u, p in apres.items() if u not in avant)[:5]
-        if not montees and not nouveaux:
-            return
-        haut = self.tries()[0]
-        embed = discord.Embed(title=f"{emoji(guild, 'monter')} Leaderboard · week recap", color=self.config['couleur'],
-                              description=f"{emoji(guild, 'couronne')} #1 **{echapper(haut['nom'])}** · {self.texte_rang(guild, haut['rang'])}"
-                                          f"{self.texte_score(haut.get('score'))}")
-        if montees:
-            embed.add_field(name=f"{emoji(guild, 'flamme')} Biggest climbs", inline=False, value='\n'.join(
-                f"`#{p}` **{echapper(par_id[u]['nom'])}** ▲ {gain}" for gain, p, u in montees))
-        if nouveaux:
-            embed.add_field(name=f"{emoji(guild, 'nouveau')} New on the leaderboard", inline=False, value='\n'.join(
-                f"`#{p}` **{echapper(par_id[u]['nom'])}** · {self.texte_rang(guild, par_id[u]['rang'])}" for p, u in nouveaux))
-        embed.set_footer(text=f"Season {self.d['saison']} · {len(apres)} ranked")
-        try:
-            await salon.send(embed=embed)
-        except discord.HTTPException:
-            log.exception('Récap du leaderboard impossible')
-
     async def fixer(self, i, membre, rang, score):
         guild = i.guild
         self.d['classement'][str(membre.id)] = {
@@ -667,14 +609,14 @@ class Classement:
             return await i.response.send_message(f"{membre.mention} is not on the leaderboard.", ephemeral=True)
         self.stock.sauver()
         await i.response.defer(ephemeral=True, thinking=True)
-        await self.maj_classement(guild, annoncer=False)
+        await self.maj_classement(guild)
         await self.journal(guild, f"{emoji(guild, 'modo')} {i.user.mention} removed **{echapper(membre.display_name)}** from the leaderboard")
         await i.followup.send(f"{emoji(guild, 'acceptee')} {membre.mention} was removed from the leaderboard.", ephemeral=True)
 
     async def proposer_fin_saison(self, i):
         n = self.d['saison']
         await i.response.send_message(
-            f"{emoji(i.guild, 'attention')} Close **season {n}**? The podium goes to the hall of fame, then the leaderboard is emptied "
+            f"{emoji(i.guild, 'attention')} Close **season {n}**? The podium is saved, then the leaderboard is emptied "
             f"(roles are kept).", view=VueSaison(self, n), ephemeral=True)
 
     async def fin_saison(self, i, n):
@@ -685,6 +627,7 @@ class Classement:
             return await i.response.edit_message(content=f'Season {n} is already closed.', view=None)
         await i.response.edit_message(content=f"{emoji(guild, 'attente')} Closing season {n}…", view=None)
         liste = self.tries()
+        embed = None
         if liste:
             medailles = [emoji(guild, 'or'), emoji(guild, 'argent'), emoji(guild, 'bronze')]
             lignes = [f"{medailles[k]} **{echapper(x['nom'])}** · {self.texte_rang(guild, x['rang'])}{self.texte_score(x.get('score'))}"
@@ -695,16 +638,10 @@ class Classement:
                                   description='\n'.join(lignes) + ('\n\n' + '\n'.join(suite) if suite else ''),
                                   color=OR, timestamp=discord.utils.utcnow())
             embed.set_footer(text=f"{len(liste)} ranked player{'s' if len(liste) != 1 else ''}")
-            salon = trouver_salon(guild, self.config['salons']['pantheon'])
-            if salon:
-                mentions = ' '.join(f"<@{x['membre']}>" for x in liste[:3])
-                await salon.send(content=f"{emoji(guild, 'gg')} GG {mentions}", embed=embed, allowed_mentions=discord.AllowedMentions(users=True))
         self.d['palmares'].append({'saison': n, 'date': int(time.time()), 'top': liste[:10]})
         self.d['classement'] = {}
-        self.d['premier'] = None
-        self.d['semaine'] = {}
         self.d['saison'] = n + 1
         self.stock.sauver()
-        await self.maj_classement(guild, annoncer=False)
-        await self.journal(guild, f"{emoji(guild, 'champion')} {i.user.mention} closed season {n}")
-        await i.edit_original_response(content=f"{emoji(guild, 'acceptee')} Season {n} closed. Season {n + 1} starts now!")
+        await self.maj_classement(guild)
+        await self.journal(guild, f"{emoji(guild, 'champion')} {i.user.mention} closed season {n}", embed=embed)
+        await i.edit_original_response(content=f"{emoji(guild, 'acceptee')} Season {n} closed. Season {n + 1} starts now!", embed=embed)

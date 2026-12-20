@@ -14,8 +14,8 @@ log = logging.getLogger('stormclutch')
 DOSSIER = Path(__file__).resolve().parent.parent / 'assets' / 'emojis'
 # Anciens émojis de rang que le bot ajoutait au serveur (avant les vraies icônes) : retirés pour libérer leurs places.
 ANCIENS = ('sc_rank_bronze', 'sc_rank_silver', 'sc_rank_gold', 'sc_rank_platinum', 'sc_rank_diamond')
-# Émojis de l'application de la 3.4 (Elite et Champion avec des divisions) : retirés de l'application.
-OBSOLETES = tuple(f'sc_rank_{r}_{n}' for r in ('elite', 'champion') for n in (1, 2, 3))
+# Émojis de l'application de la 3.5 (Elite et Champion sans divisions) : retirés de l'application.
+OBSOLETES = ('sc_rank_elite', 'sc_rank_champion')
 
 
 def fichiers():

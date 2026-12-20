@@ -5,7 +5,7 @@ from pathlib import Path
 import discord
 
 from .classement import signaler
-from .outils import emoji, emoji_bouton
+from .outils import emoji, emoji_bouton, rtl
 from .traductions import entete_choix, langue_membre, rangee_langues
 
 BANNIERE = Path(__file__).resolve().parent.parent / 'assets' / 'regles.png'
@@ -130,7 +130,7 @@ def contenu(guild, config, langue, date):
     tete = f"# {emoji(guild, 'regles')} {t['titre']}\n{t['intro'].format(nom=config['nom'])}"
     regles = '\n\n'.join(f"{emoji(guild, cle)} **{k + 1}. {titre}**\n{texte}" for k, (cle, titre, texte) in enumerate(t['regles']))
     fin = f"{t['sanctions']}\n-# {t['fin']} <t:{date}:D>"
-    return tete, regles, fin
+    return rtl(tete, langue), rtl(regles, langue), rtl(fin, langue)
 
 
 def bloc(guild, config, langue, date, banniere=False):

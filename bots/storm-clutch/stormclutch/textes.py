@@ -17,6 +17,3 @@ def panneau_soumissions(bot, guild):
     """#submit-rank : le guide en 5 étapes (l'ancien #how-to-submit) et les boutons."""
     return _embed(bot, guild, 'soumettre')
 
-
-def pantheon(bot, guild):
-    return _embed(bot, guild, 'pantheon', 0xFFD166)

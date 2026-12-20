@@ -9,12 +9,10 @@ def vide():
         'saison': 1,
         'soumissions': {},  # id → soumission
         'classement': {},  # id du membre → place acceptée
-        'premier': None,  # n° 1 actuel (pour le hall of fame)
         'palmares': [],  # podiums des saisons passées
         'messages': {},  # messages tenus à jour par le bot : clé → {salon, message}
         'vocaux': {},  # vocaux temporaires : id du salon → état
         'stats': {'jours': {}, 'bilan': None, 'compteurs': {}},  # activité par jour (UTC), dernier bilan, salons compteurs
-        'semaine': {},  # places du leaderboard au dernier bilan (pour les progressions)
         'giveaways': {},  # id du message → giveaway
         'lfg': {},  # id du message → recherche de mates
         'forums': {},  # id du fil → statut de la suggestion ou du bug

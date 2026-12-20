@@ -9,7 +9,7 @@ import logging
 import discord
 
 from .aide import commande
-from .outils import emoji, salons_langue, trouver_salon
+from .outils import emoji, rtl, salons_langue, trouver_salon
 
 log = logging.getLogger('stormclutch')
 
@@ -63,32 +63,28 @@ GUIDES = {
                "✍️ Ajoute une petite description : ce qui se passe, ton pseudo en jeu.\n"
                "🏷️ Le clip de quelqu'un d'autre ? Crédite son auteur.\n"
                "{alerte} Pas de contenu choquant, pas de triche.\n\n"
-               "{champion} **Clip de la semaine** : chaque lundi, le clip qui a reçu le plus de réactions en 7 jours est mis en avant dans {pantheon}. "
-               "Réagis aux clips que tu aimes !"),
+               "{champion} Réagis aux clips que tu aimes !"),
         'en': ("Share your best moments!",
                "{etincelles} Clutches, crazy plays, funny fails on **{nom}**: everything is welcome.\n"
                "🎥 Upload your video or share a link (YouTube, TikTok, Twitch, Medal…).\n"
                "✍️ Add a short description: what happens, your in-game name.\n"
                "🏷️ Someone else's clip? Credit its creator.\n"
                "{alerte} No shocking content, no cheating.\n\n"
-               "{champion} **Clip of the week**: every Monday, the clip with the most reactions over 7 days is featured in {pantheon}. "
-               "React to the clips you like!"),
+               "{champion} React to the clips you like!"),
         'es': ("¡Comparte tus mejores momentos!",
                "{etincelles} Clutchs, jugadas locas, fails graciosos en **{nom}**: todo es bienvenido.\n"
                "🎥 Sube tu vídeo o comparte un enlace (YouTube, TikTok, Twitch, Medal…).\n"
                "✍️ Añade una breve descripción: qué pasa y tu nombre en el juego.\n"
                "🏷️ ¿Es el clip de otra persona? Menciona a su autor.\n"
                "{alerte} Nada de contenido impactante ni de trampas.\n\n"
-               "{champion} **Clip de la semana**: cada lunes, el clip con más reacciones en 7 días se destaca en {pantheon}. "
-               "¡Reacciona a los clips que te gusten!"),
+               "{champion} ¡Reacciona a los clips que te gusten!"),
         'ar': ("شارك أفضل لحظاتك!",
                "{etincelles} لقطات كلاتش، حركات مجنونة، أخطاء مضحكة في **{nom}**: كل شيء مرحّب به.\n"
                "🎥 ارفع الفيديو مباشرة أو شارك رابطاً (YouTube، TikTok، Twitch، Medal…).\n"
                "✍️ أضف وصفاً قصيراً: ماذا يحدث، واسمك في اللعبة.\n"
                "🏷️ المقطع لشخص آخر؟ اذكر صاحبه.\n"
                "{alerte} ممنوع المحتوى الصادم وممنوع الغش.\n\n"
-               "{champion} **مقطع الأسبوع**: كل يوم اثنين، يُعرض في {pantheon} المقطع الذي حصل على أكبر عدد من التفاعلات خلال 7 أيام. "
-               "تفاعل مع المقاطع التي تعجبك!"),
+               "{champion} تفاعل مع المقاطع التي تعجبك!"),
     },
     # ---------- 📸 média ----------
     'media': {
@@ -96,22 +92,22 @@ GUIDES = {
         'fr': ("Images, vidéos et créations",
                "{acceptee} Screenshots, fan-arts, montages, memes autour de **{nom}**.\n"
                "🏷️ Ce n'est pas ta création ? Crédite son auteur.\n"
-               "{clip} Tes clips de gameplay vont plutôt dans {clips} : ils peuvent devenir le clip de la semaine.\n"
+               "{clip} Tes clips de gameplay vont plutôt dans {clips}.\n"
                "{alerte} Rien de NSFW, de choquant ou de violent."),
         'en': ("Pictures, videos and creations",
                "{acceptee} Screenshots, fan art, edits, memes about **{nom}**.\n"
                "🏷️ Not your own creation? Credit its creator.\n"
-               "{clip} Gameplay clips go in {clips}: they can become the clip of the week.\n"
+               "{clip} Gameplay clips go in {clips}.\n"
                "{alerte} Nothing NSFW, shocking or violent."),
         'es': ("Imágenes, vídeos y creaciones",
                "{acceptee} Capturas, fan art, edits y memes sobre **{nom}**.\n"
                "🏷️ ¿No es tu creación? Menciona a su autor.\n"
-               "{clip} Los clips de gameplay van en {clips}: pueden convertirse en el clip de la semana.\n"
+               "{clip} Los clips de gameplay van en {clips}.\n"
                "{alerte} Nada NSFW, impactante ni violento."),
         'ar': ("صور وفيديوهات وإبداعات",
                "{acceptee} لقطات شاشة، رسومات المعجبين، مونتاجات، وميمز عن **{nom}**.\n"
                "🏷️ ليست من إبداعك؟ اذكر صاحبها.\n"
-               "{clip} مقاطع اللعب مكانها {clips}: قد تصبح مقطع الأسبوع.\n"
+               "{clip} مقاطع اللعب تُنشر في قناة {clips}\n"
                "{alerte} ممنوع أي محتوى غير لائق أو صادم أو عنيف."),
     },
     # ---------- 🤝 cherche-mate (seul /lfg y est accepté) ----------
@@ -203,7 +199,7 @@ GUIDES = {
                "Una idea por publicación, con un título claro. Mira primero si ya existe y vota las que te gusten. "
                "Los moderadores actualizan el estado: Planned (prevista), Done (hecha), Refused (rechazada)."),
         'ar': ("كيف تقترح فكرة",
-               "**{idee} عندك فكرة لـ {nom}؟ شاركها هنا!**\n\n"
+               "**{idee} عندك فكرة؟ شاركها هنا!**\n\n"
                "**قبل النشر**\n"
                "{chercher} تأكد أن أحداً لم يقترحها من قبل: إذا وجدتها، صوّت لها بـ {vote_pour} بدلاً من نشرها مرة أخرى.\n"
                "{puce} فكرة واحدة فقط في كل منشور.\n\n"
@@ -264,7 +260,7 @@ GUIDES = {
                "Un error por publicación. Di qué pasa, cómo reproducirlo y tu plataforma, y añade una captura o un clip. "
                "Los errores que permiten hacer trampa se reportan en privado a un moderador."),
         'ar': ("كيف تبلّغ عن خطأ",
-               "**{bug} وجدت خطأً في {nom}؟ ساعدنا على إصلاحه!**\n\n"
+               "**{bug} وجدت خطأ؟ ساعدنا على إصلاحه!**\n\n"
                "**قبل النشر**\n"
                "{chercher} تأكد أن الخطأ لم يُبلَّغ عنه من قبل: إذا وجدته، ردّ في منشوره (هذا يبيّن لنا أنه يؤثر على عدة لاعبين).\n"
                "{puce} خطأ واحد فقط في كل منشور.\n\n"
@@ -308,7 +304,7 @@ class Epingles:
 
         roles = trouver_salon(guild, s['roles'], exact=True)
         cmd = lambda nom: commande(self.bot, nom)  # noqa: E731
-        v.update(nom=c['nom'], mapcode=salon_global('mapcode'), pantheon=salon_global('pantheon'), bugs=salon_langue('bugs'),
+        v.update(nom=c['nom'], mapcode=salon_global('mapcode'), bugs=salon_langue('bugs'),
                  suggestions=salon_langue('suggestions'), clips=salon_langue('clips'), roles=roles.mention if roles else '<id:customize>',
                  vocaux=c['vocaux']['categorie'], help=cmd('help'), mapcode_cmd=cmd('mapcode'), report=cmd('report'), lfg=cmd('lfg'))
         return v
@@ -316,7 +312,7 @@ class Epingles:
     def texte(self, guild, cle, langue):
         """(titre, texte, consignes ou None) dans une langue, émojis et salons remplis."""
         titre, texte, *consignes = GUIDES[cle][langue]
-        return titre, texte.format(**self.valeurs(guild, langue)), (consignes[0] if consignes else None)
+        return titre, rtl(texte.format(**self.valeurs(guild, langue)), langue), (rtl(consignes[0], langue) if consignes else None)
 
     # ---------- /setup ----------
     async def installer(self, guild):
@@ -347,7 +343,7 @@ class Epingles:
 
     async def salon_texte(self, guild, salon, cle, langue):
         titre, texte, _ = self.texte(guild, cle, langue)
-        embed = discord.Embed(title=f"{emoji(guild, GUIDES[cle]['icone'])} {titre}", description=texte, color=self.config['couleur'])
+        embed = discord.Embed(title=rtl(f"{emoji(guild, GUIDES[cle]['icone'])} {titre}", langue), description=texte, color=self.config['couleur'])
         k = f'{cle}:{langue}'
         place = self.d.get(k)
         if place and place.get('salon') == salon.id:

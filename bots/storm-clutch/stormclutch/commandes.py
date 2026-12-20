@@ -242,7 +242,7 @@ def creer_commandes(bot):
         if not await refuser_non_modo(i):
             await cl.retirer(i, player)
 
-    @lb.command(name='season-end', description='Close the season: podium to the hall of fame, then empty the leaderboard')
+    @lb.command(name='season-end', description='Close the season: save the podium, then empty the leaderboard')
     async def fin_saison(i: discord.Interaction):
         if not await refuser_non_modo(i):
             await cl.proposer_fin_saison(i)

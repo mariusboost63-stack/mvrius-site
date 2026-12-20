@@ -1,13 +1,13 @@
 """Messages publics en 4 langues (EN, FR, ES, AR) et bouton Translate.
 
-Chaque message public du bot (règles du concours, envoi du rang, code de la map, hall of fame, devenir modo, bienvenue)
+Chaque message public du bot (règles du concours, envoi du rang, code de la map, devenir modo, bienvenue)
 a un bouton Translate : il affiche en privé le message dans la langue de la personne (sinon « Pick your language »),
 avec 4 boutons drapeau pour changer de langue.
 Le message posté dans le salon utilise le même texte, en anglais (en français pour devenir modo).
 """
 import discord
 
-from .outils import code_map, emoji, emoji_bouton, emoji_rang, mention_salon, trouver_salon
+from .outils import code_map, emoji, emoji_bouton, emoji_rang, mention_salon, rtl, trouver_salon
 from .visibilite import langue_categorie
 
 NOMS = {'en': ('🇬🇧', 'English'), 'fr': ('🇫🇷', 'Français'), 'es': ('🇪🇸', 'Español'), 'ar': ('🇦🇪', 'العربية')}
@@ -24,7 +24,7 @@ TEXTES = {
                "{puce} **One submission at a time.** A new submission replaces your pending one. Your latest approved rank is the one shown.\n"
                "{modo} **Moderators have the final say.** They can refuse a submission or ask for a video if something looks off.\n"
                "{alerte} **Fair play.** Cheating, exploits or fake submissions = removed from the leaderboard and banned from contests.\n"
-               "{sablier} **Seasons.** The leaderboard resets at the end of each season. The podium stays in {pantheon} forever."
+               "{sablier} **Seasons.** The leaderboard resets at the end of each season."
                "{recompenses}"),
         'fr': ('{regles} Règles du concours',
                "Grimpe dans le classement de **{nom}** en envoyant ton rang. Un modérateur vérifie chaque envoi avant qu'il compte.\n\n"
@@ -33,7 +33,7 @@ TEXTES = {
                "{puce} **Un envoi à la fois.** Un nouvel envoi remplace celui qui attend encore. C'est ton dernier rang validé qui s'affiche.\n"
                "{modo} **Les modérateurs ont le dernier mot.** Ils peuvent refuser un envoi ou demander une vidéo si quelque chose cloche.\n"
                "{alerte} **Fair-play.** Triche, exploits ou faux envois = retrait du classement et exclusion des concours.\n"
-               "{sablier} **Saisons.** Le classement repart à zéro à la fin de chaque saison. Le podium reste pour toujours dans {pantheon}."
+               "{sablier} **Saisons.** Le classement repart à zéro à la fin de chaque saison."
                "{recompenses}"),
         'es': ('{regles} Reglas del concurso',
                "Sube en la clasificación de **{nom}** enviando tu rango. Un moderador revisa cada envío antes de que cuente.\n\n"
@@ -42,7 +42,7 @@ TEXTES = {
                "{puce} **Un envío a la vez.** Un envío nuevo reemplaza al que está pendiente. Se muestra tu último rango aprobado.\n"
                "{modo} **Los moderadores tienen la última palabra.** Pueden rechazar un envío o pedir un vídeo si algo no cuadra.\n"
                "{alerte} **Juego limpio.** Trampas, exploits o envíos falsos = fuera de la clasificación y sin acceso a los concursos.\n"
-               "{sablier} **Temporadas.** La clasificación se reinicia al final de cada temporada. El podio se queda para siempre en {pantheon}."
+               "{sablier} **Temporadas.** La clasificación se reinicia al final de cada temporada."
                "{recompenses}"),
         'ar': ('{regles} قواعد المسابقة',
                "اصعد في ترتيب **{nom}** بإرسال رتبتك. يراجع أحد المشرفين كل مشاركة قبل احتسابها.\n\n"
@@ -51,7 +51,7 @@ TEXTES = {
                "{puce} **مشاركة واحدة في كل مرة.** المشاركة الجديدة تحلّ محلّ المشاركة التي لا تزال قيد المراجعة. تظهر آخر رتبة تمت الموافقة عليها.\n"
                "{modo} **الكلمة الأخيرة للمشرفين.** يمكنهم رفض أي مشاركة أو طلب فيديو إذا بدا لهم شيء غير طبيعي.\n"
                "{alerte} **اللعب النظيف.** الغش أو استغلال الثغرات أو المشاركات المزيّفة = الحذف من الترتيب والمنع من المسابقات.\n"
-               "{sablier} **المواسم.** يبدأ الترتيب من جديد في نهاية كل موسم، ويبقى أصحاب المراكز الثلاثة الأولى مسجّلين إلى الأبد في {pantheon}."
+               "{sablier} **المواسم.** يبدأ الترتيب من جديد في نهاية كل موسم."
                "{recompenses}"),
     },
     # ---------- #submit-rank (ancien #how-to-submit inclus) ----------
@@ -78,7 +78,7 @@ TEXTES = {
                "**5.** {acceptee} Una vez aprobado, apareces en {classement}{role}.\n\n"
                "{idee} Consulta tu puesto cuando quieras con **My position** o `/rank`. Lee primero {regles_concours} {fleche}"),
         'ar': ('{soumettre} أرسل رتبتك',
-               "**1.** {carte} العب **{nom}**: ابحث عن {chercher} `NBZ` أو الكود `{code}`.\n"
+               "**1.** {carte} العب **{nom}**، وابحث في فورتنايت عن:\n{chercher} \u200e`NBZ`\n**أو** الكود:\n{chercher} \u200e`{code}`\n"
                "**2.** {clip} التقط صورة للشاشة أمام لوحة **الإحصائيات** في الماب، بحيث يظهر اسم المستخدم الخاص بك.\n"
                "**3.** {soumettre} اضغط على **Submit my rank** في الأسفل (أو اكتب `/submit`): اكتب اسمك في فورتنايت، واختر رتبتك، وأضف نقاطك، ثم أرفق الصورة.\n"
                "**4.** {modo} يراجعها أحد المشرفين بشكل خاص، وتصلك النتيجة في رسالة خاصة.\n"
@@ -120,21 +120,6 @@ TEXTES = {
                "`3` اضغط على **العب** (Play)، والتقط صورة أمام لوحة **الإحصائيات** (مع ظهور اسمك)، وأرسلها في {soumissions} (`/submit`).\n"
                "-# {copier} زر **Copy the code** يرسل لك الكود وحده لتنسخه بسهولة على الهاتف."),
     },
-    # ---------- #hall-of-fame ----------
-    'pantheon': {
-        'en': ('{champion} Hall of Fame',
-               "Every new **#1**, every season podium, the clip of the week and the tournament champions are engraved here.\n"
-               "{etincelles} Will you be next? Climb the {classement}."),
-        'fr': ('{champion} Panthéon',
-               "Chaque nouveau **n° 1**, chaque podium de saison, le clip de la semaine et les champions des tournois sont gravés ici.\n"
-               "{etincelles} Le prochain, ce sera toi ? Grimpe dans {classement}."),
-        'es': ('{champion} Salón de la Fama',
-               "Cada nuevo **n.º 1**, cada podio de temporada, el clip de la semana y los campeones de los torneos quedan grabados aquí.\n"
-               "{etincelles} ¿Serás el próximo? Sube en {classement}."),
-        'ar': ('{champion} قاعة المشاهير',
-               "كل **متصدّر** جديد، وكل منصة تتويج في نهاية الموسم، ومقطع الأسبوع، وأبطال البطولات، يُخلَّدون هنا.\n"
-               "{etincelles} هل ستكون التالي؟ اصعد في {classement}."),
-    },
     # ---------- #devenir-modo (posté en français) ----------
     'candidature': {
         'fr': ('{modo} Devenir modérateur',
@@ -174,7 +159,7 @@ TEXTES = {
                "{ligne_regles}{roles} Choisis ta plateforme, ta région et tes notifications dans {salon_roles}{ligne_code}"),
         'es': ('{etincelles} ¡Te damos la bienvenida a {nom}!',
                "{ligne_regles}{roles} Elige tu plataforma, tu región y tus notificaciones en {salon_roles}{ligne_code}"),
-        'ar': ('{etincelles} أهلاً بك في {nom}!',
+        'ar': ('{etincelles} أهلاً بك في سيرفر {nom}',
                "{ligne_regles}{roles} اختر منصتك ومنطقتك وإشعاراتك في {salon_roles}{ligne_code}"),
     },
 }
@@ -205,7 +190,7 @@ def rendu(bot, guild, cle, langue):
     c = bot.config
     s = c['salons']
     v = {k: emoji(guild, k) for k in EMOJIS}
-    v.update(nom=c['nom'], code=code_map(bot) or '????-????-????', pantheon=mention_salon(guild, s['pantheon']),
+    v.update(nom=c['nom'], code=code_map(bot) or '????-????-????',
              classement=mention_salon(guild, s['classement']), soumissions=mention_salon(guild, s['soumissions']),
              regles_concours=mention_salon(guild, s['regles']), score=c['score']['nom'].lower() if langue == 'en' else '',
              recompenses='', role='', ligne_regles='', ligne_code='')
@@ -226,7 +211,7 @@ def rendu(bot, guild, cle, langue):
         if code:
             v['ligne_code'] = f"\n{v['carte']} {LIGNE_CODE[langue]} {code.mention}"
     titre, texte = TEXTES[cle][langue]
-    return titre.format(**v), texte.format(**v)
+    return rtl(titre.format(**v), langue), rtl(texte.format(**v), langue)
 
 
 def langue_defaut(cle):

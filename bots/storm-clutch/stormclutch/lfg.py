@@ -7,7 +7,7 @@ import discord
 
 from .classement import VueBase
 from .aide import commande
-from .outils import echapper, emoji, emoji_bouton, emoji_libre, est_modo, est_modo_membre, est_salon_de, langue_de, salons_langue
+from .outils import echapper, emoji, emoji_bouton, emoji_libre, est_modo, est_modo_membre, est_salon_de, langue_de, rtl, salons_langue
 
 log = logging.getLogger('stormclutch')
 DUREE = 3600
@@ -118,9 +118,10 @@ class Lfg:
         if maintenant - self.avertis.get(message.author.id, float('-inf')) < AVERTISSEMENT:
             return True  # déjà prévenu il y a moins d'une minute
         self.avertis[message.author.id] = maintenant
-        texte = TEXTE_FILTRE.get(langue_de(salon, self.config), TEXTE_FILTRE['en'])
+        langue = langue_de(salon, self.config)
+        texte = TEXTE_FILTRE.get(langue, TEXTE_FILTRE['en'])
         try:
-            await salon.send(f"{emoji(message.guild, 'attention')} " + texte.format(membre=message.author.mention, lfg=commande(self.bot, 'lfg')),
+            await salon.send(rtl(f"{emoji(message.guild, 'attention')} " + texte.format(membre=message.author.mention, lfg=commande(self.bot, 'lfg')), langue),
                              delete_after=AVERTISSEMENT, allowed_mentions=discord.AllowedMentions(users=[message.author]))
         except discord.HTTPException:
             pass

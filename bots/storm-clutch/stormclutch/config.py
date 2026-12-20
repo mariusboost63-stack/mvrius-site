@@ -15,7 +15,6 @@ DEFAUT = {
         'soumissions': 'submit-rank',
         'verification': 'mods',  # salon staff où arrivent les fiches à vérifier (Approve / Reject)
         'classement': 'leaderboard',
-        'pantheon': 'hall-of-fame',
         'logs': 'logs',
         'bienvenue': 'welcome',
         'reglement': 'rules',
@@ -46,7 +45,7 @@ DEFAUT = {
     'plateformes': {'PC': 'sc_pc', 'PlayStation 5': 'sc_ps', 'PlayStation 4': 'sc_ps', 'Xbox Series S/X': 'sc_xbox',
                     'Xbox One': 'sc_xbox', 'Switch': 'sc_switch', 'Mobile': 'sc_mobile'},
     'regions': ['EUROPE', 'NA-EAST', 'NA-CENTRAL', 'NA-WEST', 'MIDDLE EAST', 'ASIA', 'OCEANIA'],
-    # Bilan de la semaine (stats, clip de la semaine, récap du leaderboard) : jour (0 = lundi) et heure UTC
+    # Bilan de la semaine (stats dans #activity) : jour (0 = lundi) et heure UTC
     'bilan': {'jour': 0, 'heure': 9},
     'youtube': [],  # chaînes YouTube suivies au départ (on peut aussi en ajouter avec /youtube add)
     # Niveaux d'activité : [niveau, nom du rôle, couleur]. /setup crée les rôles qui manquent ; un membre garde le plus haut atteint.
@@ -66,10 +65,9 @@ DEFAUT = {
     # « emojiServeur » : émoji à utiliser (sinon « emoji »). Les sc_rank_* (vraies icônes Fortnite) sont livrés avec le bot.
     'rangs': [
         *({'nom': f'{palier} {chiffre}', 'emoji': emoji, 'emojiServeur': f'sc_rank_{palier.lower()}_{n}'}
-          for palier, emoji in (('Bronze', '🟫'), ('Silver', '⬜'), ('Gold', '🟨'), ('Platinum', '💠'), ('Diamond', '🔷'))
+          for palier, emoji in (('Bronze', '🟫'), ('Silver', '⬜'), ('Gold', '🟨'), ('Platinum', '💠'), ('Diamond', '🔷'),
+                                ('Elite', '🔥'), ('Champion', '🏆'))
           for n, chiffre in ((1, 'I'), (2, 'II'), (3, 'III'))),
-        {'nom': 'Elite', 'emoji': '🔥', 'emojiServeur': 'sc_rank_elite'},
-        {'nom': 'Champion', 'emoji': '🏆', 'emojiServeur': 'sc_rank_champion'},
         {'nom': 'Unreal', 'emoji': '💎', 'emojiServeur': 'sc_rank_unreal', 'role': 'Unreal'},
         {'nom': 'Prestige', 'emoji': '⭐', 'emojiServeur': 'sc_prestige', 'role': 'Prestige'},
     ],
