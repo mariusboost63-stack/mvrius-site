@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 
 from .fortnite import texte_joueurs
-from .outils import attente, echapper, emoji, nombre, trouver_salon
+from .outils import attente, echapper, emoji, nombre, sans_icone, trouver_salon
 
 log = logging.getLogger('stormclutch')
 JOURS_GARDES = 70
@@ -208,7 +208,7 @@ class Stats:
         except discord.HTTPException as erreur:
             return f"{emoji(guild, 'attention')} Stat counters: not created ({erreur.text or erreur.status})"
         await self.compteurs(guild)
-        return f"{emoji(guild, 'accepter')} Stat counters: ready in « {categorie.name} »"
+        return f"{emoji(guild, 'accepter')} Stat counters: ready in « {sans_icone(categorie.name)} »"
 
     async def compteurs(self, guild):
         ids = self.d['compteurs']

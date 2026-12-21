@@ -5,7 +5,7 @@ from pathlib import Path
 import discord
 
 from .classement import signaler
-from .outils import emoji, emoji_bouton, rtl
+from .outils import drapeau, emoji, emoji_bouton, rtl
 from .traductions import entete_choix, langue_membre, rangee_langues
 
 BANNIERE = Path(__file__).resolve().parent.parent / 'assets' / 'regles.png'
@@ -121,7 +121,7 @@ TEXTES = {
         'fin': 'بقاؤك في السيرفر يعني موافقتك على هذه القواعد. يمكن للإدارة تعديلها في أي وقت. آخر تحديث:',
     },
 }
-NOMS = {'en': ('🇬🇧', 'English'), 'fr': ('🇫🇷', 'Français'), 'es': ('🇪🇸', 'Español'), 'ar': ('🇦🇪', 'العربية')}
+NOMS = {'en': 'English', 'fr': 'Français', 'es': 'Español', 'ar': 'العربية'}  # drapeaux : émojis sc_flag_<langue>
 
 
 def contenu(guild, config, langue, date):
@@ -158,8 +158,7 @@ class BoutonLangue(discord.ui.DynamicItem[discord.ui.Button], template=r'regle:(
     """Bouton drapeau sous le règlement traduit (marche aussi après un redémarrage)."""
 
     def __init__(self, langue, actuelle=False):
-        drapeau, nom = NOMS[langue]
-        super().__init__(discord.ui.Button(label=nom, emoji=drapeau, custom_id=f'regle:{langue}',
+        super().__init__(discord.ui.Button(label=NOMS[langue], emoji=drapeau(None, langue, bouton=True), custom_id=f'regle:{langue}',
                                            style=discord.ButtonStyle.primary if actuelle else discord.ButtonStyle.secondary))
         self.langue = langue
 

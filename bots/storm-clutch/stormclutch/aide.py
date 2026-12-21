@@ -1,13 +1,22 @@
 """/help : ce que le bot propose à la communauté (et aux modos, s'ils la tapent), avec des commandes cliquables."""
 import discord
 
-from .outils import emoji, est_modo, mention_salon, salons_langue
+from .outils import emoji, est_modo, mention_salon, salons_langue, sans_accents
 
 
 def commande(bot, nom):
     """</lfg:123> (cliquable) si Discord a donné l'id de la commande, sinon `/lfg`."""
     cid = getattr(bot, 'ids_commandes', {}).get(nom.split()[0])
     return f'</{nom}:{cid}>' if cid else f'`/{nom}`'
+
+
+def vocal_createur(bot, guild):
+    """Le salon « ➕ Create a voice » ouvert à tous (pas celui d'un rang), cliquable."""
+    createurs = bot.vocaux.createurs(guild) if guild is not None and hasattr(bot, 'vocaux') else []
+    roles = [sans_accents(r['role']) for r in bot.config['rangs'] if r.get('role')]
+    ouverts = [c for c in createurs if not any(r in sans_accents(c.name) for r in roles)]
+    salon = (ouverts or createurs or [None])[0]
+    return salon.mention if salon else '**Create a voice**'
 
 
 def contenu(bot, guild, modo):
@@ -30,7 +39,7 @@ def contenu(bot, guild, modo):
         f"{c('mapcode')} · the map code, ready to copy\n"
         f"{c('lfg')} · find mates in {mates}\n"
         f"{c('duel')} · challenge someone to a 1v1 · {c('duels')} · the Elo ranking\n"
-        f"{e('micro')} Join a **➕** voice to get your own channel, with a panel to lock, hide, rename or kick",
+        f"{e('micro')} Join {vocal_createur(bot, guild)} to get your own voice channel, with a panel to lock, hide, rename or kick",
         f"### {e('coeur')} Community\n"
         f"{c('stats')} · the server's week and yours\n"
         f"{e('idee')} Post in the suggestions and bugs forums, vote with {e('vote_pour')} / {e('vote_contre')}\n"

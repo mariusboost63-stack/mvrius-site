@@ -10,7 +10,7 @@ import time
 import discord
 
 from .classement import ModalBase, VueBase
-from .outils import attente, echapper, emoji, emoji_bouton, est_modo, nom_pur, sans_accents
+from .outils import attente, echapper, emoji, emoji_bouton, est_modo, nom_pur, sans_accents, sans_icone
 
 log = logging.getLogger('stormclutch')
 
@@ -289,7 +289,7 @@ class Vocaux:
             f"{emoji(g, 'limite')} Limit: **{salon.user_limit or 'none'}**",
         ]
         texte = '\n'.join(lignes) + f"\n\n{emoji(g, 'idee')} The voice is deleted when everyone leaves. If the owner leaves, it goes to someone still inside."
-        return discord.Embed(title=f"{emoji(g, 'micro')} {echapper(salon.name)}", description=texte, color=self.config['couleur'])
+        return discord.Embed(title=f"{emoji(g, 'micro')} {echapper(sans_icone(salon.name))}", description=texte, color=self.config['couleur'])
 
     async def maj_panneau(self, salon, v):
         if not v.get('panneau'):

@@ -42,7 +42,8 @@ def lignes(bot, guild, membre):
     xp = bot.niveaux.xp(membre.id)
     n, fait, total = niveau_de(xp)
     rang_xp = bot.niveaux.place(membre.id)
-    sortie.append(f"{e('fusee')} **Level {n}** · {barre(fait, total, 10)} {nombre(fait)} / {nombre(total)} XP" + (f" · #{rang_xp}" if rang_xp else ''))
+    sortie.append(f"{e('fusee')} **Level {n}** · {nombre(fait)} / {nombre(total)} XP" + (f" · #{rang_xp}" if rang_xp else '')
+                  + f"\n{barre(guild, fait, total)}")
     j = bot.duels.joueur(membre.id)
     sortie.append(f"{e('eclair')} **Duels** · " + (f"{nombre(j['elo'])} Elo · {j['v']}W {j['d']}L" if j['v'] + j['d'] else 'no duel yet'))
     noms = {r.name for r in getattr(membre, 'roles', [])}
@@ -99,7 +100,7 @@ class VueMapcode(discord.ui.LayoutView):
                                        f"and type `NBZ` or paste the code.\n{emoji(guild, 'puce')} Then show off your rank with `/submit`!"),
                 accent_colour=bot.config['couleur']))
             if bot.stock.d['map'].get('lien'):
-                boutons.append(discord.ui.Button(label='Open on fortnite.com', url=bot.stock.d['map']['lien'], emoji='🔗'))
+                boutons.append(discord.ui.Button(label='Open on fortnite.com', url=bot.stock.d['map']['lien'], emoji=emoji_bouton(guild, 'lien')))
         self.add_item(discord.ui.ActionRow(*boutons))
 
 
@@ -107,7 +108,7 @@ def boutons_mapcode(bot, guild):
     boutons = [BoutonCopier(guild)]
     lien = bot.stock.d['map'].get('lien')
     if lien:
-        boutons.append(discord.ui.Button(label='Open on fortnite.com', url=lien, emoji='🔗'))
+        boutons.append(discord.ui.Button(label='Open on fortnite.com', url=lien, emoji=emoji_bouton(guild, 'lien')))
     boutons.append(BoutonTraduire('mapcode', guild))
     return discord.ui.ActionRow(*boutons)
 

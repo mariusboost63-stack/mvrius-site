@@ -73,7 +73,14 @@ EMOJIS = {
     'traduire': ('sc_translate', '🌍'),
     'roles': ('sc_roles', '🎭'),
     'gg_fixe': ('sc_gg', '🎉'),
+    # Émojis de l'application (assets/emojis) : guides, boutons, barre de niveau
+    'ecrire': ('sc_write', '✍️'),
+    'credit': ('sc_tag', '🏷️'),
+    'lien': ('sc_link', '🔗'),
+    'barre_pleine': ('sc_bar_full', '▰'),
+    'barre_vide': ('sc_bar_empty', '▱'),
 }
+DRAPEAUX = {'en': '🇬🇧', 'fr': '🇫🇷', 'es': '🇪🇸', 'ar': '🇦🇪'}  # secours des drapeaux sc_flag_<langue>
 
 
 def _emoji_serveur(guild, nom):
@@ -107,6 +114,11 @@ def emoji_libre(guild, nom, secours, bouton=False):
     return secours or None
 
 
+def drapeau(guild, langue, bouton=False):
+    """Drapeau d'une langue : émoji sc_flag_<langue> de l'application, sinon le drapeau standard."""
+    return emoji_libre(guild, f'sc_flag_{langue}', DRAPEAUX.get(langue), bouton)
+
+
 def nom_emoji_rang(r):
     """Émoji d'un rang : « emojiServeur », sinon sc_rank_<nom> (émojis livrés avec le bot)."""
     return r.get('emojiServeur') or 'sc_rank_' + ''.join(c if c.isalnum() else '_' for c in sans_accents(r['nom']))
@@ -118,7 +130,7 @@ def emoji_rang(guild, r, bouton=False):
 
 
 def emojis_manquants(guild, autres=()):
-    noms = {nom for nom, _ in EMOJIS.values()} | {n for n in autres if n}
+    noms = {nom for nom, _ in EMOJIS.values()} | {f'sc_flag_{c}' for c in DRAPEAUX} | {n for n in autres if n}
     return sorted(n for n in noms if _emoji_serveur(guild, n) is None)
 
 
@@ -149,6 +161,15 @@ def rtl(texte, langue='ar'):
 def sans_accents(s):
     s = unicodedata.normalize('NFD', str(s or ''))
     return ''.join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+def sans_icone(nom):
+    """« 🔊 Alice's voice » → « Alice's voice » : retire l'émoji standard (et le séparateur) du début d'un nom, pour l'afficher
+    à côté d'un émoji maison. La casse et le reste du nom ne changent pas."""
+    k = 0
+    while k < len(nom) and (unicodedata.category(nom[k]) in ('So', 'Sk', 'Zs', 'Mn', 'Cf') or nom[k] in '・·|'):
+        k += 1
+    return nom[k:] or nom
 
 
 def nom_pur(s):

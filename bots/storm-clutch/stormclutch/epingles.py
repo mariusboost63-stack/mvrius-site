@@ -17,7 +17,7 @@ log = logging.getLogger('stormclutch')
 
 # Émojis du serveur utilisables dans les textes : {cle}
 EMOJIS = ('question', 'chercher', 'puce', 'modo', 'bug', 'idee', 'clip', 'etincelles', 'alerte', 'champion', 'equipe', 'micro',
-          'acceptee', 'refusee', 'sablier', 'vote_pour', 'vote_contre', 'attention', 'eclair', 'gg')
+          'acceptee', 'refusee', 'sablier', 'vote_pour', 'vote_contre', 'attention', 'eclair', 'gg', 'ecrire', 'credit')
 
 # Clip de la semaine et hall of fame, dans les 4 langues : n'existent plus
 OBSOLETE = re.compile(r'clips? (?:of the week|de la semaine|de la semana)|مقطع الأسبوع|hall[ -]?of[ -]?fame|sal[oó]n de la fama'
@@ -47,7 +47,7 @@ GUIDES = {
         'fr': ("Une question ? Pose-la ici !",
                "{chercher} **Avant de demander**, jette un œil à {mapcode} (code de la map et comment jouer) et aux salons d'annonces : la réponse y est peut-être déjà.\n"
                "{puce} {help} montre tout ce que le bot peut faire, {mapcode_cmd} te donne le code de la map.\n"
-               "✍️ **Sois précis** : ta plateforme, ce que tu as essayé, une capture si besoin.\n"
+               "{ecrire} **Sois précis** : ta plateforme, ce que tu as essayé, une capture si besoin.\n"
                "{modo} La communauté et le staff répondent dès que possible. Pas besoin de mentionner le staff ni d'envoyer des MP.\n"
                "{bug} Un bug ? Poste-le plutôt dans {bugs}.\n"
                "{idee} Une idée ? Direction {suggestions}.\n"
@@ -55,7 +55,7 @@ GUIDES = {
         'en': ("Got a question? Ask it here!",
                "{chercher} **Before asking**, take a look at {mapcode} (map code and how to play) and the announcement channels: the answer may already be there.\n"
                "{puce} {help} shows everything the bot can do, {mapcode_cmd} gives you the map code.\n"
-               "✍️ **Be specific**: your platform, what you tried, a screenshot if needed.\n"
+               "{ecrire} **Be specific**: your platform, what you tried, a screenshot if needed.\n"
                "{modo} The community and the staff answer as soon as they can. No need to ping the staff or send DMs.\n"
                "{bug} A bug? Post it in {bugs} instead.\n"
                "{idee} An idea? Head to {suggestions}.\n"
@@ -63,7 +63,7 @@ GUIDES = {
         'es': ("¿Tienes una pregunta? ¡Hazla aquí!",
                "{chercher} **Antes de preguntar**, echa un vistazo a {mapcode} (código del mapa y cómo jugar) y a los canales de anuncios: puede que la respuesta ya esté ahí.\n"
                "{puce} {help} muestra todo lo que puede hacer el bot y {mapcode_cmd} te da el código del mapa.\n"
-               "✍️ **Sé preciso**: tu plataforma, lo que intentaste y una captura si hace falta.\n"
+               "{ecrire} **Sé preciso**: tu plataforma, lo que intentaste y una captura si hace falta.\n"
                "{modo} La comunidad y el staff responden en cuanto pueden. No hace falta mencionar al staff ni enviar MD.\n"
                "{bug} ¿Un error? Publícalo mejor en {bugs}.\n"
                "{idee} ¿Una idea? Ve a {suggestions}.\n"
@@ -71,7 +71,7 @@ GUIDES = {
         'ar': ("عندك سؤال؟ اطرحه هنا!",
                "{chercher} **قبل أن تسأل**، ألقِ نظرة على {mapcode} (كود الماب وطريقة اللعب) وعلى قنوات الإعلانات: قد تجد الجواب هناك.\n"
                "{puce} الأمر {help} يعرض كل ما يستطيع البوت فعله، والأمر {mapcode_cmd} يعطيك كود الماب.\n"
-               "✍️ **كن دقيقاً**: اذكر منصتك، وما الذي جربته، وأرفق صورة إذا لزم الأمر.\n"
+               "{ecrire} **كن دقيقاً**: اذكر منصتك، وما الذي جربته، وأرفق صورة إذا لزم الأمر.\n"
                "{modo} يجيب أعضاء المجتمع وفريق الإدارة في أقرب وقت ممكن. لا داعي لعمل منشن للفريق أو إرسال رسائل خاصة.\n"
                "{bug} وجدت خطأً؟ انشره في {bugs}.\n"
                "{idee} عندك فكرة؟ توجّه إلى {suggestions}.\n"
@@ -82,30 +82,30 @@ GUIDES = {
         'icone': 'clip',
         'fr': ("Partage tes meilleurs moments !",
                "{etincelles} Clutchs, actions de fou, fails drôles sur **{nom}** : tout est bienvenu.\n"
-               "🎥 Envoie ta vidéo directement ou un lien (YouTube, TikTok, Twitch, Medal…).\n"
-               "✍️ Ajoute une petite description : ce qui se passe, ton pseudo en jeu.\n"
-               "🏷️ Le clip de quelqu'un d'autre ? Crédite son auteur.\n"
+               "{clip} Envoie ta vidéo directement ou un lien (YouTube, TikTok, Twitch, Medal…).\n"
+               "{ecrire} Ajoute une petite description : ce qui se passe, ton pseudo en jeu.\n"
+               "{credit} Le clip de quelqu'un d'autre ? Crédite son auteur.\n"
                "{alerte} Pas de contenu choquant, pas de triche.\n\n"
                "{champion} Réagis aux clips que tu aimes !"),
         'en': ("Share your best moments!",
                "{etincelles} Clutches, crazy plays, funny fails on **{nom}**: everything is welcome.\n"
-               "🎥 Upload your video or share a link (YouTube, TikTok, Twitch, Medal…).\n"
-               "✍️ Add a short description: what happens, your in-game name.\n"
-               "🏷️ Someone else's clip? Credit its creator.\n"
+               "{clip} Upload your video or share a link (YouTube, TikTok, Twitch, Medal…).\n"
+               "{ecrire} Add a short description: what happens, your in-game name.\n"
+               "{credit} Someone else's clip? Credit its creator.\n"
                "{alerte} No shocking content, no cheating.\n\n"
                "{champion} React to the clips you like!"),
         'es': ("¡Comparte tus mejores momentos!",
                "{etincelles} Clutchs, jugadas locas, fails graciosos en **{nom}**: todo es bienvenido.\n"
-               "🎥 Sube tu vídeo o comparte un enlace (YouTube, TikTok, Twitch, Medal…).\n"
-               "✍️ Añade una breve descripción: qué pasa y tu nombre en el juego.\n"
-               "🏷️ ¿Es el clip de otra persona? Menciona a su autor.\n"
+               "{clip} Sube tu vídeo o comparte un enlace (YouTube, TikTok, Twitch, Medal…).\n"
+               "{ecrire} Añade una breve descripción: qué pasa y tu nombre en el juego.\n"
+               "{credit} ¿Es el clip de otra persona? Menciona a su autor.\n"
                "{alerte} Nada de contenido impactante ni de trampas.\n\n"
                "{champion} ¡Reacciona a los clips que te gusten!"),
         'ar': ("شارك أفضل لحظاتك!",
                "{etincelles} لقطات كلاتش، حركات مجنونة، أخطاء مضحكة في **{nom}**: كل شيء مرحّب به.\n"
-               "🎥 ارفع الفيديو مباشرة أو شارك رابطاً (YouTube، TikTok، Twitch، Medal…).\n"
-               "✍️ أضف وصفاً قصيراً: ماذا يحدث، واسمك في اللعبة.\n"
-               "🏷️ المقطع لشخص آخر؟ اذكر صاحبه.\n"
+               "{clip} ارفع الفيديو مباشرة أو شارك رابطاً (YouTube، TikTok، Twitch، Medal…).\n"
+               "{ecrire} أضف وصفاً قصيراً: ماذا يحدث، واسمك في اللعبة.\n"
+               "{credit} المقطع لشخص آخر؟ اذكر صاحبه.\n"
                "{alerte} ممنوع المحتوى الصادم وممنوع الغش.\n\n"
                "{champion} تفاعل مع المقاطع التي تعجبك!"),
     },
@@ -114,22 +114,22 @@ GUIDES = {
         'icone': 'etincelles',
         'fr': ("Images, vidéos et créations",
                "{acceptee} Screenshots, fan-arts, montages, memes autour de **{nom}**.\n"
-               "🏷️ Ce n'est pas ta création ? Crédite son auteur.\n"
+               "{credit} Ce n'est pas ta création ? Crédite son auteur.\n"
                "{clip} Tes clips de gameplay vont plutôt dans {clips}.\n"
                "{alerte} Rien de NSFW, de choquant ou de violent."),
         'en': ("Pictures, videos and creations",
                "{acceptee} Screenshots, fan art, edits, memes about **{nom}**.\n"
-               "🏷️ Not your own creation? Credit its creator.\n"
+               "{credit} Not your own creation? Credit its creator.\n"
                "{clip} Gameplay clips go in {clips}.\n"
                "{alerte} Nothing NSFW, shocking or violent."),
         'es': ("Imágenes, vídeos y creaciones",
                "{acceptee} Capturas, fan art, edits y memes sobre **{nom}**.\n"
-               "🏷️ ¿No es tu creación? Menciona a su autor.\n"
+               "{credit} ¿No es tu creación? Menciona a su autor.\n"
                "{clip} Los clips de gameplay van en {clips}.\n"
                "{alerte} Nada NSFW, impactante ni violento."),
         'ar': ("صور وفيديوهات وإبداعات",
                "{acceptee} لقطات شاشة، رسومات المعجبين، مونتاجات، وميمز عن **{nom}**.\n"
-               "🏷️ ليست من إبداعك؟ اذكر صاحبها.\n"
+               "{credit} ليست من إبداعك؟ اذكر صاحبها.\n"
                "{clip} مقاطع اللعب تُنشر في قناة {clips}\n"
                "{alerte} ممنوع أي محتوى غير لائق أو صادم أو عنيف."),
     },

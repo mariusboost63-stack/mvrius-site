@@ -25,9 +25,10 @@ def niveau_de(xp):
     return n, xp, palier(n)
 
 
-def barre(fait, total, taille=12):
+def barre(guild, fait, total, taille=10):
+    """Barre de progression en émojis maison (segments pleins et vides)."""
     plein = round(taille * fait / total) if total else 0
-    return '▰' * plein + '▱' * (taille - plein)
+    return emoji(guild, 'barre_pleine') * plein + emoji(guild, 'barre_vide') * (taille - plein)
 
 
 def simple(nom):
@@ -128,8 +129,8 @@ class Niveaux:
     def texte_niveau(self, guild, membre_id):
         n, fait, total = niveau_de(self.xp(membre_id))
         place = self.place(membre_id)
-        return (f"**Level {n}** · {barre(fait, total)} {nombre(fait)} / {nombre(total)} XP"
-                + (f" · #{place} on the server" if place else ''))
+        return (f"**Level {n}** · {nombre(fait)} / {nombre(total)} XP" + (f" · #{place} on the server" if place else '')
+                + f"\n{barre(guild, fait, total)}")
 
     async def commande(self, i, membre):
         guild = i.guild
@@ -141,7 +142,7 @@ class Niveaux:
         suivant = next(((n, nom) for n, nom, _ in self.paliers if niveau_de(self.xp(membre.id))[0] < n), None)
         texte = f"{emoji(guild, 'fusee')} **{echapper(membre.display_name)}** · {self.texte_niveau(guild, membre.id)}"
         if suivant:
-            texte += f"\n{emoji(guild, 'puce')} Next role at level {suivant[0]}: **{suivant[1]}**"
+            texte += f"\n{emoji(guild, 'puce')} Next role at level {suivant[0]}: **{simple(suivant[1])}**"
         await i.response.send_message(texte, ephemeral=True)
 
     async def classement(self, i):
@@ -189,7 +190,7 @@ class Niveaux:
             log.info('Rôles de niveau créés : %s', ', '.join(crees))
         if manquants:
             log.warning('Rôles de niveau NON créés (%s) : %s', console, ', '.join(manquants))
-            return f"{emoji(guild, 'attention')} Level roles not created ({raison}): {', '.join(manquants)}"
+            return f"{emoji(guild, 'attention')} Level roles not created ({raison}): {', '.join(simple(n) for n in manquants)}"
         if not crees:
             log.info('Rôles de niveau : les %d sont déjà sur le serveur.', len(self.paliers))
-        return f"{emoji(guild, 'accepter')} Level roles: " + (f"created {', '.join(crees)}" if crees else 'already there')
+        return f"{emoji(guild, 'accepter')} Level roles: " + (f"created {', '.join(simple(n) for n in crees)}" if crees else 'already there')

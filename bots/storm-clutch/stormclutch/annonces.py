@@ -4,7 +4,7 @@ import io
 import discord
 
 from .classement import ModalBase
-from .outils import emoji, salons_langue, trouver_role
+from .outils import drapeau, emoji, salons_langue, trouver_role
 
 TYPES = {
     'annonces': ('Announcement', 'annonce'),
@@ -12,6 +12,11 @@ TYPES = {
     'avenir': ('Coming soon', 'sablier'),
     'socials': ('Socials', 'social'),
 }
+
+
+def sans_drapeau(nom):
+    """« 🇫🇷 Français » → « Français » (le drapeau maison est mis à part)."""
+    return nom.split(' ', 1)[-1] if nom[:1] >= '\U0001F1E6' else nom
 
 
 class ModalAnnonce(ModalBase):
@@ -24,7 +29,7 @@ class ModalAnnonce(ModalBase):
         for code, nom in module.config['langues'].items():
             champ = discord.ui.TextInput(style=discord.TextStyle.paragraph, required=False, max_length=4000)
             self.textes[code] = champ
-            self.add_item(discord.ui.Label(text=nom[:45], description='Leave empty to skip this language', component=champ))
+            self.add_item(discord.ui.Label(text=sans_drapeau(nom)[:45], description='Leave empty to skip this language', component=champ))
 
     async def on_submit(self, interaction):
         textes = {code: champ.value.strip() for code, champ in self.textes.items() if champ.value.strip()}
@@ -61,7 +66,7 @@ class Annonces:
                 continue
             salon = salons.get(code)
             if salon is None:
-                lignes.append(f"{emoji(guild, 'attention')} {nom} : channel not found")
+                lignes.append(f"{emoji(guild, 'attention')} {drapeau(guild, code)} {sans_drapeau(nom)}: channel not found")
                 continue
             embed = discord.Embed(title=f"{emoji(guild, TYPES[type_][1])} {titre}" if titre else None, description=textes[code],
                                   color=self.config['couleur'], timestamp=discord.utils.utcnow())
@@ -74,7 +79,7 @@ class Annonces:
             try:
                 message = await salon.send(content=role.mention if role else None, embed=embed, file=fichier or discord.utils.MISSING,
                                            allowed_mentions=discord.AllowedMentions(roles=[role]) if role else discord.AllowedMentions.none())
-                lignes.append(f"{emoji(guild, 'accepter')} {nom} : {message.jump_url}")
+                lignes.append(f"{emoji(guild, 'accepter')} {drapeau(guild, code)} {sans_drapeau(nom)}: {message.jump_url}")
             except discord.HTTPException as erreur:
-                lignes.append(f"{emoji(guild, 'attention')} {nom} : {erreur.text or erreur.status}")
+                lignes.append(f"{emoji(guild, 'attention')} {drapeau(guild, code)} {sans_drapeau(nom)}: {erreur.text or erreur.status}")
         await i.followup.send('\n'.join(lignes), ephemeral=True)

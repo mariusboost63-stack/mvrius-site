@@ -251,8 +251,8 @@ def creer_commandes(bot):
     @app_commands.command(name='announce', description='Post an announcement in every language at once (moderators)')
     @app_commands.describe(type='Which channels', ping='Role to ping (optional)', image='Image under the text (optional)')
     @app_commands.choices(
-        type=[app_commands.Choice(name='📢 Announcements', value='annonces'), app_commands.Choice(name='🛠️ Patch notes', value='patch'),
-              app_commands.Choice(name='⏳ Coming soon', value='avenir'), app_commands.Choice(name='📱 Socials', value='socials')],
+        type=[app_commands.Choice(name='Announcements', value='annonces'), app_commands.Choice(name='Patch notes', value='patch'),
+              app_commands.Choice(name='Coming soon', value='avenir'), app_commands.Choice(name='Socials', value='socials')],
         ping=[app_commands.Choice(name=f'@{nom}', value=cle) for cle, nom in config['pings'].items()])
     @app_commands.guild_only()
     @app_commands.default_permissions(manage_roles=True)

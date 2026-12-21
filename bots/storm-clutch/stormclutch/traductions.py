@@ -7,10 +7,10 @@ Le message posté dans le salon utilise le même texte, en anglais (en français
 """
 import discord
 
-from .outils import code_map, emoji, emoji_bouton, emoji_rang, mention_salon, rtl, trouver_salon
+from .outils import code_map, drapeau, emoji, emoji_bouton, emoji_rang, mention_salon, rtl, trouver_salon
 from .visibilite import langue_categorie
 
-NOMS = {'en': ('🇬🇧', 'English'), 'fr': ('🇫🇷', 'Français'), 'es': ('🇪🇸', 'Español'), 'ar': ('🇦🇪', 'العربية')}
+NOMS = {'en': 'English', 'fr': 'Français', 'es': 'Español', 'ar': 'العربية'}  # drapeaux : émojis sc_flag_<langue>
 EMOJIS = ('puce', 'modo', 'alerte', 'sablier', 'etincelles', 'carte', 'clip', 'soumettre', 'acceptee', 'idee', 'fleche', 'eclair',
           'copier', 'chercher', 'regles', 'roles', 'champion', 'trophee')
 
@@ -267,8 +267,7 @@ class BoutonLangue(discord.ui.DynamicItem[discord.ui.Button], template=r'tr:(?P<
     """Bouton drapeau sous la traduction (marche aussi après un redémarrage)."""
 
     def __init__(self, cle, langue, actuelle=False):
-        drapeau, nom = NOMS[langue]
-        super().__init__(discord.ui.Button(label=nom, emoji=drapeau, custom_id=f'tr:{cle}:{langue}',
+        super().__init__(discord.ui.Button(label=NOMS[langue], emoji=drapeau(None, langue, bouton=True), custom_id=f'tr:{cle}:{langue}',
                                            style=discord.ButtonStyle.primary if actuelle else discord.ButtonStyle.secondary))
         self.cle, self.langue = cle, langue
 

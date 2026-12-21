@@ -12,43 +12,33 @@ from .outils import emoji, emoji_rang
 log = logging.getLogger('stormclutch')
 LIMITE = 400  # caractères (Discord), identifiants des émojis compris
 
-# Ordre dans lequel les émojis du serveur redeviennent des émojis standard si la bio dépasse la limite
-SACRIFIES = ('etincelles', 'micro', 'soumettre', 'unreal', 'tempete')
-
 
 def longueur(texte):
     """Longueur comptée comme Discord (unités UTF-16 : un émoji standard compte souvent pour 2)."""
     return len(texte.encode('utf-16-le')) // 2
 
 
-def _emojis(bot, guild, standard=()):
+def lignes(bot, guild):
+    """Les lignes de la bio, chacune ouverte par un émoji du serveur (ou de l'application du bot)."""
+    e = lambda cle: emoji(guild, cle)  # noqa: E731
     rang = next((r for r in bot.config['rangs'] if r['nom'] == 'Unreal'), None)
-    e = {
-        'tempete': emoji(guild, 'tempete'),
-        'soumettre': emoji(guild, 'soumettre'),
-        'unreal': (emoji_rang(guild, rang) if rang else None) or '💎',
-        'micro': emoji(guild, 'micro'),
-        'etincelles': emoji(guild, 'etincelles'),
-    }
-    secours = {'tempete': '🌪️', 'soumettre': '🚀', 'unreal': '💎', 'micro': '🎙️', 'etincelles': '✨'}
-    return {k: (secours[k] if k in standard else v) for k, v in e.items()}
+    unreal = (emoji_rang(guild, rang) if rang else None) or e('trophee')
+    return [
+        f"{e('tempete')} **{bot.config['nom'].upper()}** · official bot",
+        f"{e('chercher')} Search `NBZ` in Fortnite",
+        f"{e('soumettre')} `/submit` your rank, climb the ranks",
+        f"{unreal} Unlock **Unreal** & **Prestige**",
+        f"{e('micro')} Your own voice · `/duel` · giveaways",
+        f"{e('etincelles')} Chat to level up · `/help`",
+    ]
 
 
 def texte(bot, guild):
-    """La bio, mise en forme, sous la limite de Discord."""
-    nom = bot.config['nom']
-    standard = []
-    while True:
-        e = _emojis(bot, guild, standard)
-        bio = (f"{e['tempete']} **{nom.upper()}** · official bot ⚡\n"
-               f"🔍 Search `NBZ` in Fortnite and jump in\n"
-               f"{e['soumettre']} `/submit` your rank · climb the leaderboard 🏆\n"
-               f"{e['unreal']} Unlock **Unreal** & **Prestige**\n"
-               f"{e['micro']} Your own voice · ⚔️ `/duel` · 🎁 giveaways\n"
-               f"{e['etincelles']} Chat to level up · `/help`")
-        if longueur(bio) <= LIMITE or len(standard) == len(SACRIFIES):
-            return bio[:LIMITE]
-        standard.append(SACRIFIES[len(standard)])
+    """La bio, mise en forme, sous la limite de Discord : si elle déborde, les dernières lignes sautent."""
+    morceaux = lignes(bot, guild)
+    while longueur('\n'.join(morceaux)) > LIMITE and len(morceaux) > 3:
+        morceaux.pop()
+    return '\n'.join(morceaux)[:LIMITE]
 
 
 async def maj(bot, guild):
