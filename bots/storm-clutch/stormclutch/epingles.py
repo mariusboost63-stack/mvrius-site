@@ -2,9 +2,11 @@
 
 /setup les poste dans la langue du salon (lue à la fin du nom de la catégorie), les épingle, puis les met à jour aux
 passages suivants au lieu d'en reposter. Salon texte : un embed épinglé. Forum : une publication épinglée et verrouillée,
-et les consignes de publication du forum.
+et les consignes de publication du forum. Il retire aussi des salons clips et média les vieux messages épinglés et les
+descriptions qui parlent encore du clip de la semaine ou du hall of fame (supprimés en 3.6).
 """
 import logging
+import re
 
 import discord
 
@@ -16,6 +18,27 @@ log = logging.getLogger('stormclutch')
 # Émojis du serveur utilisables dans les textes : {cle}
 EMOJIS = ('question', 'chercher', 'puce', 'modo', 'bug', 'idee', 'clip', 'etincelles', 'alerte', 'champion', 'equipe', 'micro',
           'acceptee', 'refusee', 'sablier', 'vote_pour', 'vote_contre', 'attention', 'eclair', 'gg')
+
+# Clip de la semaine et hall of fame, dans les 4 langues : n'existent plus
+OBSOLETE = re.compile(r'clips? (?:of the week|de la semaine|de la semana)|مقطع الأسبوع|hall[ -]?of[ -]?fame|sal[oó]n de la fama'
+                      r'|panth[eé]on|قاعة (?:المشاهير|الشهرة)', re.I)
+NETTOYES = ('clips', 'media')
+
+
+def texte_message(m):
+    """Tout le texte d'un message : contenu et embeds."""
+    morceaux = [m.content or '']
+    for e in m.embeds:
+        morceaux += [e.title or '', e.description or '', e.footer.text or '']
+        morceaux += [f'{c.name} {c.value}' for c in e.fields]
+    return '\n'.join(morceaux)
+
+
+def sans_obsolete(sujet):
+    """La description du salon sans les phrases qui parlent du clip de la semaine ou du hall of fame."""
+    phrases = re.split(r'(?<=[.!?؟\n])\s*', sujet)
+    return ' '.join(p.strip() for p in phrases if p.strip() and not OBSOLETE.search(p)).strip()
+
 
 GUIDES = {
     # ---------- ❓ questions ----------
@@ -339,7 +362,37 @@ class Epingles:
                 faits.append(f"{salon.mention} {quoi}")
             ok = all(f.endswith(('posted', 'updated')) for f in faits)
             lignes.append(f"{emoji(guild, 'accepter' if ok else 'attention')} Pinned guide « {cle} »: " + ', '.join(faits))
+        ligne = await self.nettoyer(guild)
+        if ligne:
+            lignes.append(ligne)
         return lignes
+
+    async def nettoyer(self, guild):
+        """Salons clips et média : supprime les messages épinglés et les bouts de description qui parlent du clip de la
+        semaine ou du hall of fame (anciennes versions du guide, ou messages collés à la main)."""
+        messages = sujets = 0
+        erreurs = []
+        for cle in NETTOYES:
+            for salon in salons_langue(guild, cle, self.config).values():
+                if not isinstance(salon, discord.TextChannel):
+                    continue
+                try:
+                    if salon.topic and OBSOLETE.search(salon.topic):
+                        await salon.edit(topic=sans_obsolete(salon.topic) or None, reason='Clip of the week and hall of fame removed')
+                        sujets += 1
+                    async for m in salon.pins(limit=None):
+                        if OBSOLETE.search(texte_message(m)):
+                            await m.delete()
+                            messages += 1
+                except discord.HTTPException as erreur:
+                    log.warning('Nettoyage de %s impossible : %s', salon, erreur)
+                    erreurs.append(salon.mention)
+        if not (messages or sujets or erreurs):
+            return None
+        quoi = [f'{messages} old pinned message{"s" * (messages > 1)} deleted'] if messages else []
+        quoi += [f'{sujets} channel description{"s" * (sujets > 1)} cleaned'] if sujets else []
+        quoi += [f'could not check {", ".join(erreurs)}'] if erreurs else []
+        return f"{emoji(guild, 'attention' if erreurs else 'accepter')} Clip of the week / hall of fame: " + ', '.join(quoi)
 
     async def salon_texte(self, guild, salon, cle, langue):
         titre, texte, _ = self.texte(guild, cle, langue)
